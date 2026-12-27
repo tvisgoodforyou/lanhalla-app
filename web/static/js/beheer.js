@@ -1,7 +1,8 @@
 import {
-  api, applyBrand, applyTheme, ask, brandVars, dateRange, errorText, face, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
+  api, applyBrand, applyTheme, ask, brandVars, dateRange, dialog, errorText, face, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
   mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
+import { aboutView } from './about.js';
 import { backupsView, fromFile } from './backups.js';
 import { albumRules, createAlbum } from './album.js';
 import { matchLabel } from './toernooi.js';
@@ -397,6 +398,11 @@ const backupTools = {
   },
 };
 
+// openAbout shows who made Lanhalla.
+function openAbout() {
+  const d = dialog(t('about'), aboutView(S.version), h('div', { class: 'row' }, h('button', { class: 'btn', 'data-k': 'aboutclose', onclick: () => d.close() }, t('close'))));
+}
+
 // deleteLan erases the whole LAN party, after its name has been typed.
 function deleteLan() {
   setError('');
@@ -454,7 +460,9 @@ function adminView() {
       h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
       h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && [board.admins, board.outside], board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
-      h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove')))))), board.form, board.tour.form);
+      h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove'))), h('section', { class: 'panel row spread' },
+      h('div', {}, h('h2', {}, t('about')), h('div', { class: 'sub' }, t('aboutHint'))),
+      h('button', { class: 'btn', 'data-k': 'about', onclick: openAbout }, t('aboutOpen')))))), board.form, board.tour.form);
   drawBoard(true);
   return root;
 }
@@ -530,8 +538,7 @@ function drawBoard(all) {
     mount(board.streamForm, streamForm());
     mount(board.prefs, h('h2', {}, t('view')), field('lang', langSelect(getLang(), chooseLang, { id: 'p-lang' })),
       h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render), h('div', { class: 'sub' }, t('styleHint'))),
-      h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
-      h('div', { class: 'sub' }, 'Lanhalla ' + S.version));
+      h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)));
   }
   const now = document.getElementById('ann-now');
   if (now) now.textContent = S.edition.announcement ? t('shownNow', { x: S.edition.announcement }) : t('annHint');
