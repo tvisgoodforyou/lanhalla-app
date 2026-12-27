@@ -66,7 +66,11 @@ func (a *App) chatList(w http.ResponseWriter, r *http.Request, p *player) error 
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"me": person{p.ID, p.Name, p.Clan, p.Photo}, "chats": chats, "people": people, "blocked": blocked, "buddies": buddies})
+	statuses, err := a.store.statuses()
+	if err != nil {
+		return err
+	}
+	return writeJSON(w, http.StatusOK, map[string]any{"me": person{p.ID, p.Name, p.Clan, p.Photo}, "chats": chats, "people": people, "blocked": blocked, "statuses": statuses, "buddies": buddies})
 }
 
 func lastID(c chat) int64 {

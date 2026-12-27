@@ -12,6 +12,7 @@ import { createFood } from './eten.js';
 import { gamesView } from './games.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
+import { statusFace, statusLine } from './status.js';
 import { watchURL } from './streams.js';
 import { createWheel } from './wiel.js';
 
@@ -351,8 +352,8 @@ function invites() {
       })),
       h('button', { class: 'btn', onclick: () => print() }, t('print'))],
     S.players.length === 0 ? h('p', { class: 'sub' }, t('noPlayers')) : h('ul', { class: 'plain-list panel' }, S.players.map((p) => h('li', {},
-      face(p, '', '/api/admin/players'), h('span', { class: 'grow' }, playerName(p)),
-      (p.photo || p.clan) && h('button', { class: 'btn small-btn', 'data-k': 'clear' + p.id, 'aria-label': `${t('clearProfile')}: ${p.name}`, onclick: () => clear(p) }, t('clearProfile')),
+      statusFace(p, S.statuses[p.id], '', '/api/admin/players'), h('span', { class: 'grow' }, playerName(p), S.statuses[p.id] && h('div', {}, statusLine(S.statuses[p.id]))),
+      (p.photo || p.clan || S.statuses[p.id]) && h('button', { class: 'btn small-btn', 'data-k': 'clear' + p.id, 'aria-label': `${t('clearProfile')}: ${p.name}`, onclick: () => clear(p) }, t('clearProfile')),
       S.owner && h('button', { class: 'btn small-btn', 'data-k': 'renew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
       S.owner && trash('del' + p.id, `${t('remove')}: ${p.name}`, () => remove(p))))));
 }

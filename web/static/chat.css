@@ -15,6 +15,7 @@
 .buddy-strip { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 6px; overflow-x: auto; }
 .buddy-strip button { width: 76px; min-height: 76px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; border-radius: var(--radius-s); background: transparent; font-size: 14px; }
 .buddy-strip .chat-cut { max-width: 100%; }
+.buddy-strip .sub { font-size: 12px; }
 .buddy-row { flex-wrap: wrap; }
 .buddy-row .row { flex-wrap: nowrap; margin-left: auto; }
 

@@ -82,6 +82,9 @@ func New(store *Store, port int, version string) *App {
 	if err := a.watchAllFood(); err != nil {
 		log.Printf("open food orders: %v", err)
 	}
+	if err := a.watchAllStatuses(); err != nil {
+		log.Printf("statuses: %v", err)
+	}
 	return a
 }
 
@@ -200,6 +203,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /api/me", a.player(a.me))
 	mux.HandleFunc("DELETE /api/me", a.player(a.deleteMe))
 	mux.HandleFunc("PUT /api/me/clan", a.player(a.saveClan))
+	mux.HandleFunc("PUT /api/me/status", a.player(a.saveStatus))
 	mux.HandleFunc("PUT /api/me/photo", a.player(a.savePhoto))
 	mux.HandleFunc("DELETE /api/me/photo", a.player(a.deletePhoto))
 	mux.HandleFunc("GET /api/players/{id}/photo", a.player(a.playerPhoto))
