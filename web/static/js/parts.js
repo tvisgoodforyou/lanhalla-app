@@ -2,7 +2,7 @@
 import { api, h, icon, t } from './common.js';
 
 // [name, title, one line of help]
-const PARTS = [['tournaments', 'tournaments', 'partTournaments'], ['chat', 'tabChat', 'partChat'], ['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint']];
+const PARTS = [['tournaments', 'tournaments', 'partTournaments'], ['chat', 'tabChat', 'partChat'], ['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint'], ['bingo', 'bingo', 'bingoHint'], ['eggs', 'eggs', 'partEggs']];
 
 export const partOn = (org, name) => !org.off.includes(name);
 // onlyOn drops the menu lines of parts that are off. A line starts with its name.

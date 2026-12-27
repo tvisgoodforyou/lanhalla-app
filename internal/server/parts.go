@@ -24,6 +24,8 @@ var parts = map[string][]string{
 	"food":  {"/api/food", "/api/admin/food"},
 	"costs": {"/api/costs", "/api/admin/costs"},
 	"fame":  {"/api/hall", "/api/editions"},
+	"bingo": {"/api/bingo", "/api/admin/bingo"},
+	"eggs":  {"/api/eggs"},
 }
 
 func partOf(path string) string {

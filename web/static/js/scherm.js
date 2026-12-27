@@ -8,6 +8,7 @@ const token = location.hash.slice(1);
 let online = true;
 let data = null;
 let seen = -1; // the last draw that was shown; -1 until the first answer
+let bingoSeen = null; // when the last bingo was that was shown
 let page = 0; // the left half takes turns: the ladder, then each tournament
 
 async function refresh() {
@@ -17,6 +18,9 @@ async function refresh() {
     const id = data.draw?.id || 0;
     if (seen >= 0 && id > seen) showDraw(data.draw);
     seen = Math.max(seen, id);
+    const won = data.bingo?.bingo || '';
+    if (bingoSeen !== null && won > bingoSeen) showBingo(data.bingo.player);
+    bingoSeen = bingoSeen > won ? bingoSeen : won;
   } catch (e) {
     if (e.status === 401) {
       data = null;
@@ -100,6 +104,14 @@ function showDraw(d) {
     box.append(h('p', {}, t('lotsReady')));
   }
   setTimeout(() => box.remove(), wait);
+}
+
+function showBingo(player) {
+  cover?.remove();
+  const box = h('div', { class: 'cover', role: 'status' }, h('div', { class: 'cover-bingo' }, t('bingoWon')), h('h1', {}, playerName(player)));
+  cover = box;
+  document.body.append(box);
+  setTimeout(() => box.remove(), 12000);
 }
 
 applyTheme();
