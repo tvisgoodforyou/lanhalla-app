@@ -205,8 +205,17 @@ export function dateRange(a, b) {
   return fmt({ day: 'numeric', month: 'long', year: 'numeric' }).formatRange(utc(a), utc(b));
 }
 
-export const playerName = (p) => (p.deleted ? t('deletedPlayer') : p.name);
-export const sideName = (side) => side.map(playerName).join(' + ');
+const withClan = (clan, name) => (clan ? `[${clan}] ${name}` : name);
+export const playerName = (p) => (p.deleted ? t('deletedPlayer') : withClan(p.clan, p.name));
+// A team from one clan shows its tag once: [WOLF] Noor + Tank.
+export function sideName(side) {
+  const clan = side.length > 1 && side.every((p) => !p.deleted && p.clan === side[0].clan) && side[0].clan;
+  return clan ? withClan(clan, side.map((p) => p.name).join(' + ')) : side.map(playerName).join(' + ');
+}
+// face is the photo of a player, or the first letter of the name.
+export const face = (p, cls = '', from = '/api/players') => (p.photo
+  ? h('img', { class: `face ${cls}`, src: `${from}/${p.id}/photo?v=${p.photo}`, alt: '' })
+  : h('span', { class: `face ${cls}`, 'aria-hidden': 'true' }, [...(p.name || '')][0]?.toUpperCase() || '?'));
 export const versus = (m) => `${sideName(m.a)} ${t('vs')} ${sideName(m.b)}`;
 export const winnerSide = (m) => (m.winner === 'a' ? m.a : m.b);
 export const loserSide = (m) => (m.winner === 'a' ? m.b : m.a);

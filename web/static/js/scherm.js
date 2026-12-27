@@ -1,4 +1,4 @@
-import { api, applyBrand, applyTheme, errorText, h, hasScore, live, loadTexts, logo, mount, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
+import { api, applyBrand, applyTheme, errorText, h, hasScore, live, loadTexts, logo, mount, playerName, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
 
 const app = document.getElementById('app');
 const token = location.hash.slice(1);
@@ -34,7 +34,7 @@ function render() {
       h('section', { class: 'left' },
         h('div', { class: 'row' }, logo(org), h('div', {}, h('div', { class: 'ed' }, edition.name), h('h1', {}, t('tabLadder')))),
         rows.length ? h('ol', { class: 'rows' }, rows.map((r) => h('li', { class: r.pos === 1 && r.points > 0 ? 'first' : undefined },
-          h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow cut' }, r.name), h('span', {}, String(r.points))))) : h('p', {}, t('noPlayers'))),
+          h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow cut' }, playerName(r)), h('span', {}, String(r.points))))) : h('p', {}, t('noPlayers'))),
       h('section', { class: 'right' },
         playing.length ? playing.map((m) => h('div', { class: 'playing' }, h('div', { class: 'cap' }, t('nowPlaying', { x: m.game })),
           h('div', { class: 'duel' }, h('span', { class: 'cut' }, sideName(m.a)),

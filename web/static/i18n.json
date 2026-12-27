@@ -54,7 +54,7 @@
   "themeDark": ["Nacht", "Night", "Nuit", "Nacht", "Noche"],
   "logout": ["Uitloggen", "Log out", "Se déconnecter", "Abmelden", "Cerrar sesión"],
   "deleteMe": ["Mijn account verwijderen", "Delete my account", "Supprimer mon compte", "Mein Konto löschen", "Eliminar mi cuenta"],
-  "deleteMeSure": ["Je naam verdwijnt overal en je code werkt niet meer. Dit kan je niet ongedaan maken.", "Your name disappears everywhere and your code stops working. You cannot undo this.", "Ton nom disparaît partout et ton code ne marche plus. C’est définitif.", "Dein Name verschwindet überall und dein Code funktioniert nicht mehr. Das lässt sich nicht rückgängig machen.", "Tu nombre desaparece de todas partes y tu código deja de funcionar. No se puede deshacer."],
+  "deleteMeSure": ["Je naam, clan tag en foto verdwijnen overal en je code werkt niet meer. Dit kan je niet ongedaan maken.", "Your name, clan tag and photo disappear everywhere and your code stops working. You cannot undo this.", "Ton nom, ton tag de clan et ta photo disparaissent partout et ton code ne marche plus. C’est définitif.", "Dein Name, Clan-Tag und Foto verschwinden überall und dein Code funktioniert nicht mehr. Das lässt sich nicht rückgängig machen.", "Tu nombre, tag de clan y foto desaparecen de todas partes y tu código deja de funcionar. No se puede deshacer."],
   "deleteYes": ["Ja, verwijderen", "Yes, delete", "Oui, supprimer", "Ja, löschen", "Sí, eliminar"],
   "cancel": ["Annuleren", "Cancel", "Annuler", "Abbrechen", "Cancelar"],
   "deletedPlayer": ["Verwijderde speler", "Deleted player", "Joueur supprimé", "Gelöschter Spieler", "Jugador eliminado"],
@@ -304,5 +304,14 @@
   "err_chat_edit_late": ["Je kan een bericht maar 15 minuten aanpassen.", "You can only edit a message for 15 minutes.", "Tu ne peux modifier un message que pendant 15 minutes.", "Du kannst eine Nachricht nur 15 Minuten lang bearbeiten.", "Solo puedes editar un mensaje durante 15 minutos."],
   "navShow": ["Stream en scherm", "Stream and screen", "Stream et écran", "Stream und Bildschirm", "Stream y pantalla"],
   "editLan": ["Lanparty aanpassen", "Edit LAN party", "Modifier la LAN party", "LAN-Party bearbeiten", "Editar la LAN party"],
-  "editLanHint": ["Naam, logo, kleuren, datum, plaats en games.", "Name, logo, colours, date, place and games.", "Nom, logo, couleurs, date, lieu et jeux.", "Name, Logo, Farben, Datum, Ort und Spiele.", "Nombre, logotipo, colores, fecha, lugar y juegos."]
+  "editLanHint": ["Naam, logo, kleuren, datum, plaats en games.", "Name, logo, colours, date, place and games.", "Nom, logo, couleurs, date, lieu et jeux.", "Name, Logo, Farben, Datum, Ort und Spiele.", "Nombre, logotipo, colores, fecha, lugar y juegos."],
+  "clan": ["Clan tag", "Clan tag", "Tag de clan", "Clan-Tag", "Tag de clan"],
+  "clanHint": ["Hoogstens 6 tekens. Staat voor je naam, zoals [WOLF] {x}.", "Up to 6 characters. Shown before your name, like [WOLF] {x}.", "6 caractères maximum. S’affiche devant ton nom, comme [WOLF] {x}.", "Höchstens 6 Zeichen. Steht vor deinem Namen, zum Beispiel [WOLF] {x}.", "Hasta 6 caracteres. Aparece delante de tu nombre, como [WOLF] {x}."],
+  "photoAdd": ["Foto kiezen", "Choose a photo", "Choisir une photo", "Foto auswählen", "Elegir una foto"],
+  "photoChange": ["Andere foto", "Change photo", "Changer de photo", "Anderes Foto", "Cambiar foto"],
+  "photoDelete": ["Foto wissen", "Delete photo", "Supprimer la photo", "Foto löschen", "Borrar foto"],
+  "photoWho": ["Enkel deelnemers en de organisator zien je foto. De locatie gaat eruit.", "Only players and the organiser see your photo. The location is removed.", "Seuls les participants et l’organisateur voient ta photo. La localisation est retirée.", "Nur Teilnehmer und der Veranstalter sehen dein Foto. Der Standort wird entfernt.", "Solo los participantes y el organizador ven tu foto. La ubicación se elimina."],
+  "clearProfile": ["Foto en tag wissen", "Clear photo and tag", "Effacer photo et tag", "Foto und Tag löschen", "Borrar foto y tag"],
+  "clearProfileSure": ["De foto en clan tag van {x} wissen?", "Clear the photo and clan tag of {x}?", "Effacer la photo et le tag de clan de {x} ?", "Foto und Clan-Tag von {x} löschen?", "¿Borrar la foto y el tag de clan de {x}?"],
+  "err_bad_photo": ["Deze foto lukt niet. Kies een andere.", "This photo does not work. Choose another one.", "Cette photo ne convient pas. Choisis-en une autre.", "Dieses Foto geht nicht. Wähle ein anderes.", "Esta foto no sirve. Elige otra."]
 }

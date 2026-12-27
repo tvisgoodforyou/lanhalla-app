@@ -19,9 +19,9 @@ const (
 
 var errBadImage = errors.New("bad image")
 
-// cleanLogo decodes an uploaded picture and draws it again as a small PNG. What
-// is stored is always our own picture: no metadata, location or hidden content.
-func cleanLogo(data []byte) ([]byte, error) {
+// decodePicture reads an uploaded picture, but only when its size is reasonable:
+// a tiny file can otherwise unpack to many gigabytes.
+func decodePicture(data []byte) (image.Image, error) {
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil || (format != "png" && format != "jpeg" && format != "webp") {
 		return nil, errBadImage
@@ -33,7 +33,17 @@ func cleanLogo(data []byte) ([]byte, error) {
 	if err != nil {
 		return nil, errBadImage
 	}
-	w, h := cfg.Width, cfg.Height
+	return src, nil
+}
+
+// cleanLogo decodes an uploaded picture and draws it again as a small PNG. What
+// is stored is always our own picture: no metadata, location or hidden content.
+func cleanLogo(data []byte) ([]byte, error) {
+	src, err := decodePicture(data)
+	if err != nil {
+		return nil, err
+	}
+	w, h := src.Bounds().Dx(), src.Bounds().Dy()
 	if m := max(w, h); m > logoSize {
 		w, h = max(1, w*logoSize/m), max(1, h*logoSize/m)
 	}

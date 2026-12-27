@@ -31,6 +31,7 @@ type App struct {
 	stop        context.CancelFunc
 	codeTries   *limiter
 	adminTries  *limiter
+	profiles    *limiter
 	chatPosts   *limiter
 	chatFiles   *limiter
 	static      fs.FS
@@ -53,6 +54,7 @@ func New(store *Store, port int, version string) *App {
 		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop,
 		codeTries:   newLimiter(10, 10*time.Minute),
 		adminTries:  newLimiter(10, 10*time.Minute),
+		profiles:    newLimiter(20, time.Minute),
 		chatPosts:   newLimiter(40, 30*time.Second),
 		chatFiles:   newLimiter(20, time.Minute),
 		static:      static,
@@ -169,6 +171,10 @@ func (a *App) Handler() http.Handler {
 	// Needs a logged-in player.
 	mux.HandleFunc("GET /api/me", a.player(a.me))
 	mux.HandleFunc("DELETE /api/me", a.player(a.deleteMe))
+	mux.HandleFunc("PUT /api/me/clan", a.player(a.saveClan))
+	mux.HandleFunc("PUT /api/me/photo", a.player(a.savePhoto))
+	mux.HandleFunc("DELETE /api/me/photo", a.player(a.deletePhoto))
+	mux.HandleFunc("GET /api/players/{id}/photo", a.player(a.playerPhoto))
 	mux.HandleFunc("POST /api/matches/{id}/start", a.player(a.playerStart))
 	mux.HandleFunc("POST /api/matches/{id}/report", a.player(a.playerReport))
 	mux.HandleFunc("POST /api/matches/{id}/withdraw", a.player(a.playerWithdraw))
@@ -206,6 +212,8 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/players", a.admin(a.addPlayer))
 	mux.HandleFunc("POST /api/admin/players/{id}/code", a.admin(a.renewCode))
 	mux.HandleFunc("DELETE /api/admin/players/{id}", a.admin(a.removePlayer))
+	mux.HandleFunc("GET /api/admin/players/{id}/photo", a.admin(a.adminPhoto))
+	mux.HandleFunc("DELETE /api/admin/players/{id}/profile", a.admin(a.clearProfile))
 	mux.HandleFunc("POST /api/admin/matches", a.admin(a.addMatch))
 	mux.HandleFunc("DELETE /api/admin/matches/{id}", a.admin(a.deleteMatch))
 	mux.HandleFunc("POST /api/admin/matches/{id}/start", a.admin(a.adminStart))

@@ -1,7 +1,7 @@
 // Pages for OBS Studio: /obs/ladder, /obs/match and /obs/straks. They have no
 // background, so the game stays visible. When the connection drops they keep
 // what they show: an error does not belong in a stream.
-import { api, applyBrand, errorText, h, hasScore, live, loadTexts, logo, mount, setLang, sideName, t, timeOf, versus } from './common.js';
+import { api, applyBrand, errorText, h, hasScore, live, loadTexts, logo, mount, playerName, setLang, sideName, t, timeOf, versus } from './common.js';
 
 const app = document.getElementById('app');
 const view = location.pathname.split('/').pop();
@@ -21,7 +21,7 @@ const views = {
   ladder({ ladders }) {
     const rows = ladders[0].slice(0, 5);
     return rows.length > 0 && h('div', { class: 'obs-ladder' }, h('div', { class: 'obs-title' }, t('tabLadder')),
-      rows.map((r) => h('div', { class: 'obs-row' + (r.pos === 1 && r.points > 0 ? ' first' : '') }, h('span', { class: 'cut' }, `${r.pos}. ${r.name}`), h('span', {}, String(r.points)))));
+      rows.map((r) => h('div', { class: 'obs-row' + (r.pos === 1 && r.points > 0 ? ' first' : '') }, h('span', { class: 'cut' }, `${r.pos}. ${playerName(r)}`), h('span', {}, String(r.points)))));
   },
   match({ matches }) {
     const m = streamMatch(matches);
