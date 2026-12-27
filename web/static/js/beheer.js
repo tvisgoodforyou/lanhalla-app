@@ -8,6 +8,7 @@ import { matchLabel } from './toernooi.js';
 import { createTournaments } from './toernooi-beheer.js';
 import { reportsView } from './meldingen.js';
 import { createFood } from './eten.js';
+import { firstGuide, startGuide } from './rondleiding.js';
 import { watchURL } from './streams.js';
 import { createWheel } from './wiel.js';
 
@@ -449,11 +450,29 @@ function adminView() {
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
-      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), S.owner && [board.admins, board.outside], board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
+      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), h('section', { class: 'panel row spread' },
+      h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
+      h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && [board.admins, board.outside], board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
       h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove')))))), board.form, board.tour.form);
   drawBoard(true);
   return root;
+}
+
+// The tour starts with what an organiser needs first. A page or a button that
+// is not there has no step.
+function guide() {
+  const nav = (id, text) => VIEWS.filter((v) => v[0] === id).map(([, title]) => ({ title, text, show: () => showView(id), at: `[data-k="nav${id}"]` }));
+  startGuide([
+    { title: 'guideHello', text: 'guideHelloAdmin', show: () => showView('matches') },
+    ...nav('players', 'guidePlayers'),
+    { title: 'newMatch', text: 'guideMatch', show: () => showView('matches'), at: '[data-k="new"]' },
+    ...nav('matches', 'guideResults'),
+    { title: 'announcement', text: 'guideAnn', show: () => showView('matches'), at: '[data-k="ann"]' },
+    ...nav('tournaments', 'guideTournaments'), ...nav('album', 'guideAlbumAdmin'), ...nav('wheel', 'guideDraws'), ...nav('show', 'guideShow'),
+    { title: 'bigScreen', text: 'guideScreen', at: '[data-k="screen"]' },
+    ...nav('settings', 'guideSettings'),
+  ], () => showView('matches'));
 }
 
 function showView(id) {
@@ -474,7 +493,7 @@ function drawBoard(all) {
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
     h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports))))),
     h('div', { class: 'nav foot' },
-      h('a', { href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener', title: t('bigScreen'), 'aria-label': t('bigScreen') }, icon('screen'), h('span', {}, t('bigScreen'))),
+      h('a', { 'data-k': 'screen', href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener', title: t('bigScreen'), 'aria-label': t('bigScreen') }, icon('screen'), h('span', {}, t('bigScreen'))),
       h('button', { 'data-k': 'logout', title: t('logout'), 'aria-label': t('logout'), onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
   mount(board.reports, reportsView(S.reports, act, ask));
   board.reports.hidden = !S.reports.length;
@@ -692,7 +711,7 @@ function outsideView() {
 }
 
 function announcementView() {
-  const input = h('input', { id: 'ann', maxlength: '120', autocomplete: 'off' });
+  const input = h('input', { id: 'ann', 'data-k': 'ann', maxlength: '120', autocomplete: 'off' });
   const send = async (text) => { if (await act(() => api('PUT', '/api/admin/announcement', { text }))) input.value = ''; };
   return [h('h2', {}, h('label', { for: 'ann' }, t('announcement'))),
     h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send(input.value); } }, input,
@@ -758,6 +777,7 @@ function render() {
   document.title = 'Lanhalla · ' + t('admin');
   drawn = !S ? 'login' + status.passwordSet : ui.step ? 'wizard' : 'manage';
   mount(app, !S ? passwordView() : ui.step ? wizardView() : adminView());
+  if (board) firstGuide('admin', guide);
 }
 // update is the gentle version of render, for a change that came in by itself.
 function update() {

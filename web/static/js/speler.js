@@ -6,6 +6,7 @@ import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
 import { profileCard } from './profiel.js';
+import { firstGuide, startGuide } from './rondleiding.js';
 import { streamList } from './streams.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
@@ -72,6 +73,7 @@ async function refresh() {
     shown = next;
     render();
   }
+  if (data) firstGuide('player' + data.me.id, guide);
 }
 
 async function act(fn) {
@@ -166,6 +168,15 @@ addEventListener('popstate', () => { if (data && inMore() && !album.back()) show
 function albumView() {
   album.draw();
   return album.el;
+}
+
+// The tour follows the menu: a page that is not there has no step.
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', profile: 'guideProfile' };
+function guide() {
+  const step = (inMenu) => ([id, title]) => GUIDE[id] && {
+    title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
+  };
+  startGuide([{ title: 'guideHello', text: 'guideHelloPlayer', show: () => show('now') }, ...TABS.map(step(false)), ...MORE.map(step(true))].filter(Boolean), () => show('now'));
 }
 
 function moreView() {
@@ -295,6 +306,7 @@ function profileView() {
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
     h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),
     h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
+    h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart')),
     h('button', { class: 'btn', onclick: () => act(() => api('POST', '/api/logout', {})) }, t('logout')),
     ui.deleting
       ? h('div', { class: 'stack danger-box', role: 'alert' }, h('div', {}, t('deleteMeSure')), h('div', { class: 'row even' },
