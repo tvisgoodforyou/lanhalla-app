@@ -94,7 +94,7 @@ CREATE TABLE streams (
   video_id TEXT NOT NULL,
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
-`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables, gameHidden, awardTables}
+`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables, gameHidden, editionTables, awardTables}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
@@ -217,6 +217,7 @@ type edition struct {
 	To           string `json:"to"`
 	Place        string `json:"place"`
 	Announcement string `json:"announcement"`
+	Active       bool   `json:"active"`
 }
 
 type game struct {
@@ -281,8 +282,8 @@ func (s *Store) org() (o org, err error) {
 // edition returns the active edition, or nil when there is none yet.
 func (s *Store) edition() (*edition, error) {
 	var e edition
-	err := s.db.QueryRow("SELECT id, name, date_from, date_to, place, announcement FROM editions WHERE active = 1").
-		Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &e.Announcement)
+	err := s.db.QueryRow("SELECT id, name, date_from, date_to, place, announcement, active FROM editions WHERE active = 1").
+		Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &e.Announcement, &e.Active)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

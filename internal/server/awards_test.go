@@ -147,6 +147,43 @@ func TestAwards(t *testing.T) {
 	}
 }
 
+// Someone who does not take part in this edition cannot win. When the next
+// edition starts, the winners of the old one go to the Hall of Fame.
+func TestAwardsAndEditions(t *testing.T) {
+	a, h := newApp(t)
+	admin, ids, codes := setUp(t, h)
+	noor, tank := login(t, h, codes[0]), login(t, h, codes[1])
+	admin.call(200, "POST", "/api/admin/awards", m{"preset": "mvp", "title": ""})
+	admin.call(200, "POST", "/api/admin/awards", m{"preset": "", "title": "Luidste lach"})
+	admin.call(200, "PUT", "/api/admin/awards/state", m{"state": "voting"})
+	noor.call(200, "PUT", "/api/awards/1/vote", m{"player": ids[2]})
+	noor.call(200, "PUT", "/api/awards/2/vote", m{"player": ids[1]})
+	tank.call(200, "PUT", "/api/awards/2/vote", m{"player": ids[3]})
+	if _, err := a.store.db.Exec("DELETE FROM edition_players WHERE player_id IN (?,?)", ids[2], ids[3]); err != nil {
+		t.Fatal(err)
+	}
+	tank.call(409, "PUT", "/api/awards/1/vote", m{"player": ids[2]})
+	login(t, h, codes[3]).call(409, "PUT", "/api/awards/1/vote", m{"player": ids[1]})
+	tank.call(409, "POST", "/api/shame", m{"about": ids[2], "text": "x"})
+	if s := asText(first(awardsOf(noor, "/api/awards"))["people"]); strings.Contains(s, "Pixel") {
+		t.Errorf("got %s", s)
+	}
+	if err := a.store.tx(func(tx *sql.Tx) error {
+		for _, f := range editionClosers {
+			if err := f(tx, 1); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := awardHonours(a.store, 1)
+	if err != nil || len(got) != 1 || got[0].Player.Name != "Tank" || got[0].Title != "Luidste lach" || got[0].Kind != "award" || got[0].Code != "" {
+		t.Errorf("got %s, %v", asText(got), err)
+	}
+}
+
 func first(a m, _ []any) m      { return a }
 func second(_ m, b []any) []any { return b }
 

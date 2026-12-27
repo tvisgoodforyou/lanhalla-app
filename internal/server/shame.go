@@ -151,7 +151,7 @@ func (a *App) listShame(w http.ResponseWriter, _ *http.Request, who int64) error
 	if err != nil {
 		return err
 	}
-	people, err := a.store.players(false)
+	people, err := a.store.participants(e.ID)
 	if err != nil {
 		return err
 	}

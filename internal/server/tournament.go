@@ -382,7 +382,7 @@ func (a *App) addTournament(w http.ResponseWriter, r *http.Request) error {
 					return bad("bad_sides")
 				}
 				seen[pid] = true
-				res, err := tx.Exec("INSERT INTO tournament_players (team_id, player_id) SELECT ?, id FROM players WHERE id = ? AND deleted = 0", team, pid)
+				res, err := tx.Exec("INSERT INTO tournament_players (team_id, player_id) SELECT ?, p.id FROM players p JOIN edition_players ep ON ep.player_id = p.id WHERE p.id = ? AND p.deleted = 0 AND ep.edition_id = ?", team, pid, e.ID)
 				if err != nil {
 					return err
 				}

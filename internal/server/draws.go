@@ -139,7 +139,7 @@ func (a *App) listDraws(w http.ResponseWriter, _ *http.Request, who int64) error
 	if err != nil {
 		return err
 	}
-	people, err := a.store.players(false)
+	people, err := a.store.participants(e.ID)
 	if err != nil {
 		return err
 	}
@@ -255,7 +255,7 @@ func (a *App) addDraw(w http.ResponseWriter, r *http.Request, who int64) error {
 		}
 		for pid := range seen {
 			var one int
-			err := tx.QueryRow("SELECT 1 FROM players WHERE id = ? AND deleted = 0", pid).Scan(&one)
+			err := tx.QueryRow("SELECT 1 FROM players p JOIN edition_players ep ON ep.player_id = p.id WHERE p.id = ? AND p.deleted = 0 AND ep.edition_id = ?", pid, e.ID).Scan(&one)
 			if err == sql.ErrNoRows {
 				return errChanged
 			}
@@ -288,5 +288,5 @@ func (a *App) addDraw(w http.ResponseWriter, r *http.Request, who int64) error {
 }
 
 func (a *App) deleteDraw(w http.ResponseWriter, r *http.Request) error {
-	return a.oneStream(w, r, "DELETE FROM draws WHERE id = ?")
+	return a.oneStream(w, r, "DELETE FROM draws WHERE edition_id = (SELECT id FROM editions WHERE active = 1) AND id = ?")
 }

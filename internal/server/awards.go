@@ -41,6 +41,11 @@ CREATE TABLE award_winners (
 // awardPresets are the ready-made awards, in the order of the page.
 var awardPresets = []string{"mvp", "fair", "comeback", "funny", "helper", "awake", "rage", "snack"}
 
+func init() {
+	editionClosers = append(editionClosers, finishAwards)
+	honourSources = append(honourSources, awardHonours)
+}
+
 type awardWin struct {
 	ID      int64    `json:"id"`
 	Preset  string   `json:"preset"`
@@ -118,6 +123,22 @@ func (s *Store) awardWinners(edition int64) ([]awardWin, error) {
 	return out, err
 }
 
+// awardHonours puts the winners in the Hall of Fame.
+func awardHonours(s *Store, edition int64) ([]honour, error) {
+	wins, err := s.awardWinners(edition)
+	out := []honour{}
+	for _, x := range wins {
+		h := honour{Kind: "award", Title: x.Title}
+		if x.Preset != "" {
+			h.Code = "award_" + x.Preset
+		}
+		for _, h.Player = range x.Winners {
+			out = append(out, h)
+		}
+	}
+	return out, err
+}
+
 // awardNews is what the first page of a player needs: is there a vote, and how
 // many awards still wait for a choice of this player?
 func (s *Store) awardNews(edition, viewer int64) (map[string]any, error) {
@@ -154,7 +175,7 @@ func (a *App) listAwards(w http.ResponseWriter, _ *http.Request, who int64) erro
 	if err != nil {
 		return err
 	}
-	people, err := a.store.players(false)
+	people, err := a.store.participants(e.ID)
 	if err != nil {
 		return err
 	}
@@ -280,7 +301,9 @@ func countVotes(tx *sql.Tx, edition int64) error {
 		`INSERT INTO award_winners (award_id, player_id)
 			SELECT award_id, player_id FROM (
 				SELECT v.award_id, v.player_id, RANK() OVER (PARTITION BY v.award_id ORDER BY COUNT(*) DESC) AS pos
-				FROM award_votes v JOIN awards a ON a.id = v.award_id WHERE a.edition_id = ? GROUP BY v.award_id, v.player_id)
+				FROM award_votes v JOIN awards a ON a.id = v.award_id
+				JOIN edition_players ep ON ep.edition_id = a.edition_id AND ep.player_id = v.player_id
+				WHERE a.edition_id = ? GROUP BY v.award_id, v.player_id)
 			WHERE pos = 1`,
 		"DELETE FROM award_votes WHERE award_id IN (SELECT id FROM awards WHERE edition_id = ?)",
 	} {
@@ -354,6 +377,9 @@ func (a *App) vote(w http.ResponseWriter, r *http.Request, p *player) error {
 		if state != "voting" {
 			return fail(http.StatusConflict, "award_closed")
 		}
+		if err := needPlayer(tx, p.ID); err != nil {
+			return err
+		}
 		if in.Player == 0 {
 			_, err := tx.Exec("DELETE FROM award_votes WHERE award_id = ? AND voter_id = ?", id, p.ID)
 			return err
@@ -371,10 +397,12 @@ func (a *App) vote(w http.ResponseWriter, r *http.Request, p *player) error {
 	return a.done(w)
 }
 
-// needPlayer refuses a player who has left in the meantime.
+// needPlayer refuses someone who does not take part in the active edition, or
+// has left in the meantime.
 func needPlayer(tx *sql.Tx, id int64) error {
 	var one int
-	err := tx.QueryRow("SELECT 1 FROM players WHERE id = ? AND deleted = 0", id).Scan(&one)
+	err := tx.QueryRow(`SELECT 1 FROM edition_players ep JOIN editions e ON e.id = ep.edition_id JOIN players p ON p.id = ep.player_id
+		WHERE e.active = 1 AND p.deleted = 0 AND p.id = ?`, id).Scan(&one)
 	if err == sql.ErrNoRows {
 		return errChanged
 	}
