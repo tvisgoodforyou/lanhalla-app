@@ -20,12 +20,14 @@ var parts = map[string][]string{
 	"chat":        {"/api/chats", "/api/messages", "/api/files", "/api/gifs"},
 	"album": {"/api/album", "/api/album.zip", "/api/album-comments", "/api/screen/album",
 		"/api/admin/album", "/api/admin/album.zip", "/api/admin/album-rules", "/api/admin/album-comments"},
-	"wheel": {"/api/draws", "/api/admin/draws"},
-	"food":  {"/api/food", "/api/admin/food"},
-	"costs": {"/api/costs", "/api/admin/costs"},
-	"fame":  {"/api/hall", "/api/editions"},
-	"bingo": {"/api/bingo", "/api/admin/bingo"},
-	"eggs":  {"/api/eggs"},
+	"wheel":  {"/api/draws", "/api/admin/draws"},
+	"food":   {"/api/food", "/api/admin/food"},
+	"costs":  {"/api/costs", "/api/admin/costs"},
+	"fame":   {"/api/hall", "/api/editions"},
+	"bingo":  {"/api/bingo", "/api/admin/bingo"},
+	"eggs":   {"/api/eggs"},
+	"awards": {"/api/awards", "/api/admin/awards"},
+	"shame":  {"/api/shame", "/api/admin/shame"},
 }
 
 func partOf(path string) string {

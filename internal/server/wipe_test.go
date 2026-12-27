@@ -49,6 +49,17 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	startBingo(admin, 3, "GEHEIMtaak")
 	tank.call(200, "GET", "/api/bingo", nil)
 	tank.call(200, "POST", "/api/eggs", m{"key": "logo"})
+	noor.call(200, "POST", "/api/shame", m{"about": ids[1], "text": "GEHEIMblunder"})
+	tank.call(200, "PUT", "/api/shame/1/laugh", m{"on": true})
+	tank.call(200, "PUT", "/api/shame/off", m{"on": true})
+	for _, a := range []m{{"preset": "mvp", "title": ""}, {"preset": "", "title": "GEHEIMaward"}} {
+		admin.call(200, "POST", "/api/admin/awards", a)
+	}
+	admin.call(200, "PUT", "/api/admin/awards/state", m{"state": "voting"})
+	noor.call(200, "PUT", "/api/awards/1/vote", m{"player": ids[1]})
+	if _, err := s.db.Exec("INSERT INTO award_winners (award_id, player_id) VALUES (2, ?)", ids[0]); err != nil { // votes and winners are never there together
+		t.Fatal(err)
+	}
 	token := admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string)
 
 	// Every table must hold something first, or this test proves nothing.

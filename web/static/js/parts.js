@@ -2,9 +2,11 @@
 import { api, h, icon, t } from './common.js';
 
 // [name, title, one line of help]
-const PARTS = [['tournaments', 'tournaments', 'partTournaments'], ['chat', 'tabChat', 'partChat'], ['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint'], ['bingo', 'bingo', 'bingoHint'], ['eggs', 'eggs', 'partEggs']];
+const PARTS = [['tournaments', 'tournaments', 'partTournaments'], ['chat', 'tabChat', 'partChat'], ['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint'], ['bingo', 'bingo', 'bingoHint'], ['eggs', 'eggs', 'partEggs'], ['awards', 'tabAwards', 'partAwards'], ['shame', 'shame', 'partShame']];
+// A page with more than one part is there as long as one of them is on.
+const PAGES = { honours: ['awards', 'shame'] };
 
-export const partOn = (org, name) => !org.off.includes(name);
+export const partOn = (org, name) => (PAGES[name] || [name]).some((x) => !org.off.includes(x));
 // onlyOn drops the menu lines of parts that are off. A line starts with its name.
 export const onlyOn = (org, lines) => lines.filter(([name]) => partOn(org, name));
 

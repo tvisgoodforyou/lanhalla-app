@@ -223,6 +223,8 @@ const ICONS = {
   screen: 'M3 5h18v11H3zM8 20h8M12 16v4',
   logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
   wheel: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400',
+  awards: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.500 14 7 21l5-2.500 5 2.500-1.500-7M9.500 9l2 2 3.500-4',
+  shame: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.500 16.500c1.800-2.300 5.200-2.300 7 0M9 9.500h.01M15 9.500h.01',
   food: 'M4 10h16l-1.500 10h-13zM8 10 7 3M12 10V3M16 10l1-7',
   costs: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   bingo: 'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',
@@ -248,6 +250,7 @@ const ICONS = {
   photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',
   send: 'M4 12 20 4l-5 16-3.500-6.500zM11.500 13.500 20 4',
 };
+ICONS.honours = ICONS.awards;
 export const icon = (name) => h('svg', { class: 'icon', viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, h('path', { d: ICONS[name] }));
 
 export function langSelect(value, onchange, attrs = {}) {

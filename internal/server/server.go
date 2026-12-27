@@ -223,6 +223,8 @@ func (a *App) Handler() http.Handler {
 	a.hallRoutes(mux)
 	a.bingoRoutes(mux)
 	a.eggRoutes(mux)
+	a.awardRoutes(mux)
+	a.shameRoutes(mux)
 
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))

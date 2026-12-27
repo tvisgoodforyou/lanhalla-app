@@ -3,6 +3,7 @@ import {
   playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { aboutView } from './about.js';
+import { createHonours } from './awards.js';
 import { mapLink } from './kaart.js';
 import { createAlbum } from './album.js';
 import { createBingo } from './bingo.js';
@@ -34,7 +35,7 @@ const album = createAlbum({ openStep: () => history.pushState({ photo: true }, '
 
 const hall = createHall({ matchList, isOn: (part) => partOn(data.org, part), openStep: () => history.pushState({ hall: true }, ''), closeStep: () => history.back() });
 
-const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food', { canSplit: () => partOn(data.org, 'costs'), split: splitFood }), costs: createCosts('/api/costs'), bingo: createBingo('/api/bingo', () => data?.me.id, () => data?.org.lang) });
+const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food', { canSplit: () => partOn(data.org, 'costs'), split: splitFood }), costs: createCosts('/api/costs'), bingo: createBingo('/api/bingo', () => data?.me.id, () => data?.org.lang), honours: createHonours((part) => partOn(data.org, part)) });
 let tools = newTools();
 
 function chooseLang(l) {
@@ -172,7 +173,7 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint'], ['bingo', 'bingo', 'bingoHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
 const tabs = () => onlyOn(data.org, TABS);
 const more = () => onlyOn(data.org, MORE);
 const inMore = () => MORE.some(([id]) => id === ui.tab);
@@ -214,7 +215,7 @@ function fameView() {
 }
 
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', fame: 'guideFame', bingo: 'guideBingo', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', fame: 'guideFame', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
@@ -229,7 +230,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, fame: fameView, bingo: () => tools.bingo.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, fame: fameView, bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
@@ -263,6 +264,7 @@ function nowView() {
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
     data.costs?.owe > 0 && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('costYouOwe', { x: money(data.costs.owe, data.costs.currency) }))),
       h('button', { class: 'btn', 'data-k': 'owe', onclick: () => openMore('costs') }, t('costShow'))),
+    awardsCard(),
     statusCard(data.me, data.ladders[0], data.statuses, ui, changed, render),
     data.bingo && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('bingo')), h('div', { class: 'sub' }, t('bingoNow', { n: data.bingo.done, m: data.bingo.of }))),
       h('button', { class: 'btn primary', 'data-k': 'bingo', onclick: () => openMore('bingo') }, t('bingoOpen'))),
@@ -277,6 +279,14 @@ function nowView() {
         h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),
     data.streams.length > 0 && h('section', { class: 'gap' }, h('h2', {}, t(data.streams.length > 1 ? 'streams' : 'stream')), streamList(data.streams)),
   ];
+}
+
+// awardsCard calls for a vote, and later for a look at the winners.
+function awardsCard() {
+  const { state, todo, shown } = data.awards || {};
+  const [title, text, button] = state === 'voting' && todo > 0 ? ['awardNow', t('awardTodo', { n: todo }), 'awardGo'] : state === 'closed' && shown > 0 ? ['awardWinners', '', 'awardSee'] : [];
+  return title && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t(title)), text && h('div', { class: 'sub' }, text)),
+    h('button', { class: 'btn primary', 'data-k': 'awards', onclick: () => openMore('honours') }, t(button)));
 }
 
 function matchCard(m) {

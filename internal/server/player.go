@@ -144,6 +144,11 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 			return err
 		}
 	}
+	if e != nil && !o.off("awards") {
+		if out["awards"], err = a.store.awardNews(e.ID, p.ID); err != nil {
+			return err
+		}
+	}
 	return writeJSON(w, http.StatusOK, out)
 }
 
@@ -172,6 +177,11 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 	e, o := out["edition"].(*edition), out["org"].(org)
 	if e != nil {
 		e.Pin = nil // for players too
+	}
+	if e != nil && !o.off("awards") {
+		if out["award"], err = a.store.screenAward(e.ID); err != nil {
+			return err
+		}
 	}
 	if e != nil && !o.off("wheel") {
 		if out["draw"], err = a.store.screenDraw(e.ID); err != nil {
@@ -231,6 +241,9 @@ func (s *Store) deletePlayer(id int64) error {
 			}
 		}
 		if err := deleteToolsOf(tx, id); err != nil {
+			return err
+		}
+		if err := deleteAwardsOf(tx, id); err != nil {
 			return err
 		}
 		if _, err := tx.Exec("DELETE FROM edition_players WHERE player_id = ?", id); err != nil {
