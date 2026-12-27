@@ -215,6 +215,9 @@ tbody th { overflow-wrap: anywhere; font-weight: 600; }
 .admin-code { flex-basis: 100%; display: grid; gap: 10px; }
 .admin-code .invite { justify-self: start; min-width: 220px; }
 .qr { width: 100%; max-width: 170px; shape-rendering: crispEdges; }
+.share-preview { width: 100%; max-height: 320px; border-radius: var(--radius-s); background: #000; object-fit: contain; }
+.share-page { min-height: 100dvh; }
+.secret-line { padding: 10px 12px; border-radius: var(--radius-s); background: var(--hover); overflow-wrap: anywhere; user-select: all; }
 .code { font-weight: 700; font-size: 16px; white-space: nowrap; }
 dialog { width: min(560px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / .3); }
 dialog.sheet { width: min(680px, calc(100vw - 32px)); }
@@ -362,6 +365,18 @@ html:has(body.scherm), html:has(body.obs) { font-size: min(calc(100vw / 192), ca
 [data-wall='2'] .left { flex: 0 0 50%; }
 [data-wall] .cover { left: 50%; padding: 4rem; }
 [data-wall] .slide { display: none; }
+
+/* The game view of the players. It moves aside for nothing but an announcement. */
+.gameview { position: fixed; z-index: 4; inset: 0; background: #000; visibility: hidden; }
+.gameview.on { visibility: visible; }
+.obs .gameview { background: transparent; }
+.gameview-tile { position: absolute; inset: 0; visibility: hidden; }
+.gameview.on .gameview-tile.on { visibility: visible; }
+.gameview-tile.half { right: 50%; }
+.gameview-tile.half.second { left: 50%; right: 0; }
+.gameview video { width: 100%; height: 100%; object-fit: contain; }
+.gameview-name { position: absolute; left: 3rem; bottom: 3rem; max-width: calc(100% - 6rem); padding: 1rem 2.4rem; background: var(--brand); color: var(--on-brand); font-size: 3.4rem; font-weight: 800; line-height: 1.2; }
+[data-game] .slide { display: none; }
 
 /* The three styles. Everyone picks their own on their own device. */
 

@@ -44,6 +44,32 @@ Twitch speelt enkel in Lanhalla op deze pc, of via je eigen https-adres
 (zie VAN-THUIS-UIT.txt). Dat eist Twitch. Andere toestellen krijgen een knop
 die Twitch opent. Open het grote scherm dus op deze pc als je Twitch toont.
 
+Het spel van spelers tonen
+Lanhalla toont een speler, of twee naast elkaar, op het grote scherm en in je
+uitzending, en wisselt vanzelf.
+1. Ga in het beheer naar "Stream en scherm" en zet "Spelbeeld van spelers"
+   aan. Vraagt Windows Firewall toestemming voor MediaMTX? Sta enkel
+   privenetwerken toe.
+2. Elke speler opent Lanhalla op de eigen game-pc: Meer > Mijn spelbeeld >
+   "Programma downloaden". Er is geen installatie. Windows waarschuwt, want
+   het programma heeft nog geen digitale handtekening: kies "Meer informatie"
+   en "Toch uitvoeren".
+3. De speler zet het spel op "randloos venster", klikt op "Kies je spel en
+   start" en kiest het venster van het spel. Stoppen kan altijd: klik op
+   "Stoppen" of sluit het venster.
+4. Lanhalla toont eerst wie een match speelt, anders iedereen om de beurt.
+   Met "Vastzetten" kies je zelf.
+Blijft het beeld zwart, dan laat dat spel het niet toe. Stop dan, en zet nooit
+een anti-cheat uit. Probeer elk spel uit voor de lanparty begint.
+
+Uitzenden naar Twitch en YouTube tegelijk
+Enkel jij hebt daarvoor OBS Studio nodig, op deze pc.
+1. Plak in "Stream en scherm" je streamsleutel van Twitch en van YouTube.
+   Toon die sleutels aan niemand.
+2. Voeg in OBS een browserbron toe met de link "Spelbeeld".
+3. Klik op "Toon de gegevens voor OBS", neem die over in OBS en start daar de
+   stream. Zet de bitrate op 6000: dat vraagt ongeveer 12 Mbps upload.
+
 Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
 "Wachtwoord vergeten.cmd".
 
@@ -85,6 +111,32 @@ Go to "Stream and screen" in the management page.
 Twitch plays inside Lanhalla only on this PC, or through your own https
 address (see VAN-THUIS-UIT.txt). Twitch demands that. Other devices get a
 button that opens Twitch. So open the big screen on this PC to show Twitch.
+
+Showing the games of players
+Lanhalla shows one player, or two next to each other, on the big screen and in
+your broadcast, and switches by itself.
+1. Go to "Stream and screen" in the management page and turn on the game view
+   of players. If Windows Firewall asks about MediaMTX, allow private networks
+   only.
+2. Each player opens Lanhalla on their own gaming PC: More > My game view >
+   "Download the program". There is nothing to install. Windows gives a
+   warning, because the program has no digital signature yet: choose "More
+   info" and "Run anyway".
+3. The player sets the game to "borderless window", clicks "Choose your game
+   and start" and picks the window of the game. To stop, click "Stop" or close
+   the window.
+4. Lanhalla first shows who is playing a match, otherwise everyone in turn.
+   You can also pin a player.
+If the picture stays black, that game does not allow it. Stop then, and never
+turn an anti-cheat off. Try each game before the LAN party starts.
+
+Broadcasting to Twitch and YouTube at once
+Only you need OBS Studio for this, on this PC.
+1. In "Stream and screen", paste your stream key of Twitch and of YouTube.
+   Show those keys to nobody.
+2. In OBS, add a browser source with the link for the game view.
+3. Show the details for OBS, copy them into OBS and start the stream there.
+   Set the bitrate to 6000: that needs about 12 Mbps of upload.
 
 Forgot the password? Close Lanhalla and double-click
 "Wachtwoord vergeten.cmd".

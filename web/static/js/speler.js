@@ -18,6 +18,7 @@ import { pushStop, pushSync, pushView } from './push.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
 import { myStatus, statusCard, statusFace } from './status.js';
+import { createMyCast } from './regie.js';
 import { streamList } from './streams.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
@@ -38,6 +39,7 @@ const hall = createHall({ matchList, isOn: (part) => partOn(data.org, part), ope
 
 const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food', { canSplit: () => partOn(data.org, 'costs'), split: splitFood }), costs: createCosts('/api/costs'), bingo: createBingo('/api/bingo', () => data?.me.id, () => data?.org.lang), honours: createHonours((part) => partOn(data.org, part)) });
 let tools = newTools();
+const myCast = createMyCast(() => { shown = ''; if (data) render(); });
 
 function chooseLang(l) {
   store('lang', l);
@@ -76,6 +78,7 @@ async function refresh() {
   else chat.refresh();
   if (who !== shownPlayer) {
     shownPlayer = who;
+    myCast.stop(); // someone else logged in, or nobody
     album.login(who);
     hall.login(who);
     tools = newTools(); // nothing of the previous player stays behind
@@ -140,7 +143,7 @@ function drawUnread() {
 
 function render() {
   // The chat draws itself, so that nothing someone is typing gets lost.
-  if (data && !partOn(data.org, ui.tab)) ui.tab = 'now'; // it was just turned off
+  if (data && (!partOn(data.org, ui.tab) || (ui.tab === 'cast' && !data.cast.on))) ui.tab = 'now'; // it was just turned off
   if (data && ui.tab === 'chat' && chat.el.isConnected) return chat.online(ui.online);
   // These too: only their lists change by themselves.
   if (data && ui.online === shownOnline && tools[ui.tab]?.el.isConnected) return;
@@ -175,9 +178,9 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
 const tabs = () => onlyOn(data.org, TABS);
-const more = () => onlyOn(data.org, MORE);
+const more = () => onlyOn(data.org, MORE).filter(([id]) => id !== 'cast' || data.cast.on);
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -189,6 +192,7 @@ function show(tab) {
   ui.clan = null;
   ui.allStatuses = false;
   tools[tab]?.open();
+  if (tab === 'cast') myCast.open();
   if (tab === 'album') album.refresh();
   if (partOn(data.org, 'fame') && (tab === 'fame' || tab === 'profile')) hall.refresh();
   render();
@@ -218,7 +222,7 @@ function fameView() {
 }
 
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', fame: 'guideFame', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', fame: 'guideFame', cast: 'guideCast', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
@@ -233,7 +237,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, fame: fameView, bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),

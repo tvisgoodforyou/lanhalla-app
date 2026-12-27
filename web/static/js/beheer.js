@@ -19,6 +19,7 @@ import { gamesView } from './games.js';
 import { lightsKey, lightsView } from './lichten.js';
 import { createPlace } from './kaart.js';
 import { createSignups, newSignups } from './inschrijven-beheer.js';
+import { castKey, castView } from './regie.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { createShame } from './shame.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
@@ -557,7 +558,7 @@ function drawGroups() {
 function adminView() {
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
-    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), ...settingsBoard(), extras: box('stack gap'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
+    players: box('stack gap'), streams: box(), cast: box('panel stack'), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), ...settingsBoard(), extras: box('stack gap'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
     tour: createTournaments({ get: () => S, act, ask, errorBox, clearError: () => setError(''), firstTime }),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
@@ -569,7 +570,7 @@ function adminView() {
     page('players', 'players', null, h('div', { class: 'stack gap' }, signups.el, board.players)),
     page('album', 'album', null, h('div', { class: 'cols' }, album.el, board.albumRules)),
     page('extras', 'extras', null, h('div', { class: 'narrow' }, board.extras)),
-    page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
+    page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.cast, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'narrow' }, board.settings))), board.form, board.tour.form);
   drawBoard(true);
   return root;
@@ -608,6 +609,7 @@ let adminsKey = '';
 let backupsKey = '';
 let ssoKey = '';
 let discordKey = '';
+let shownCast = '';
 let shownLights = ''; // what the panel of the light show was drawn for
 function drawBoard(all) {
   drawSettings(all);
@@ -629,6 +631,7 @@ function drawBoard(all) {
   mount(board.ladder, ladderView());
   mount(board.albumRules, albumRules(S.album, act));
   if (ui.view === 'album') album.refresh();
+  drawCast(all);
   mount(board.streams, streamsView());
   mount(board.obs, obsView());
   mount(board.screen, screenView());
@@ -682,6 +685,12 @@ function drawSettings(all) {
       h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
       colorPicker(S.org, render), h('div', { class: 'sub' }, t('colorsHint')));
   }
+}
+
+function drawCast(all) {
+  const key = castKey(S) + getLang();
+  if (all || key !== shownCast) mount(board.cast, castView({ S, act, here: status.here, redraw: () => S && board?.cast && drawCast(false) }));
+  shownCast = key;
 }
 
 function drawLights(all) {
@@ -909,7 +918,7 @@ function obsView() {
   return [h('h2', {}, t('obsTitle')), h('div', { class: 'sub' }, t('obsHow')),
     status.here && h('strong', {}, t('obsWhere')),
     status.here && segmented([[true, t('obsHere')], [false, t('obsOther')]], ui.obsHere, (v) => { ui.obsHere = v; mount(board.obs, obsView()); }, 'obs', t('obsWhere')),
-    h('ul', { class: 'plain-list' }, [['ladder', 'obsLadder'], ['match', 'obsMatch'], ['straks', 'obsNext']].map(([view, key]) =>
+    h('ul', { class: 'plain-list' }, [['ladder', 'obsLadder'], ['match', 'obsMatch'], ['straks', 'obsNext'], ...(S.cast.on ? [['spel', 'obsGame']] : [])].map(([view, key]) =>
       h('li', {}, h('span', { class: 'grow' }, t(key)), copyButton(`${root}obs/${view}#${S.screenToken}`, t(key), !ui.obsHere && !ui.address))))];
 }
 
