@@ -94,7 +94,7 @@ CREATE TABLE streams (
   video_id TEXT NOT NULL,
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
-`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables}
+`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables, gameHidden}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
@@ -220,9 +220,10 @@ type edition struct {
 }
 
 type game struct {
-	ID   int64  `json:"id"`
-	Name string `json:"name"`
-	Mode string `json:"mode"`
+	ID     int64  `json:"id"`
+	Name   string `json:"name"`
+	Mode   string `json:"mode"`
+	Hidden bool   `json:"hidden"`
 }
 
 type player struct {
@@ -306,8 +307,8 @@ func query[T any](s *Store, scan func(*sql.Rows, *T) error, q string, args ...an
 }
 
 func (s *Store) games(edition int64) ([]game, error) {
-	return query(s, func(r *sql.Rows, g *game) error { return r.Scan(&g.ID, &g.Name, &g.Mode) },
-		"SELECT id, name, mode FROM games WHERE edition_id = ? ORDER BY id", edition)
+	return query(s, func(r *sql.Rows, g *game) error { return r.Scan(&g.ID, &g.Name, &g.Mode, &g.Hidden) },
+		"SELECT id, name, mode, hidden FROM games WHERE edition_id = ? ORDER BY id", edition)
 }
 
 func scanPlayer(r *sql.Rows, p *player) error {

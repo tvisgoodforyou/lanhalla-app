@@ -327,7 +327,6 @@ func TestTournamentRights(t *testing.T) {
 	if n := len(admin.call(200, "GET", "/api/admin/state", nil)["tournaments"].([]any)); n != 1 {
 		t.Errorf("%d tournaments: a refused one was kept", n)
 	}
-	admin.call(409, "PUT", "/api/admin/games", m{"games": []m{}}) // has a tournament
 }
 
 func TestGroupRanking(t *testing.T) {

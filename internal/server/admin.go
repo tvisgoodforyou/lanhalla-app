@@ -251,105 +251,6 @@ func (a *App) needEdition() (*edition, error) {
 	return e, nil
 }
 
-// saveGames replaces the list of games. Existing games keep their ID and their
-// matches; a game that already has matches cannot be dropped.
-func (a *App) saveGames(w http.ResponseWriter, r *http.Request) error {
-	var in struct {
-		Games []game `json:"games"`
-	}
-	if err := readJSON(w, r, &in); err != nil {
-		return err
-	}
-	if len(in.Games) > maxGames {
-		return bad("too_long")
-	}
-	names := map[string]bool{}
-	for i := range in.Games {
-		g := &in.Games[i]
-		name, err := cleanText(g.Name, 32, true)
-		if err != nil {
-			return err
-		}
-		g.Name = name
-		if g.Mode != "solo" && g.Mode != "team" {
-			return bad("bad_request")
-		}
-		if k := strings.ToLower(name); names[k] {
-			return bad("name_taken")
-		} else {
-			names[k] = true
-		}
-	}
-	e, err := a.needEdition()
-	if err != nil {
-		return err
-	}
-	err = a.store.tx(func(tx *sql.Tx) error {
-		keep := map[int64]bool{}
-		for _, g := range in.Games {
-			if g.ID == 0 {
-				res, err := tx.Exec("INSERT INTO games (edition_id, name, mode) VALUES (?,?,?)", e.ID, g.Name, g.Mode)
-				if err != nil {
-					return err
-				}
-				id, _ := res.LastInsertId()
-				keep[id] = true
-				continue
-			}
-			var mode string
-			var used int
-			err := tx.QueryRow(`SELECT mode, (SELECT COUNT(*) FROM matches WHERE game_id = games.id) FROM games
-				WHERE id = ? AND edition_id = ?`, g.ID, e.ID).Scan(&mode, &used)
-			if err == sql.ErrNoRows {
-				return errNotFound
-			}
-			if err != nil {
-				return err
-			}
-			if used > 0 && mode != g.Mode {
-				return fail(http.StatusConflict, "game_used")
-			}
-			if _, err := tx.Exec("UPDATE games SET name = ?, mode = ? WHERE id = ?", g.Name, g.Mode, g.ID); err != nil {
-				return err
-			}
-			keep[g.ID] = true
-		}
-		rows, err := tx.Query("SELECT id, (SELECT COUNT(*) FROM matches WHERE game_id = games.id) FROM games WHERE edition_id = ?", e.ID)
-		if err != nil {
-			return err
-		}
-		var drop []int64
-		for rows.Next() {
-			var id int64
-			var used int
-			if err := rows.Scan(&id, &used); err != nil {
-				rows.Close()
-				return err
-			}
-			if !keep[id] {
-				if used > 0 {
-					rows.Close()
-					return fail(http.StatusConflict, "game_used")
-				}
-				drop = append(drop, id)
-			}
-		}
-		if err := rows.Close(); err != nil {
-			return err
-		}
-		for _, id := range drop {
-			if _, err := tx.Exec("DELETE FROM games WHERE id = ?", id); err != nil {
-				return err
-			}
-		}
-		return rows.Err()
-	})
-	if err != nil {
-		return err
-	}
-	return a.done(w)
-}
-
 func (a *App) setupDone(w http.ResponseWriter, r *http.Request) error {
 	if _, err := a.needEdition(); err != nil {
 		return err
@@ -517,7 +418,7 @@ func (a *App) addMatch(w http.ResponseWriter, r *http.Request) error {
 	}
 	err = a.store.tx(func(tx *sql.Tx) error {
 		var mode string
-		err := tx.QueryRow("SELECT mode FROM games WHERE id = ? AND edition_id = ?", in.GameID, e.ID).Scan(&mode)
+		err := tx.QueryRow("SELECT mode FROM games WHERE id = ? AND edition_id = ? AND hidden = 0", in.GameID, e.ID).Scan(&mode)
 		if err == sql.ErrNoRows {
 			return errNotFound
 		}

@@ -107,7 +107,8 @@ func setUp(t *testing.T, h http.Handler) (admin *client, ids []int, codes []stri
 	admin.call(200, "POST", "/api/admin/password", m{"password": "een lang wachtwoord"})
 	admin.call(200, "PUT", "/api/admin/org", m{"name": "Club", "lang": "nl", "brand": "#112233", "accent": "#FFD23F", "plate": "none"})
 	admin.call(200, "PUT", "/api/admin/edition", m{"name": "Winter", "from": "2027-02-19", "to": "2027-02-21", "place": "Garage"})
-	admin.call(200, "PUT", "/api/admin/games", m{"games": []m{{"id": 0, "name": "Rocket League", "mode": "solo"}, {"id": 0, "name": "CS2", "mode": "team"}}})
+	admin.call(200, "POST", "/api/admin/games", m{"name": "Rocket League", "mode": "solo"})
+	admin.call(200, "POST", "/api/admin/games", m{"name": "CS2", "mode": "team"})
 	admin.call(200, "POST", "/api/admin/setup-done", m{})
 	for _, n := range []string{"Noor", "Tank", "Pixel", "Muis"} {
 		r := admin.call(200, "POST", "/api/admin/players", m{"name": n})
@@ -294,7 +295,6 @@ func TestMatchFlowAndRights(t *testing.T) {
 	if points(t, noor, "Pixel") != 3 || points(t, noor, "Muis") != 3 || points(t, noor, "Noor") != 3 {
 		t.Fatal("wrong team points")
 	}
-	admin.call(409, "PUT", "/api/admin/games", m{"games": []m{}}) // has matches
 	admin.call(200, "POST", "/api/admin/matches/2/reopen", m{})
 	if points(t, noor, "Pixel") != 0 {
 		t.Fatal("points stay after reopening")

@@ -341,7 +341,7 @@ func (a *App) addTournament(w http.ResponseWriter, r *http.Request) error {
 	}
 	err = a.store.tx(func(tx *sql.Tx) error {
 		var mode string
-		err := tx.QueryRow("SELECT mode FROM games WHERE id = ? AND edition_id = ?", in.GameID, e.ID).Scan(&mode)
+		err := tx.QueryRow("SELECT mode FROM games WHERE id = ? AND edition_id = ? AND hidden = 0", in.GameID, e.ID).Scan(&mode)
 		if err == sql.ErrNoRows {
 			return errNotFound
 		}
