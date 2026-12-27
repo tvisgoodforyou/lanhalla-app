@@ -3,13 +3,14 @@ import { api, ApiError, dialog, errorText, getLang, h, icon, mount, shrink, t } 
 import { QUICK } from './emoji.js';
 
 const MAX_SIDE = 2560;
-const clock = (s) => new Intl.DateTimeFormat(getLang(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
+const clock = (s, old) => new Intl.DateTimeFormat(getLang(), { ...(old ? { day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short' }), hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 const isVideo = (f) => f.type.startsWith('video/') || /\.(mp4|mov|m4v)$/i.test(f.name);
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 // createAlbum makes the album once, for a player or for the organiser. Uploads
 // go on while someone looks at another page.
-export function createAlbum({ admin = false, openStep = () => {}, closeStep = null } = {}) {
+// With edition, it is the album of an old edition: nothing can be added.
+export function createAlbum({ admin = false, edition = 0, openStep = () => {}, closeStep = null } = {}) {
   const el = h('div', { class: 'stack gap album' });
   const base = admin ? '/api/admin/album' : '/api/album';
   const self = { el, player: 0, login, refresh, draw, back };
@@ -30,14 +31,14 @@ export function createAlbum({ admin = false, openStep = () => {}, closeStep = nu
     draw();
   }
 
-  const url = (more = '') => `${base}?${admin ? '' : 'wall=' + wall}${more}`;
+  const url = (more = '') => `${base}?${edition ? `edition=${edition}&` : ''}${admin ? '' : 'wall=' + wall}${more}`;
   async function refresh() {
     if (!admin && !self.player) return;
     const [who, where] = [self.player, wall];
     try {
       const last = list?.items.at(-1);
       const fresh = await api('GET', url(last ? '&from=' + last.id : ''));
-      const flagged = admin ? (await api('GET', base + '?reported')).items : [];
+      const flagged = admin && !edition ? (await api('GET', base + '?reported')).items : [];
       if (who !== self.player || where !== wall) return;
       list = fresh;
       reported = flagged;
@@ -68,7 +69,7 @@ export function createAlbum({ admin = false, openStep = () => {}, closeStep = nu
     if (key === drawn) return;
     drawn = key;
     mount(el,
-      !admin && [walls(), addButton()],
+      !admin && [walls(), !edition && addButton()],
       error && h('p', { class: 'error', role: 'alert' }, error),
       queue.length > 0 && h('div', { class: 'card stack album-queue' }, queue.map(queueRow)),
       reported.length > 0 && h('section', { class: 'panel stack' }, h('h2', {}, t('albumReports')), grid(reported)),
@@ -76,7 +77,7 @@ export function createAlbum({ admin = false, openStep = () => {}, closeStep = nu
       list?.more && h('button', { class: 'btn', 'data-k': 'albummore', onclick: older }, t('albumMore')),
       !admin && list?.items.length > 0 && downloadAll());
   }
-  const downloadAll = () => h('a', { class: 'btn', href: '/api/album.zip', download: true }, icon('download'), t('albumDownloadAll'));
+  const downloadAll = () => h('a', { class: 'btn', href: '/api/album.zip' + (edition ? '?edition=' + edition : ''), download: true }, icon('download'), t('albumDownloadAll'));
 
   const walls = () => h('div', { class: 'seg', role: 'group', 'aria-label': t('album') }, [['photo', 'albumPhotos'], ['meme', 'albumMemes']].map(([id, key]) =>
     h('button', { type: 'button', 'data-k': 'wall' + id, 'aria-pressed': String(id === wall), onclick: () => { wall = id; list = null; draw(); refresh(); } }, t(key))));
@@ -269,7 +270,7 @@ export function createAlbum({ admin = false, openStep = () => {}, closeStep = nu
       const own = admin || item.playerId === self.player;
       mount(info,
         item.caption && h('p', { class: 'wrap' }, item.caption),
-        h('div', { class: 'sub wrap' }, `${item.name} · ${clock(item.created)}`),
+        h('div', { class: 'sub wrap' }, `${item.name} · ${clock(item.created, edition)}`),
         !admin && h('div', { class: 'chat-quick' }, QUICK.map((e) => h('button', { class: 'chat-emoji', 'data-k': 'q' + e, 'aria-pressed': String(e === mine), onclick: () => react(e === mine ? '' : e) }, e))),
         item.reactions.length > 0 && h('div', { class: 'sub wrap' }, item.reactions.map((r) => `${r.emoji} ${r.name}`).join('  ')),
         h('div', { class: 'row' },

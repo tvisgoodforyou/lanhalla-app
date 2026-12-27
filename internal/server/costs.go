@@ -188,6 +188,9 @@ func (s *Store) costs(viewer int64) (list []expense, open, paid []debt, err erro
 	return
 }
 
+// The page warns with this before an edition is deleted.
+func init() { openDebtsOf = (*Store).openDebts }
+
 // openDebts counts the debts that are still open in one edition.
 func (s *Store) openDebts(edition int64) (n int, err error) {
 	_, open, _, err := s.costs(0)

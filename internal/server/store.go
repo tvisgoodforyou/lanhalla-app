@@ -221,6 +221,7 @@ type edition struct {
 	Pin          *pin   `json:"pin"` // where on the map; nil when nobody chose a spot
 	Announcement string `json:"announcement"`
 	Active       bool   `json:"active"`
+	Debts        int    `json:"debts,omitempty"` // for the organiser
 }
 
 type game struct {
@@ -266,14 +267,15 @@ type match struct {
 }
 
 type ladderRow struct {
-	Pos    int    `json:"pos"`
-	ID     int64  `json:"id"`
-	Name   string `json:"name"`
-	Clan   string `json:"clan,omitempty"`
-	Photo  int64  `json:"photo,omitempty"`
-	Played int    `json:"played"`
-	Won    int    `json:"won"`
-	Points int    `json:"points"`
+	Pos     int    `json:"pos"`
+	ID      int64  `json:"id"`
+	Name    string `json:"name"`
+	Clan    string `json:"clan,omitempty"`
+	Photo   int64  `json:"photo,omitempty"`
+	Deleted bool   `json:"deleted,omitempty"`
+	Played  int    `json:"played"`
+	Won     int    `json:"won"`
+	Points  int    `json:"points"`
 }
 
 func (s *Store) org() (o org, err error) {
@@ -284,19 +286,39 @@ func (s *Store) org() (o org, err error) {
 	return
 }
 
-// edition returns the active edition, or nil when there is none yet.
-func (s *Store) edition() (*edition, error) {
-	var e edition
+const editionColumns = "SELECT id, name, date_from, date_to, place, lat, lon, announcement, active FROM editions"
+
+func scanEdition(r *sql.Rows, e *edition) error {
 	var lat, lon sql.NullFloat64
-	err := s.db.QueryRow("SELECT id, name, date_from, date_to, place, lat, lon, announcement, active FROM editions WHERE active = 1").
-		Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &lat, &lon, &e.Announcement, &e.Active)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
+	if err := r.Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &lat, &lon, &e.Announcement, &e.Active); err != nil {
+		return err
 	}
 	if lat.Valid && lon.Valid {
 		e.Pin = &pin{lat.Float64, lon.Float64}
 	}
-	return &e, err
+	return nil
+}
+
+// edition returns the active edition, or nil when there is none yet.
+func (s *Store) edition() (*edition, error) {
+	list, err := query(s, scanEdition, editionColumns+" WHERE active = 1")
+	if err != nil || len(list) == 0 {
+		return nil, err
+	}
+	return &list[0], nil
+}
+
+func (s *Store) editionByID(id int64) (*edition, error) {
+	all, err := s.editions()
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range all {
+		if e.ID == id {
+			return &e, nil
+		}
+	}
+	return nil, errNotFound
 }
 
 func query[T any](s *Store, scan func(*sql.Rows, *T) error, q string, args ...any) ([]T, error) {

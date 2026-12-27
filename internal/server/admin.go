@@ -128,6 +128,9 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	out["players"], out["absent"] = players, absent
+	if out["editions"], err = a.store.editionsForAdmin(); err != nil {
+		return err
+	}
 	if out["statuses"], err = a.store.statuses(); err != nil {
 		return err
 	}
@@ -214,23 +217,14 @@ func (a *App) deleteLogo(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (a *App) saveEdition(w http.ResponseWriter, r *http.Request) error {
-	var in struct {
-		editionInput
-		Pin *pin `json:"pin"`
-	}
+	var in editionInput
 	if err := readJSON(w, r, &in); err != nil {
 		return err
 	}
 	if err := in.clean(); err != nil {
 		return err
 	}
-	var lat, lon any
-	if in.Pin != nil {
-		if err := in.Pin.clean(); err != nil {
-			return err
-		}
-		lat, lon = in.Pin.Lat, in.Pin.Lon
-	}
+	lat, lon := in.spot()
 	err := a.store.tx(func(tx *sql.Tx) error {
 		var id int64
 		err := tx.QueryRow("SELECT id FROM editions WHERE active = 1").Scan(&id)

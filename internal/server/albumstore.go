@@ -122,15 +122,16 @@ func (s *Store) albumRules() (r albumRules, err error) {
 	return
 }
 
-// albumItems returns items of the active edition, newest first.
+// albumItems returns items, newest first. Those of old editions stay to be seen,
+// and everyone can still react to them.
 func (s *Store) albumItems(where string, limit int, args ...any) ([]albumItem, error) {
 	items, err := query(s, func(r *sql.Rows, i *albumItem) error {
 		i.Reactions = []albumReaction{}
 		return r.Scan(&i.ID, &i.Wall, &i.Kind, &i.Caption, &i.Width, &i.Height, &i.Size, &i.Created, &i.PlayerID, &i.Name, &i.Thumb, &i.Comments, &i.Reports, &i.file)
 	}, `SELECT i.id, i.wall, i.kind, i.caption, i.width, i.height, i.size, i.created, p.id, p.name, i.thumb IS NOT NULL,
 		(SELECT COUNT(*) FROM album_comments WHERE item_id = i.id), (SELECT COUNT(*) FROM album_reports WHERE item_id = i.id), i.file
-		FROM album_items i JOIN players p ON p.id = i.player_id JOIN editions e ON e.id = i.edition_id
-		WHERE e.active = 1 AND `+where+fmt.Sprintf(" ORDER BY i.id DESC LIMIT %d", limit), args...)
+		FROM album_items i JOIN players p ON p.id = i.player_id
+		WHERE `+where+fmt.Sprintf(" ORDER BY i.id DESC LIMIT %d", limit), args...)
 	if err != nil || len(items) == 0 {
 		return items, err
 	}

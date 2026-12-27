@@ -9,5 +9,6 @@ Zo blijft Lanhalla overzichtelijk, ook met veel onderdelen.
 5. **Aan en uit.** Een regel in `PARTS` (`parts.js`), met een icoon van dezelfde naam in `ICONS` (`common.js`).
 6. **Geheimen** (sleutels, webhooks) staan in een eigen bestand op de pc, zoals `sso.json`. Nooit in de database, een back-up, een antwoord of het venster.
 7. **Teksten** in vijf talen in `i18n.json`. Nakijken op 320 pixels breed, in de drie stijlen, bij dag en nacht.
+8. **Edities.** Wat bij één lanparty hoort, krijgt `edition_id`; nieuwe dingen gaan naar de actieve editie en oude edities zijn enkel om te bekijken. Hoe dat werkt, staat bovenaan `internal/server/editions.go`.
 
 Alles op het lokale netwerk werkt zonder internet. Wat uitslagen of gegevens wist, is enkel voor de hoofdorganisator.

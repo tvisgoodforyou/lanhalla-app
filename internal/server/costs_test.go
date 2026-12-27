@@ -206,6 +206,16 @@ func TestDebtsOfAnEarlierEdition(t *testing.T) {
 	if n, err := a.store.openDebts(1); n != 2 || err != nil {
 		t.Errorf("got %d %v", n, err)
 	}
+	warned := func() string {
+		out := ""
+		for _, e := range admin.call(200, "GET", "/api/admin/state", nil)["editions"].([]any) {
+			out += fmt.Sprintf("%v:%v ", e.(m)["name"], e.(m)["debts"])
+		}
+		return out
+	}
+	if got := warned(); !strings.Contains(got, "Winter:2 ") {
+		t.Errorf("no warning before deleting: %s", got)
+	}
 	x := tank.call(200, "GET", url, nil)["costs"].([]any)[0].(m)
 	if x["title"] != "Zaal" || x["mine"] != false || x["edition"] != 1.0 {
 		t.Errorf("got %v", x)
@@ -224,6 +234,9 @@ func TestDebtsOfAnEarlierEdition(t *testing.T) {
 	}
 	if n, _ := a.store.openDebts(1); n != 0 {
 		t.Errorf("%d left", n)
+	}
+	if got := warned(); strings.Contains(got, "Winter:2") || !strings.Contains(got, "Zomer:1 ") {
+		t.Errorf("got %s", got)
 	}
 	admin.call(200, "DELETE", "/api/admin/editions/1", m{"name": "Winter"})
 	if got := debts(admin, manage, ids); got != "1>0:500" {

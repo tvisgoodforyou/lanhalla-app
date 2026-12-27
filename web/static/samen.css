@@ -54,6 +54,23 @@ input.cash { width: 104px !important; text-align: right; }
 .cost .sub { font-weight: 400; }
 .cost-tools { flex-basis: 100%; }
 
+/* The Hall of Fame. */
+.fame-champion { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.fame-champion .grow { min-width: 0; }
+.fame-champion strong { font-size: 20px; }
+.fame-list { margin: 0; }
+.fame-list > div { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.fame-list dt { color: var(--sub); font-size: 14px; }
+.fame-list dd { margin: 0; font-weight: 600; }
+.fame-all li { padding: 0; }
+.fame-all button { width: 100%; min-height: 56px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.fame-all .grow { min-width: 0; }
+.fame-all .grow .sub { display: block; font-weight: 400; }
+.fame-won { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.fame-mine:empty { display: none; }
+.fame .seg { flex-wrap: wrap; }
+.fame .seg button { flex: 1 1 auto; }
+
 /* The status of players */
 .face-box { position: relative; flex: none; display: inline-grid; }
 .face-status { position: absolute; right: -5px; bottom: -4px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 12px; line-height: 1; }

@@ -61,7 +61,23 @@ func (a *App) albumList(w http.ResponseWriter, r *http.Request, _ *player) error
 	if wall != "photo" && wall != "meme" {
 		return bad("bad_request")
 	}
-	return a.albumPages(w, r, false, "i.wall = ?", wall)
+	e, err := a.albumEdition(r)
+	if err != nil {
+		return err
+	}
+	return a.albumPages(w, r, false, "i.edition_id = ? AND i.wall = ?", e.ID, wall)
+}
+
+// albumEdition is the edition that the page asks for, or else the active one.
+func (a *App) albumEdition(r *http.Request) (*edition, error) {
+	if !r.URL.Query().Has("edition") {
+		return a.needEdition()
+	}
+	id, err := strconv.ParseInt(r.URL.Query().Get("edition"), 10, 64)
+	if err != nil {
+		return nil, errNotFound
+	}
+	return a.store.editionByID(id)
 }
 
 // adminAlbum shows both walls, with what players reported first.
@@ -69,7 +85,11 @@ func (a *App) adminAlbum(w http.ResponseWriter, r *http.Request) error {
 	if r.URL.Query().Has("reported") {
 		return a.albumPages(w, r, true, "EXISTS (SELECT 1 FROM album_reports WHERE item_id = i.id)")
 	}
-	return a.albumPages(w, r, true, "1 = 1")
+	e, err := a.albumEdition(r)
+	if err != nil {
+		return err
+	}
+	return a.albumPages(w, r, true, "i.edition_id = ?", e.ID)
 }
 
 // albumPages gives one page, older than ?before, or everything since ?from so
@@ -92,7 +112,7 @@ func (a *App) albumPages(w http.ResponseWriter, r *http.Request, admin bool, whe
 		items = items[:limit]
 	} else if from > 0 && before == 0 {
 		var older int
-		if err := a.store.db.QueryRow(`SELECT COUNT(*) FROM album_items i JOIN editions e ON e.id = i.edition_id WHERE e.active = 1 AND `+
+		if err := a.store.db.QueryRow(`SELECT COUNT(*) FROM album_items i WHERE `+
 			strings.Replace(where, "i.id >= ?", "i.id < ?", 1), args...).Scan(&older); err != nil {
 			return err
 		}
@@ -209,16 +229,16 @@ func (a *App) albumZip(w http.ResponseWriter, r *http.Request) error {
 	default:
 		return fail(http.StatusServiceUnavailable, "busy")
 	}
-	items, err := a.store.albumItems("1 = 1", maxAlbumItems)
+	e, err := a.albumEdition(r)
+	if err != nil {
+		return err
+	}
+	items, err := a.store.albumItems("i.edition_id = ?", maxAlbumItems, e.ID)
 	if err != nil {
 		return err
 	}
 	if len(items) == 0 {
 		return errNotFound
-	}
-	e, err := a.needEdition()
-	if err != nil {
-		return err
 	}
 	slices.Reverse(items)
 	name := "Lanhalla " + zipName(e.Name) + ".zip"
@@ -600,7 +620,7 @@ func (a *App) screenAlbum(w http.ResponseWriter, r *http.Request) error {
 	out := []slide{}
 	if rules.Screen {
 		// What someone has reported waits until the organiser has looked.
-		items, err := a.store.albumItems("NOT EXISTS (SELECT 1 FROM album_reports WHERE item_id = i.id)", 100)
+		items, err := a.store.albumItems("i.edition_id = (SELECT id FROM editions WHERE active = 1) AND NOT EXISTS (SELECT 1 FROM album_reports WHERE item_id = i.id)", 100)
 		if err != nil {
 			return err
 		}

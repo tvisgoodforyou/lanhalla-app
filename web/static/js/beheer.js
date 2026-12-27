@@ -11,6 +11,7 @@ import { onlyOn, partOn, partsView } from './parts.js';
 import { reportsView } from './meldingen.js';
 import { createFood } from './eten.js';
 import { createCosts } from './kosten.js';
+import { createEditions } from './edities.js';
 import { gamesView } from './games.js';
 import { createPlace } from './kaart.js';
 import { firstGuide, startGuide } from './rondleiding.js';
@@ -369,6 +370,7 @@ function invites() {
     S.players.length === 0 ? h('p', { class: 'sub' }, t('noPlayers')) : h('ul', { class: 'plain-list panel' }, S.players.map((p) => h('li', {},
       statusFace(p, S.statuses[p.id], '', '/api/admin/players'), h('span', { class: 'grow' }, playerName(p), S.statuses[p.id] && h('div', {}, statusLine(S.statuses[p.id]))),
       (p.photo || p.clan || S.statuses[p.id]) && h('button', { class: 'btn small-btn', 'data-k': 'clear' + p.id, 'aria-label': `${t('clearProfile')}: ${p.name}`, onclick: () => clear(p) }, t('clearProfile')),
+      S.org.setupDone && S.editions.length > 1 && h('button', { class: 'btn small-btn', 'data-k': 'out' + p.id, 'aria-label': `${t('takesNoPart')}: ${p.name}`, onclick: () => editions.takePart(p, false) }, t('takesNoPart')),
       S.owner && h('button', { class: 'btn small-btn', 'data-k': 'renew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
       S.owner && trash('del' + p.id, `${t('remove')}: ${p.name}`, () => remove(p))))));
 }
@@ -432,7 +434,7 @@ function deleteLan() {
       yes.disabled = false;
     }
   } },
-  h('h2', {}, t('deleteLan')), h('p', {}, t('deleteLanWarn')),
+  h('h2', {}, t(S.editions.length > 1 ? 'deleteAll' : 'deleteLan')), S.editions.length > 1 && h('p', { class: 'notice' }, t('deleteAllCount', { n: S.editions.length })), h('p', {}, t('deleteLanWarn')),
   h('div', { class: 'stack' }, h('label', { for: 'wipe-name' }, t('deleteLanType')), h('strong', { class: 'wrap' }, name), input),
   errorBox(),
   h('div', { class: 'row' }, yes, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, t('cancel')))));
@@ -510,8 +512,11 @@ function drawExtras() {
   mount(board.extras, chooser, now[2]());
 }
 
+const editions = createEditions({ get: () => S, isOn: (part) => partOn(S.org, part), act, errorBox, clearError: () => setError(''), matchList: (list) => h('div', { class: 'panel list' }, list.map((m) => h('article', {},
+  h('div', { class: 'time' }, shortWhen(m.startsAt)), h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, m.status === 'done' ? resultLine(m) : versus(m)), h('div', { class: 'sub' }, matchInfo(m)))))) });
+
 const box = (cls = 'stack') => h('section', { class: cls });
-const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
+const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), editions: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
 const line = (title, hint, key, label, onclick, cls = '') => h('section', { class: 'panel row spread' },
   h('div', { class: 'grow' }, h('h2', {}, t(title)), h('div', { class: 'sub' }, t(hint))), h('button', { class: 'btn ' + cls, 'data-k': key, onclick }, t(label)));
 
@@ -521,8 +526,8 @@ const settingsGroups = () => {
   return [
     ['lan', 'groupLan', [
       party && line('editLan', 'editLanHint', 'edit', 'change', () => { openWizard(1); setError(''); render(); }, 'primary'),
-      party && board.games, board.parts,
-      party && S.owner && line('deleteLan', 'deleteLanHint', 'wipe', 'remove', deleteLan, 'danger')]],
+      party && board.editions, party && board.games, board.parts,
+      party && S.owner && line(S.editions.length > 1 ? 'deleteAll' : 'deleteLan', S.editions.length > 1 ? 'deleteAllHint' : 'deleteLanHint', 'wipe', 'remove', deleteLan, 'danger')]],
     ['access', 'groupAccess', [S.owner && board.admins, S.owner && board.outside, (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso]],
     ['general', 'groupGeneral', [board.prefs, S.owner && board.backups,
       party && line('guide', 'guideHint', 'guide', 'guideStart', guide),
@@ -616,11 +621,12 @@ function drawBoard(all) {
   const gk = JSON.stringify([S.games, S.matches.map((m) => m.gameId), S.tournaments.map((x) => x.gameId), getLang()]);
   if (all || gk !== gamesKey) mount(board.games, h('h2', {}, t('games')), gamesView(gamesTools(), false));
   gamesKey = gk;
+  mount(board.editions, editions.panel());
   const fk = JSON.stringify([S.games, S.players, getLang()]);
   if (all || fk !== formKey) mount(board.form, matchForm());
   formKey = fk;
-  const pk = JSON.stringify([S.players, places(), ui.address, [...codes], getLang()]);
-  if (all || pk !== playersKey) mount(board.players, addressPicker(), invites());
+  const pk = JSON.stringify([S.players, S.absent, S.editions.length, places(), ui.address, [...codes], getLang()]);
+  if (all || pk !== playersKey) mount(board.players, addressPicker(), invites(), editions.absentView());
   playersKey = pk;
   if (all) {
     mount(board.ann, announcementView());

@@ -94,18 +94,12 @@ func (a *App) party() (map[string]any, []match, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	games, matches, streams, food, tournaments := []game{}, []match{}, []stream{}, []openRound{}, []tournamentView{}
-	players := []player{}
+	out, err := a.results(o, e, false)
+	if err != nil {
+		return nil, nil, err
+	}
+	streams, food := []stream{}, []openRound{}
 	if e != nil {
-		if players, err = a.store.participants(e.ID); err != nil {
-			return nil, nil, err
-		}
-		if games, err = a.store.games(e.ID); err != nil {
-			return nil, nil, err
-		}
-		if matches, err = a.store.matches(e.ID); err != nil {
-			return nil, nil, err
-		}
 		if streams, err = a.store.streams(e.ID, false); err != nil {
 			return nil, nil, err
 		}
@@ -114,17 +108,9 @@ func (a *App) party() (map[string]any, []match, error) {
 				return nil, nil, err
 			}
 		}
-		if !o.off("tournaments") {
-			if tournaments, err = a.store.tournaments(e.ID); err != nil {
-				return nil, nil, err
-			}
-		}
 	}
-	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0)}
-	for _, g := range games {
-		ladders[g.ID] = ladder(players, matches, g.ID)
-	}
-	return map[string]any{"org": o, "edition": e, "games": games, "matches": matches, "ladders": ladders, "streams": streams, "food": food, "tournaments": tournaments}, matches, nil
+	out["org"], out["streams"], out["food"] = o, streams, food
+	return out, out["matches"].([]match), nil
 }
 
 func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {

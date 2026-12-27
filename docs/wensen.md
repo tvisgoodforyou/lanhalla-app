@@ -4,7 +4,6 @@ Nog niet gebouwd. De fase ligt nog niet vast.
 
 ## Rest van fase 1
 
-- Nieuwe edities, en scores over alle edities heen
 - Bijwerken vanuit de app zelf
 - Banner
 - Games waarbij iedereen samen speelt of de snelste tijd telt
