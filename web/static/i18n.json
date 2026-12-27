@@ -8,6 +8,8 @@
   "tabNow": ["Nu", "Now", "Direct", "Jetzt", "Ahora"],
   "tabLadder": ["Ladder", "Ladder", "Classement", "Rangliste", "Ranking"],
   "tabProgram": ["Programma", "Schedule", "Matchs", "Zeitplan", "Horario"],
+  "tabMore": ["Meer", "More", "Plus", "Mehr", "Más"],
+  "profileHint": ["Je stand, taal, stijl en afmelden.", "Your score, language, style and logging out.", "Ton score, langue, style et déconnexion.", "Dein Stand, Sprache, Stil und Abmelden.", "Tu puntuación, idioma, estilo y cerrar sesión."],
   "tabProfile": ["Profiel", "Profile", "Profil", "Profil", "Perfil"],
   "matchLive": ["Jouw match, nu bezig", "Your match, on now", "Ton match, en cours", "Dein Match, läuft gerade", "Tu partida, en juego"],
   "matchNext": ["Jouw volgende match, {x}", "Your next match, {x}", "Ton prochain match, {x}", "Dein nächstes Match, {x}", "Tu próxima partida, {x}"],
