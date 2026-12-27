@@ -1,6 +1,6 @@
 import {
-  api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, getTheme, h, langSelect, live, loadTexts, logo, mount,
-  playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, timeOf, versus, winnerSide,
+  api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
+  playerName, resultLine, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { createChat } from './chat.js';
 import { streamList } from './streams.js';
@@ -117,7 +117,7 @@ function joinView() {
           id: 'code', 'data-k': 'code', class: 'big', value: ui.code, autocomplete: 'off', autocapitalize: 'characters',
           spellcheck: 'false', maxlength: '40', required: true, oninput: (e) => { ui.code = e.target.value; },
         }),
-        h('button', { class: 'btn accent big' }, t('join')),
+        h('button', { class: 'btn primary big' }, t('join')),
         h('p', { class: 'error', role: 'alert' }, ui.error),
         pub.streams.length > 0 && h('div', { class: 'card public-streams' }, streamList(pub.streams)))
       : h('p', { class: 'push' }, t('notReady')));
@@ -128,7 +128,7 @@ const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgra
 function appView() {
   const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, profile: profileView };
   return h('div', { class: 'phone' },
-    h('header', { class: 'bar' }, h('div', { class: 'grow' }, h('div', {}, data.edition.name), h('h1', {}, t(TABS.find((x) => x[0] === ui.tab)[1]))), logo(data.org)),
+    h('header', { class: 'bar' }, logo(data.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t(TABS.find((x) => x[0] === ui.tab)[1])))),
     h('main', { class: 'content' },
       !ui.online && h('p', { class: 'notice', role: 'status' }, t('offline')),
       ui.error && h('p', { class: 'error', role: 'alert' }, ui.error),
@@ -137,7 +137,7 @@ function appView() {
       h('button', {
         'data-k': 'tab' + id, 'aria-current': ui.tab === id ? 'page' : undefined,
         onclick: () => { ui.tab = id; ui.error = ''; ui.deleting = false; render(); scrollTo(0, 0); },
-      }, t(key), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatUnread'), role: 'status', hidden: true })))));
+      }, icon(id), h('span', {}, t(key)), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatUnread'), role: 'status', hidden: true })))));
 }
 
 const mySide = (m) => (m.a.some((p) => p.id === data.me.id) ? 'a' : m.b.some((p) => p.id === data.me.id) ? 'b' : '');
@@ -146,7 +146,7 @@ function nowView() {
   const mine = data.matches.filter((m) => mySide(m) && m.status !== 'done');
   const m = mine.find((x) => x.status !== 'planned') || mine[0];
   return [
-    m ? matchCard(m) : h('div', { class: 'card accent' }, t('noMatch')),
+    m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
     data.streams.length > 0 && h('section', { class: 'gap' }, h('h2', {}, t(data.streams.length > 1 ? 'streams' : 'stream')), streamList(data.streams)),
   ];
@@ -157,24 +157,25 @@ function matchCard(m) {
   const side = mySide(m);
   let action;
   if (m.status === 'planned') {
-    action = h('button', { class: 'btn dark', onclick: () => post('start') }, t('start'));
+    action = h('button', { class: 'btn primary', onclick: () => post('start') }, t('start'));
   } else if (m.status === 'live') {
     action = [h('strong', {}, t('whoWon')), h('div', { class: 'row even' },
-      h('button', { class: 'btn dark', onclick: () => post('report', { winner: 'a' }) }, sideName(m.a)),
-      h('button', { class: 'btn dark', onclick: () => post('report', { winner: 'b' }) }, sideName(m.b)))];
+      h('button', { class: 'btn primary', onclick: () => post('report', { winner: 'a' }) }, sideName(m.a)),
+      h('button', { class: 'btn primary', onclick: () => post('report', { winner: 'b' }) }, sideName(m.b)))];
   } else {
     const line = h('strong', {}, t('reported', { x: sideName(winnerSide(m)) }));
     action = m.reportedBy === side
-      ? [line, h('div', {}, t('waitConfirm')), h('button', { class: 'btn line-dark', onclick: () => post('withdraw') }, t('change'))]
+      ? [line, h('div', {}, t('waitConfirm')), h('button', { class: 'btn', onclick: () => post('withdraw') }, t('change'))]
       : [line, h('div', {}, t('isRight')), h('div', { class: 'row even' },
-        h('button', { class: 'btn dark', onclick: () => post('confirm') }, t('right')),
-        h('button', { class: 'btn line-dark', onclick: () => post('dispute') }, t('wrong')))];
+        h('button', { class: 'btn primary', onclick: () => post('confirm') }, t('right')),
+        h('button', { class: 'btn', onclick: () => post('dispute') }, t('wrong')))];
   }
-  return h('section', { class: 'card accent stack' },
-    h('div', {}, m.status === 'planned' ? t('matchNext', { x: shortWhen(m.startsAt) }) : t('matchLive')),
-    h('div', { class: 'versus' }, versus(m)),
-    h('div', {}, `${m.game}, ${t(m.mode)}, ${t('bestOf', { n: m.bestOf })}`),
-    action);
+  return h('section', { class: 'card match-card ' + m.status },
+    h('div', { class: 'eyebrow' }, m.status === 'planned' ? t('matchNext', { x: shortWhen(m.startsAt) }) : t('matchLive')),
+    h('div', { class: 'faceoff' }, h('span', { class: 'wrap' }, sideName(m.a)),
+      h('span', { class: 'mid' }, hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : t('vs')), h('span', { class: 'wrap' }, sideName(m.b))),
+    h('div', { class: 'meta' }, `${m.game}, ${t(m.mode)}, ${t('bestOf', { n: m.bestOf })}`),
+    h('div', { class: 'stack' }, action));
 }
 
 function ladderView() {
@@ -214,13 +215,13 @@ function profileView() {
       h('div', {}, h('h2', {}, playerName(data.me)), h('div', { class: 'sub' }, t('since', { y: data.me.since })))),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
-    h('div', { class: 'stack' }, h('strong', {}, t('view')), segmented(
-      [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); render(); }, 'theme', t('view'))),
-    h('button', { class: 'btn line', onclick: () => act(() => api('POST', '/api/logout', {})) }, t('logout')),
+    h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),
+    h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
+    h('button', { class: 'btn', onclick: () => act(() => api('POST', '/api/logout', {})) }, t('logout')),
     ui.deleting
       ? h('div', { class: 'stack danger-box', role: 'alert' }, h('div', {}, t('deleteMeSure')), h('div', { class: 'row even' },
         h('button', { class: 'btn danger', onclick: () => { ui.deleting = false; act(() => api('DELETE', '/api/me')); } }, t('deleteYes')),
-        h('button', { class: 'btn line', onclick: () => { ui.deleting = false; render(); } }, t('cancel'))))
+        h('button', { class: 'btn', onclick: () => { ui.deleting = false; render(); } }, t('cancel'))))
       : h('button', { class: 'btn danger', onclick: () => { ui.deleting = true; render(); } }, t('deleteMe')),
   ];
 }

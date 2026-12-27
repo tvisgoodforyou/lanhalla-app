@@ -104,14 +104,20 @@ const contrast = (a, b) => {
   const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 };
+// readable moves a colour towards black or white until it can be read as text.
+function readable(hex, bg, towards) {
+  const mix = (f) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - f) + parseInt(towards.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+  for (let f = 0; f < 1; f += 0.05) if (contrast(mix(f), bg) >= 4.5) return mix(f);
+  return towards;
+}
 export function brandVars(org) {
-  const readable = (bg, ink) => (contrast(org.brand, bg) >= 4.5 ? org.brand : ink);
   return {
     '--brand': org.brand,
     '--on-brand': textOn(org.brand),
     '--accent': org.accent,
     '--on-accent': textOn(org.accent),
-    '--brand-on-light': readable('#f3f4f1', '#16181d'),
+    '--brand-on-light': readable(org.brand, '#f4f4f5', '#000000'),
+    '--brand-on-dark': readable(org.brand, '#1c1d21', '#ffffff'),
   };
 }
 export function applyBrand(org) {
@@ -119,16 +125,23 @@ export function applyBrand(org) {
 }
 
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-export const getTheme = () => store('theme') || 'auto';
-export function setTheme(v) {
+const getTheme = () => store('theme') || 'auto';
+function setTheme(v) {
   store('theme', v);
   applyTheme();
 }
+// The style is a choice of each person, kept on their own device.
+const STYLES = ['soft', 'clean', 'arena'];
+export const getStyle = () => (STYLES.includes(store('style')) ? store('style') : STYLES[0]);
 export function applyTheme() {
   const v = getTheme();
+  document.documentElement.dataset.style = getStyle();
   document.documentElement.dataset.theme = v === 'auto' ? (darkQuery.matches ? 'dark' : 'light') : v;
 }
 darkQuery.addEventListener('change', applyTheme);
+
+export const stylePicker = (after) => segmented(STYLES.map((v) => [v, t('style_' + v)]), getStyle(), (v) => { store('style', v); applyTheme(); after(); }, 'style', t('style'));
+export const themePicker = (after) => segmented([['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); after(); }, 'theme', t('brightness'));
 
 // Browsers can refuse to store anything; the app then simply forgets.
 export function store(key, value) {
@@ -145,6 +158,30 @@ export function logo(org) {
   return h('svg', { class: 'logo', viewBox: '0 0 40 40', 'aria-hidden': 'true', fill: 'currentColor' },
     h('path', { d: PAD, 'fill-rule': 'evenodd' }));
 }
+
+// Simple line icons, drawn for Lanhalla.
+const ICONS = {
+  now: 'M13 3 5 14h6l-1 7 9-12h-6l1-6z',
+  ladder: 'M4 20v-6h5v6M9 20V6h6v14M15 20v-9h5v9M3 20h18',
+  program: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6',
+  chat: 'M4 5h16v11H10l-5 4v-4H4z',
+  matches: 'M4 5h7v14H4zM13 5h7v14h-7zM7.500 10v4M16.500 10v4',
+  players: 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500M16 4.500a4 4 0 0 1 0 7M18 15c2.500.6 4 2.300 4 5',
+  show: 'M3 5h18v11H3zM8 20h8M12 16v4M10.500 8.500v4l3.500-2z',
+  settings: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
+  screen: 'M3 5h18v11H3zM8 20h8M12 16v4',
+  logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+  plus: 'M12 5v14M5 12h14',
+  back: 'M15 5l-7 7 7 7',
+  close: 'M6 6l12 12M18 6 6 18',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  smile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14.5c1.8 2.300 5.200 2.300 7 0M9 9.500h.01M15 9.500h.01',
+  photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',
+  send: 'M4 12 20 4l-5 16-3.500-6.500zM11.500 13.500 20 4',
+};
+export const icon = (name) => h('svg', { class: 'icon', viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, h('path', { d: ICONS[name] }));
 
 export function langSelect(value, onchange, attrs = {}) {
   return h('select', { 'aria-label': t('lang'), 'data-k': 'lang', ...attrs, value, onchange: (e) => onchange(e.target.value) },

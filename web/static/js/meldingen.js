@@ -12,7 +12,7 @@ export function reportsView(reports, act, ask) {
     r.text && h('p', { class: 'wrap chat-report-text' }, r.text),
     r.file && (opened.has(r.id)
       ? h('img', { class: 'chat-report-img', src: url(r) + '/file', alt: t('chatPhoto') })
-      : h('button', { class: 'btn line small-btn', 'data-k': 'img' + r.id, onclick: (e) => {
+      : h('button', { class: 'btn small-btn', 'data-k': 'img' + r.id, onclick: (e) => {
         opened.add(r.id);
         e.target.replaceWith(h('img', { class: 'chat-report-img', src: url(r) + '/file', alt: t('chatPhoto') }));
       } }, t('chatShowPhoto'))),
@@ -21,5 +21,5 @@ export function reportsView(reports, act, ask) {
         : h('button', { class: 'btn danger small-btn', 'data-k': 'rdel' + r.id, onclick: async () => {
           if (await ask(t('chatDeleteSure'))) act(() => api('DELETE', url(r) + '/message'));
         } }, t('chatDeleteMessage')),
-      h('button', { class: 'btn line small-btn', 'data-k': 'rok' + r.id, onclick: () => act(() => api('DELETE', url(r))) }, t('chatReportDone')))))];
+      h('button', { class: 'btn small-btn', 'data-k': 'rok' + r.id, onclick: () => act(() => api('DELETE', url(r))) }, t('chatReportDone')))))];
 }

@@ -1,5 +1,5 @@
 // Chat between players: one-to-one and in groups.
-import { api, errorText, getLang, h, mount, t } from './common.js';
+import { api, errorText, getLang, h, icon, mount, t } from './common.js';
 import { EMOJI, QUICK } from './emoji.js';
 
 const MAX_SIDE = 1600;
@@ -174,11 +174,11 @@ export function createChat(onUnread) {
   const errorBox = () => h('p', { class: 'error chat-error', role: 'alert' }, error);
   const letter = (name) => h('span', { class: 'chat-face', 'aria-hidden': 'true' }, [...name][0]?.toUpperCase() || '?');
   const head = (name, ...extra) => h('header', { class: 'chat-head' },
-    h('button', { class: 'chat-icon', 'data-k': 'back', 'aria-label': t('chatBack'), onclick: back }, '‹'), h('div', { class: 'grow' }, name), extra);
+    h('button', { class: 'chat-icon', 'data-k': 'back', 'aria-label': t('chatBack'), onclick: back }, icon('back')), h('div', { class: 'grow' }, name), extra);
 
   function listView() {
     return h('div', { class: 'chat-list' }, errorBox(),
-      h('button', { class: 'btn primary dark', 'data-k': 'new', onclick: () => go('new') }, t('chatNew')),
+      h('button', { class: 'btn primary', 'data-k': 'new', onclick: () => go('new') }, t('chatNew')),
       list.chats.length ? h('ul', { class: 'chat-rows' }, list.chats.map((c) => h('li', {},
         h('button', { class: 'chat-row', 'data-k': 'chat' + c.id, onclick: () => openChat(c.id) }, letter(title(c)),
           h('span', { class: 'grow' }, h('strong', { class: 'chat-cut' }, title(c)), h('span', { class: 'chat-cut sub' }, c.last ? lastLine(c) : '')),
@@ -209,9 +209,9 @@ export function createChat(onUnread) {
         e.preventDefault();
         act(async () => openChat((await api('POST', '/api/chats/group', { name: name.value, players: [...picked] })).id));
       } }, h('h2', {}, t('chatNewGroup')), h('label', { for: 'group-name' }, t('chatGroupName')), name,
-      peopleChecks(people, picked), h('button', { class: 'btn primary dark' }, t('chatMakeGroup'))),
+      peopleChecks(people, picked), h('button', { class: 'btn primary' }, t('chatMakeGroup'))),
       list.blocked.length > 0 && h('section', { class: 'stack' }, h('h2', {}, t('chatBlocked')), list.blocked.map((id) =>
-        h('div', { class: 'row spread' }, nameOf(id), h('button', { class: 'btn line small-btn', onclick: () => block(id, false) }, t('chatUnblock'))))))];
+        h('div', { class: 'row spread' }, nameOf(id), h('button', { class: 'btn small-btn', onclick: () => block(id, false) }, t('chatUnblock'))))))];
   }
 
   async function block(id, on) {
@@ -236,14 +236,14 @@ export function createChat(onUnread) {
     const others = list.people.filter((p) => !isBlocked(p.id) && !c.members.some((m) => m.id === p.id));
     return [head(h('h2', {}, c.name)), h('div', { class: 'chat-page' }, errorBox(),
       boss && h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); act(() => api('PUT', url + '/name', { name: name.value })); } },
-        h('label', { for: 'rename' }, t('chatGroupName')), h('div', { class: 'row' }, h('div', { class: 'grow' }, name), h('button', { class: 'btn line' }, t('change')))),
+        h('label', { for: 'rename' }, t('chatGroupName')), h('div', { class: 'row' }, h('div', { class: 'grow' }, name), h('button', { class: 'btn' }, t('change')))),
       h('section', { class: 'stack' }, h('h2', {}, t('chatMembers')), h('ul', { class: 'chat-rows' }, c.members.map((m) =>
-        h('li', { class: 'chat-row' }, letter(nameOf(m.id)), h('strong', { class: 'grow wrap' }, nameOf(m.id), m.id === c.ownerId && h('span', { class: 'sub' }, ' · ' + t('chatOwner'))),
+        h('li', { class: 'chat-row' }, letter(nameOf(m.id)), h('strong', { class: 'grow wrap' }, nameOf(m.id), m.id === c.ownerId && h('span', { class: 'sub' }, t('chatOwner'))),
           boss && m.id !== self.player && h('button', { class: 'btn danger small-btn', 'aria-label': `${t('chatTakeOut')}: ${nameOf(m.id)}`, onclick: async () => {
             if (await ask(t('chatTakeOutSure', { x: nameOf(m.id) }))) act(() => api('DELETE', `${url}/members/${m.id}`));
           } }, t('chatTakeOut')))))),
       boss && others.length > 0 && h('form', { class: 'stack chat-box', onsubmit: (e) => { e.preventDefault(); act(() => api('POST', url + '/members', { players: [...picked] })); } },
-        h('h2', {}, t('chatAddPeople')), h('p', { class: 'sub' }, t('chatAddNote')), peopleChecks(others, picked), h('button', { class: 'btn primary dark' }, t('chatAdd'))),
+        h('h2', {}, t('chatAddPeople')), h('p', { class: 'sub' }, t('chatAddNote')), peopleChecks(others, picked), h('button', { class: 'btn primary' }, t('chatAdd'))),
       h('button', { class: 'btn danger', onclick: async () => {
         if (await ask(t('chatLeaveSure')) && await act(() => api('DELETE', `${url}/members/${self.player}`))) {
           open = null;
@@ -253,7 +253,7 @@ export function createChat(onUnread) {
       } }, t('chatLeave')))];
   }
   const blockButton = (id) => (isBlocked(id)
-    ? h('button', { class: 'btn line', onclick: () => block(id, false) }, t('chatUnblock'))
+    ? h('button', { class: 'btn', onclick: () => block(id, false) }, t('chatUnblock'))
     : h('button', { class: 'btn danger', onclick: () => block(id, true) }, t('chatBlock', { x: nameOf(id) })));
 
   // ---------- one chat ----------
@@ -306,10 +306,11 @@ export function createChat(onUnread) {
     if (key === drawnKey) return;
     const atEnd = !drawnKey || fresh || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     const [top, height, first] = [box.scrollTop, box.scrollHeight, open.first];
-    if (!drawnKey) drawComposer();
+    // Drawing the composer again could swallow a key press, so only when needed.
+    if (!drawnKey && chat.kind === 'direct' && other(chat) && isBlocked(other(chat).id)) drawComposer();
     drawnKey = key;
     const out = [];
-    if (more) out.push(h('button', { class: 'btn line small-btn chat-older', onclick: older }, t('chatOlder')));
+    if (more) out.push(h('button', { class: 'btn small-btn chat-older', onclick: older }, t('chatOlder')));
     let day = '';
     let prev = null;
     const kept = new Map();
@@ -370,7 +371,7 @@ export function createChat(onUnread) {
         m.deleted ? h('em', {}, t('chatDeleted')) : m.text && h('div', { class: 'chat-text' }, withLinks(m.text)),
         h('div', { class: 'chat-meta' }, m.edited && !m.deleted && t('chatEdited') + ' ', clock(m.created),
           mine && !m.deleted && h('span', { class: seen ? 'seen' : '', role: 'img', 'aria-label': t(seen ? 'chatSeen' : 'chatSent') }, seen ? ' ✓✓' : ' ✓'))),
-      !m.deleted && h('button', { class: 'chat-icon chat-more', 'aria-label': t('chatOptions'), onclick: () => options(m) }, '⋯'),
+      !m.deleted && h('button', { class: 'chat-icon chat-more', 'aria-label': t('chatOptions'), onclick: () => options(m) }, icon('more')),
       counts.size > 0 && h('div', { class: 'chat-reactions' }, [...counts].map(([e, ids]) => h('button', {
         'aria-pressed': String(ids.includes(self.player)), title: ids.map(nameOf).join(', '), 'aria-label': `${e} ${ids.map(nameOf).join(', ')}`,
         onclick: () => react(m, ids.includes(self.player) ? '' : e),
@@ -405,23 +406,23 @@ export function createChat(onUnread) {
       let yes = false;
       const d = dialog(question, h('p', {}, question), h('div', { class: 'row' },
         h('button', { class: 'btn danger', onclick: () => { yes = true; d.close(); } }, t('yes')),
-        h('button', { class: 'btn line', autofocus: true, onclick: () => d.close() }, t('cancel'))));
+        h('button', { class: 'btn', autofocus: true, onclick: () => d.close() }, t('cancel'))));
       d.addEventListener('close', () => resolve(yes));
     });
   }
   function showPhoto(f) {
-    const d = dialog(t('chatPhoto'), picture(f, f.gif ? 'GIF' : t('chatPhoto')), h('button', { class: 'btn line', autofocus: true, onclick: () => d.close() }, t('close')));
+    const d = dialog(t('chatPhoto'), picture(f, f.gif ? 'GIF' : t('chatPhoto')), h('button', { class: 'btn', autofocus: true, onclick: () => d.close() }, t('close')));
     d.classList.add('chat-viewer');
   }
   function options(m) {
     const mine = m.playerId === self.player;
     const now = m.reactions.find((r) => r.playerId === self.player)?.emoji;
     const pick = (e) => { d.close(); react(m, e === now ? '' : e); };
-    const item = (key, fn, cls = '') => h('button', { class: 'btn line ' + cls, onclick: () => { d.close(); fn(); } }, t(key));
+    const item = (key, fn, cls = '') => h('button', { class: 'btn ' + cls, onclick: () => { d.close(); fn(); } }, t(key));
     const all = h('div', { hidden: true }, emojiGrid(pick));
     const d = dialog(t('chatOptions'),
       h('div', { class: 'chat-quick' }, QUICK.map((e) => h('button', { class: 'chat-emoji', 'aria-pressed': String(e === now), onclick: () => pick(e) }, e)),
-        h('button', { class: 'chat-emoji', 'aria-label': t('chatMoreEmoji'), onclick: () => { all.hidden = !all.hidden; } }, '＋')), all,
+        h('button', { class: 'chat-emoji', 'aria-label': t('chatMoreEmoji'), onclick: () => { all.hidden = !all.hidden; } }, icon('plus'))), all,
       item('chatReply', () => { open.reply = m; open.edit = null; drawComposer(); input.focus(); }),
       mine && Date.now() - new Date(m.created) < 14 * 60e3 && item('chatEdit', () => {
         Object.assign(open, { edit: m, reply: null, file: null });
@@ -431,10 +432,10 @@ export function createChat(onUnread) {
       }),
       mine && item('chatDeleteMessage', async () => { if (await ask(t('chatDeleteSure'))) act(() => api('DELETE', `/api/messages/${m.id}`)); }, 'danger'),
       !mine && item('chatReport', async () => {
-        if (await ask(t('chatReportSure')) && await act(() => api('POST', `/api/messages/${m.id}/report`, {}))) dialog(t('chatReport'), h('p', { role: 'status' }, t('chatReported')), h('form', { method: 'dialog' }, h('button', { class: 'btn line' }, t('close'))));
+        if (await ask(t('chatReportSure')) && await act(() => api('POST', `/api/messages/${m.id}/report`, {}))) dialog(t('chatReport'), h('p', { role: 'status' }, t('chatReported')), h('form', { method: 'dialog' }, h('button', { class: 'btn' }, t('close'))));
       }, 'danger'),
-      !mine && list.people.some((p) => p.id === m.playerId) && h('button', { class: 'btn line danger', onclick: () => { d.close(); block(m.playerId, true); } }, t('chatBlock', { x: nameOf(m.playerId) })),
-      h('button', { class: 'btn line', onclick: () => d.close() }, t('close')));
+      !mine && list.people.some((p) => p.id === m.playerId) && h('button', { class: 'btn danger', onclick: () => { d.close(); block(m.playerId, true); } }, t('chatBlock', { x: nameOf(m.playerId) })),
+      h('button', { class: 'btn', onclick: () => d.close() }, t('close')));
   }
   const emojiGrid = (pick) => h('div', { class: 'chat-emojis' }, EMOJI.map((e) => h('button', { type: 'button', class: 'chat-emoji', onclick: () => pick(e) }, e)));
 
@@ -444,9 +445,9 @@ export function createChat(onUnread) {
     const who = open.chat?.kind === 'direct' && other(open.chat);
     if (who && isBlocked(who.id)) {
       return mount(composer, h('div', { class: 'row spread' }, h('span', { class: 'grow' }, t('chatYouBlocked', { x: nameOf(who.id) })),
-        h('button', { class: 'btn line small-btn', onclick: () => block(who.id, false) }, t('chatUnblock'))));
+        h('button', { class: 'btn small-btn', onclick: () => block(who.id, false) }, t('chatUnblock'))));
     }
-    const stop = (label, fn) => h('button', { type: 'button', class: 'chat-icon', 'aria-label': label, onclick: fn }, '×');
+    const stop = (label, fn) => h('button', { type: 'button', class: 'chat-icon', 'aria-label': label, onclick: fn }, icon('close'));
     const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => { if (file.files[0]) attach(file.files[0]); file.value = ''; } });
     mount(composer,
       open.edit && h('div', { class: 'row' }, h('strong', { class: 'grow' }, t('chatEdit')), stop(t('cancel'), () => { open.edit = null; input.value = drafts.get(open.id) || ''; drawComposer(); })),
@@ -454,9 +455,9 @@ export function createChat(onUnread) {
       open.file && h('div', { class: 'row' }, h('div', { class: 'grow' }, h('img', { class: 'chat-preview', src: open.file.url, alt: t('chatPhoto') })), stop(t('cancel'), () => { dropFile(); drawComposer(); })),
       open.panel && emojiPanel(),
       h('form', { class: 'chat-write', onsubmit: (e) => { e.preventDefault(); send(); } },
-        h('button', { type: 'button', class: 'chat-icon', 'data-k': 'smile', 'aria-expanded': String(Boolean(open.panel)), 'aria-label': t('chatEmojiGif'), onclick: () => { open.panel = open.panel ? '' : 'emoji'; drawComposer(); } }, '☺'),
-        !open.edit && h('button', { type: 'button', class: 'chat-icon', 'data-k': 'file', 'aria-label': t('chatAddPhoto'), onclick: () => file.click() }, '＋'), file,
-        input, h('button', { class: 'chat-icon chat-send', 'data-k': 'send', 'aria-label': t('chatSend') }, '➤')));
+        h('button', { type: 'button', class: 'chat-icon', 'data-k': 'smile', 'aria-expanded': String(Boolean(open.panel)), 'aria-label': t('chatEmojiGif'), onclick: () => { open.panel = open.panel ? '' : 'emoji'; drawComposer(); } }, icon('smile')),
+        !open.edit && h('button', { type: 'button', class: 'chat-icon', 'data-k': 'file', 'aria-label': t('chatAddPhoto'), onclick: () => file.click() }, icon('photo')), file,
+        input, h('button', { class: 'chat-icon chat-send', 'data-k': 'send', 'aria-label': t('chatSend') }, icon('send'))));
     grow();
   }
   function dropFile() {
@@ -479,7 +480,7 @@ export function createChat(onUnread) {
     const pick = h('input', { type: 'file', accept: 'image/gif', hidden: true, onchange: () => { if (pick.files[0]) attach(pick.files[0]); } });
     await act(async () => {
       const { gifs } = await api('GET', '/api/gifs');
-      mount(body, h('button', { type: 'button', class: 'btn line small-btn', onclick: () => pick.click() }, t('chatOwnGif')), pick,
+      mount(body, h('button', { type: 'button', class: 'btn small-btn', onclick: () => pick.click() }, t('chatOwnGif')), pick,
         gifs.length ? h('div', { class: 'chat-gif-grid' }, gifs.map((f) => h('button', { type: 'button', 'aria-label': t('chatSendGif'), onclick: async () => {
           const reply = o.reply?.id || 0;
           if (await act(() => api('POST', `/api/chats/${o.id}/messages`, { text: '', file: f.id, reply }))) sent(o);

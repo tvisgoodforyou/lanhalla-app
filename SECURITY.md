@@ -16,11 +16,14 @@ Please do not open a public issue for a security problem. Use **Security > Repor
 - **Streams:** only the ID of a YouTube video is stored, so a stream link can never lead to another website. A stream that is “only with the link” is shown to logged-in players only. Who can watch on YouTube itself is set in YouTube.
 - **The link for the big screen and OBS** can only read, and the organiser can replace it.
 - **Logos** are decoded and drawn again as a new picture, without metadata.
-- **Privacy:** only a name is stored about a player. Deleting an account erases the name and the code from the database in use. Finished matches stay, without the name.
+- **Chat:** the server checks for every chat, message, picture and quote that the player is in that chat. Someone who joins a group later cannot see what was said before. Nobody else is told that there is a new message.
+- **Pictures and gifs in the chat** are decoded and drawn again, without location or other metadata. There are limits on size, number of frames, storage and how fast someone can send.
+- **Blocking and reporting:** two players cannot message each other once one of them blocks the other. The management page shows only messages that a player has reported, never other chats.
+- **Privacy:** the server stores a player's name and what they send in the chat. Deleting an account erases the name, the code, their messages and their one-to-one chats from the database in use. Finished matches stay, without the name. A reported message stays until the organiser has handled it.
 
 ## What is not protected yet
 
-- The connection on the local network is `http`, not `https`. Someone who can listen in on the same network could copy a player's session. They could not manage the LAN party with it. Use a Wi-Fi network with a password, and do not open the port in your router.
+- The connection on the local network is `http`, not `https`. Someone who can listen in on the same network could copy a player's session. They could then read and send that player's chat messages, and could also read messages as they pass by. They could not manage the LAN party with it. Use a Wi-Fi network with a password, and do not open the port in your router.
 - `lanhalla.exe` has no digital signature yet, so Windows shows a warning.
-- The database and your own copies of it are not encrypted. Anyone who can log in to the server PC with your account can read them and can reset the password.
+- The database and your own copies of it are not encrypted. Anyone who can log in to the server PC with your account can read them, including all chat messages, and can reset the password. The app tells players this. An organiser could also make a new code for a player and log in with it.
 - Nobody outside the project has reviewed the code yet.

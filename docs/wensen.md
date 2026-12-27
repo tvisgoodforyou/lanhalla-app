@@ -12,5 +12,6 @@ Nog niet gebouwd. De fase ligt pas vast als ze bevestigd is.
 
 ## Fase nog te bepalen
 
-- Chat
-- Meldingen
+- Meldingen op een vergrendelde gsm (vraagt een eigen webadres met https)
+- Chat: gifs zoeken op internet (KLIPY of GIPHY: vraagt per organisatie een sleutel, en die dienst ziet IP-adres en zoekwoorden van spelers)
+- Chat: spraakberichten (vraagt een eigen webadres met https)

@@ -1,6 +1,6 @@
 import {
-  api, applyBrand, applyTheme, brandVars, dateRange, errorText, getLang, getTheme, h, langLabel, LANGS, langSelect, live, loadTexts, logo,
-  mount, playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, versus, winnerSide,
+  api, applyBrand, applyTheme, brandVars, dateRange, errorText, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
+  mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
 import { reportsView } from './meldingen.js';
 import { watchURL } from './streams.js';
@@ -9,7 +9,7 @@ const app = document.getElementById('app');
 let status = null;
 let S = null; // everything the organiser may see
 const codes = new Map(); // codes made in this window: player id -> { code, qr }
-const ui = { step: 0, error: '', address: '', copied: '', obsHere: true }; // step 0 is the management page
+const ui = { step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true }; // step 0 is the management page
 let draft = null; // what is typed in the wizard
 
 const COMBOS = [['#1f3fd1', '#ffd23f'], ['#b8202c', '#16181d'], ['#0b6b4f', '#ff9f43'], ['#6b2a86', '#5fe0d0'], ['#16181d', '#ff7ab0']];
@@ -24,11 +24,14 @@ function chooseLang(l) {
 // ---------- server ----------
 
 async function load() {
-  status = await api('GET', '/api/admin/status');
-  S = null;
-  if (status.loggedIn) {
-    S = await api('GET', '/api/admin/state');
-    S.reports = (await api('GET', '/api/admin/reports')).reports;
+  // Only replace the old state when the new one is complete: the page may be
+  // drawn again while we wait.
+  const next = await api('GET', '/api/admin/status');
+  const state = next.loggedIn ? await api('GET', '/api/admin/state') : null;
+  if (state) state.reports = (await api('GET', '/api/admin/reports')).reports;
+  status = next;
+  S = state;
+  if (S) {
     applyBrand(S.org);
     if (!store('lang') && S.org.setupDone) setLang(S.org.lang);
     if (!S.addresses.includes(ui.address)) ui.address = S.addresses[0] || '';
@@ -63,8 +66,7 @@ async function act(fn) {
 
 function setError(text) {
   ui.error = text;
-  const box = document.getElementById('error');
-  if (box) box.textContent = text;
+  document.querySelectorAll('.error').forEach((box) => { box.textContent = text; });
 }
 function showError(e) {
   if (e.status === 401 && e.code === 'login' && S) {
@@ -74,7 +76,7 @@ function showError(e) {
   }
   setError(errorText(e));
 }
-const errorBox = () => h('p', { id: 'error', class: 'error', role: 'alert' }, ui.error);
+const errorBox = () => h('p', { class: 'error', role: 'alert' }, ui.error);
 
 // ---------- password ----------
 
@@ -95,7 +97,7 @@ function passwordView() {
     h('form', { class: 'stack', onsubmit: submit },
       h('label', { for: 'pw' }, t('password')), one,
       first && [h('label', { for: 'pw2' }, t('passwordAgain')), two],
-      h('button', { class: 'btn accent big' }, first ? t('next') : t('login')),
+      h('button', { class: 'btn primary big' }, first ? t('next') : t('login')),
       errorBox()),
     !first && h('p', { class: 'small' }, t('forgot')));
 }
@@ -171,11 +173,11 @@ function wizardView() {
       [styleStep, dateStep, gamesStep, inviteStep][ui.step - 1](),
       errorBox(),
       h('div', { class: 'row spread push' },
-        ui.step > 1 ? h('button', { class: 'btn line', onclick: () => go(ui.step - 1) }, t('back')) : h('span'),
+        ui.step > 1 ? h('button', { class: 'btn', onclick: () => go(ui.step - 1) }, t('back')) : h('span'),
         h('div', { class: 'row' },
-          S.org.setupDone && ui.step < 4 && h('button', { class: 'btn line', onclick: closeWizard }, t('toAdmin')),
-          ui.step < 4 ? h('button', { class: 'btn brand', 'data-k': 'next', onclick: () => go(ui.step + 1) }, t('next'))
-            : h('button', { class: 'btn brand', onclick: closeWizard }, t('toAdmin'))))),
+          S.org.setupDone && ui.step < 4 && h('button', { class: 'btn', onclick: closeWizard }, t('toAdmin')),
+          ui.step < 4 ? h('button', { class: 'btn primary', 'data-k': 'next', onclick: () => go(ui.step + 1) }, t('next'))
+            : h('button', { class: 'btn primary', onclick: closeWizard }, t('toAdmin'))))),
     h('aside', { class: 'preview', id: 'preview' }, preview()));
 }
 
@@ -205,7 +207,7 @@ function styleStep() {
     h('div', { class: 'stack' }, h('label', { for: 'f-logo' }, t('logo')), h('div', { class: 'row' }, h('div', { class: 'logo-box' }, logo({ ...S.org, plate: o.plate })),
       h('div', { class: 'stack grow' }, h('div', { class: 'sub' }, t('logoPick')),
         h('input', { id: 'f-logo', 'data-k': 'f-logo', type: 'file', accept: 'image/png,image/jpeg,image/webp', onchange: pick }))),
-    S.org.logoVersion > 0 && h('button', { class: 'btn line small-btn', onclick: () => act(() => api('DELETE', '/api/admin/logo')) }, t('logoRemove'))),
+    S.org.logoVersion > 0 && h('button', { class: 'btn small-btn', onclick: () => act(() => api('DELETE', '/api/admin/logo')) }, t('logoRemove'))),
     S.org.logoVersion > 0 && h('div', { class: 'stack' }, h('strong', {}, t('plate')),
       segmented([['none', t('plateNone')], ['light', t('plateLight')], ['dark', t('plateDark')]], o.plate, (v) => { o.plate = v; render(); }, 'plate', t('plate')),
       h('div', { class: 'sub' }, t('plateHint'))),
@@ -249,7 +251,7 @@ function gamesStep() {
     h('form', { class: 'row end', onsubmit: add },
       field('addGame', h('input', { id: 'f-new', 'data-k': 'f-new', maxlength: '32', value: draft.newGame, oninput: (e) => { draft.newGame = e.target.value; } })),
       field('mode', h('select', { id: 'f-mode', value: draft.newMode, onchange: (e) => { draft.newMode = e.target.value; } }, modes())),
-      h('button', { class: 'btn line' }, t('add'))),
+      h('button', { class: 'btn' }, t('add'))),
   ];
 }
 
@@ -322,7 +324,7 @@ function invites() {
   };
   const fresh = S.players.filter((p) => codes.has(p.id));
   return h('div', { class: 'stack gap' },
-    h('form', { class: 'row end', onsubmit: add }, field('playerName', name), h('button', { class: 'btn dark' }, t('add'))),
+    h('form', { class: 'row end', onsubmit: add }, field('playerName', name), h('button', { class: 'btn primary' }, t('add'))),
     fresh.length > 0 && [
       h('p', { class: 'notice' }, t('codeOnce')),
       h('div', { class: 'cards', id: 'print' }, fresh.map((p) => {
@@ -331,11 +333,11 @@ function invites() {
           c.qr && h('svg', { class: 'qr', viewBox: `-3 -3 ${c.qr.size + 6} ${c.qr.size + 6}`, role: 'img', 'aria-label': t('qrFor', { x: p.name }) }, h('path', { d: c.qr.path })),
           h('div', { class: 'code' }, c.code), S.addresses.length > 0 && h('div', { class: 'small' }, base()));
       })),
-      h('button', { class: 'btn line', onclick: () => print() }, t('print'))],
-    S.players.length === 0 ? h('p', { class: 'sub' }, t('noPlayers')) : h('ul', { class: 'plain-list' }, S.players.map((p) => h('li', {},
+      h('button', { class: 'btn', onclick: () => print() }, t('print'))],
+    S.players.length === 0 ? h('p', { class: 'sub' }, t('noPlayers')) : h('ul', { class: 'plain-list panel' }, S.players.map((p) => h('li', {},
       h('span', { class: 'grow' }, p.name),
-      h('button', { class: 'btn line small-btn', 'data-k': 'renew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
-      h('button', { class: 'btn danger small-btn', 'data-k': 'del' + p.id, 'aria-label': `${t('remove')}: ${p.name}`, onclick: () => remove(p) }, t('remove'))))));
+      h('button', { class: 'btn small-btn', 'data-k': 'renew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
+      trash('del' + p.id, `${t('remove')}: ${p.name}`, () => remove(p))))));
 }
 
 // ask shows a question with yes and cancel, and resolves to true or false.
@@ -344,7 +346,7 @@ function ask(question) {
     const d = h('dialog', { onclose: () => { d.remove(); resolve(d.returnValue === 'yes'); } },
       h('form', { method: 'dialog', class: 'stack' }, h('p', {}, question), h('div', { class: 'row' },
         h('button', { class: 'btn danger', value: 'yes', type: 'submit' }, t('yes')),
-        h('button', { class: 'btn line', type: 'submit', autofocus: true }, t('cancel')))));
+        h('button', { class: 'btn', type: 'submit', autofocus: true }, t('cancel')))));
     d.querySelector('.danger').value = 'yes';
     document.body.append(d);
     d.showModal();
@@ -355,16 +357,34 @@ function ask(question) {
 
 let board = null; // the parts of the management page that are redrawn separately
 
+const VIEWS = [['matches', 'matches'], ['players', 'players'], ['show', 'navShow'], ['settings', 'settings']];
+
 function adminView() {
+  const box = (cls = 'stack') => h('section', { class: cls });
   board = {
-    head: h('header', { class: 'bar wide-bar' }), matches: h('section', { class: 'stack gap' }), form: h('section', { class: 'panel stack' }),
-    ladder: h('section'), ann: h('section', { class: 'stack' }), players: h('section', { class: 'stack' }), streams: h('section', { class: 'stack' }), streamForm: h('section', { class: 'stack' }), obs: h('section', { class: 'stack' }), screen: h('section', { class: 'stack' }), prefs: h('section', { class: 'stack' }), reports: h('section', { class: 'stack' }),
+    side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
+    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), reports: box('stack chat-reports'),
   };
-  const page = h('div', { class: 'manage' }, board.head, errorBox(), h('main', { class: 'columns' },
-    h('div', { class: 'col big-col' }, board.reports, board.matches, board.form, board.ladder),
-    h('div', { class: 'col' }, board.ann, h('div', { class: 'stack gap' }, board.streams, board.streamForm), board.obs, board.screen, board.players, board.prefs)));
+  const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
+    h('header', { class: 'head' }, h('h1', {}, t(title)), action), content);
+  const add = h('button', { class: 'btn primary', 'data-k': 'new', onclick: () => { setError(''); board.form.showModal(); } }, icon('plus'), t('newMatch'));
+  const root = h('div', { class: 'manage' }, board.side, h('main', { class: 'main' }, errorBox(),
+    page('matches', 'matches', add, board.reports, h('div', { class: 'cols' }, board.matches, h('div', { class: 'stack gap' }, board.ann, board.ladder))),
+    page('players', 'players', null, board.players),
+    page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
+    page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
+      h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
+      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), board.prefs))), board.form);
   drawBoard(true);
-  return page;
+  return root;
+}
+
+function showView(id) {
+  ui.view = id;
+  setError('');
+  document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== id; });
+  drawBoard(false);
+  scrollTo(0, 0);
 }
 
 // drawBoard refreshes the lists. The forms are only rebuilt when their choices
@@ -372,12 +392,13 @@ function adminView() {
 let formKey = '';
 let playersKey = '';
 function drawBoard(all) {
-  mount(board.head, logo(S.org), h('div', { class: 'grow' }, h('div', {}, S.org.name), h('h1', {}, S.edition.name)),
-    h('a', { class: 'btn accent', href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener' }, t('openScreen')),
-    h('button', { class: 'btn on-brand', 'data-k': 'settings', onclick: () => { openWizard(1); setError(''); render(); } }, t('settings')),
-    h('button', { class: 'btn on-brand', 'data-k': 'logout', onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, t('logout')));
+  mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
+    h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length))))),
+    h('div', { class: 'nav foot' },
+      h('a', { href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener', title: t('bigScreen'), 'aria-label': t('bigScreen') }, icon('screen'), h('span', {}, t('bigScreen'))),
+      h('button', { 'data-k': 'logout', title: t('logout'), 'aria-label': t('logout'), onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
   mount(board.reports, reportsView(S.reports, act, ask));
-  board.reports.style.setProperty('display', S.reports.length ? '' : 'none');
+  board.reports.hidden = !S.reports.length;
   mount(board.matches, matchesView());
   mount(board.ladder, ladderView());
   mount(board.streams, streamsView());
@@ -387,64 +408,76 @@ function drawBoard(all) {
   if (all || fk !== formKey) mount(board.form, matchForm());
   formKey = fk;
   const pk = JSON.stringify([S.players, S.addresses, ui.address, [...codes], getLang()]);
-  if (all || pk !== playersKey) mount(board.players, h('h2', {}, t('players')), addressPicker(), invites());
+  if (all || pk !== playersKey) mount(board.players, addressPicker(), invites());
   playersKey = pk;
   if (all) {
     mount(board.ann, announcementView());
     mount(board.streamForm, streamForm());
-    mount(board.prefs, h('h2', {}, t('view')), langSelect(getLang(), chooseLang),
-      segmented([['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); render(); }, 'theme', t('view')),
+    mount(board.prefs, h('h2', {}, t('view')), field('lang', langSelect(getLang(), chooseLang, { id: 'p-lang' })),
+      h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render), h('div', { class: 'sub' }, t('styleHint'))),
+      h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
       h('div', { class: 'sub' }, 'Lanhalla ' + S.version));
   }
   const now = document.getElementById('ann-now');
   if (now) now.textContent = S.edition.announcement ? t('shownNow', { x: S.edition.announcement }) : t('annHint');
 }
 
+const trash = (key, label, onclick) => h('button', { class: 'btn quiet square', 'data-k': key, 'aria-label': label, title: label, onclick }, icon('trash'));
+
 function matchesView() {
-  const order = { reported: 0, live: 1, planned: 2, done: 3 };
-  const list = [...S.matches].sort((a, b) => order[a.status] - order[b.status] || (a.status === 'done' ? (a.finishedAt < b.finishedAt ? 1 : -1) : 0));
-  return [h('h2', {}, t('matches')), list.length ? list.map(matchRow) : h('p', { class: 'sub' }, t('noMatches'))];
+  if (!S.matches.length) return h('p', { class: 'panel sub' }, t('noMatches'));
+  const group = (key, list, draw, wrap) => list.length > 0 && h('div', { class: 'stack' }, h('h2', {}, t(key)), wrap ? h('div', { class: 'panel list' }, list.map(draw)) : list.map(draw));
+  const by = (...st) => S.matches.filter((m) => st.includes(m.status));
+  return [
+    group('stLive', by('reported', 'live'), liveMatch, false),
+    group('stPlanned', by('planned'), plannedMatch, true),
+    group('stDone', by('done').sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1)), doneMatch, true),
+  ];
 }
 
-function matchRow(m) {
-  const url = `/api/admin/matches/${m.id}`;
-  const btn = (key, cls, fn, k) => h('button', { class: 'btn ' + cls, 'data-k': k + m.id, onclick: fn }, t(key));
-  const remove = btn('remove', 'danger small-btn', async () => { if (await ask(t('removeMatchSure'))) act(() => api('DELETE', url)); }, 'mdel');
-  const head = h('div', { class: 'row spread' }, h('strong', { class: 'wrap grow' }, versus(m)),
-    h('span', { class: 'tag ' + m.status }, t({ planned: 'stPlanned', live: 'stLive', reported: 'stReported', done: 'stDone' }[m.status])));
-  const info = h('div', { class: 'sub' }, `${m.game}, ${t('bestOf', { n: m.bestOf })}, ${shortWhen(m.startsAt)}`);
-  if (m.status === 'planned') {
-    return h('article', { class: 'panel stack' }, head, info, h('div', { class: 'row' }, btn('start', 'brand', () => act(() => api('POST', url + '/start', {})), 'mstart'), remove));
-  }
-  if (m.status === 'done') {
-    return h('article', { class: 'panel stack' }, head, info, h('div', {}, resultLine(m)),
-      h('div', { class: 'row' }, btn('reopen', 'line small-btn', () => act(() => api('POST', url + '/reopen', {})), 'mre'), m.onStream && obsPick(m), remove));
-  }
+const matchURL = (m) => `/api/admin/matches/${m.id}`;
+const removeMatch = (m) => trash('mdel' + m.id, `${t('remove')}: ${versus(m)}`, async () => { if (await ask(t('removeMatchSure'))) act(() => api('DELETE', matchURL(m))); });
+const matchInfo = (m) => `${m.game}, ${t('bestOf', { n: m.bestOf })}`;
+
+function plannedMatch(m) {
+  return h('article', {}, h('div', { class: 'time' }, shortWhen(m.startsAt)), h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, versus(m)), h('div', { class: 'sub' }, matchInfo(m))),
+    h('button', { class: 'btn small-btn', 'data-k': 'mstart' + m.id, onclick: () => act(() => api('POST', matchURL(m) + '/start', {})) }, t('start')), removeMatch(m));
+}
+
+function doneMatch(m) {
+  return h('article', {}, h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, resultLine(m)), h('div', { class: 'sub' }, matchInfo(m))),
+    m.onStream && obsPick(m),
+    h('button', { class: 'btn small-btn', 'data-k': 'mre' + m.id, onclick: () => act(() => api('POST', matchURL(m) + '/reopen', {})) }, t('reopen')), removeMatch(m));
+}
+
+function liveMatch(m) {
   const need = Math.floor(m.bestOf / 2) + 1;
-  const score = (a, b) => act(() => api('PUT', url + '/score', { a, b }));
+  const score = (a, b) => act(() => api('PUT', matchURL(m) + '/score', { a, b }));
   const side = (names, key, value, set) => {
     const name = sideName(names);
-    return h('div', { class: 'stack grow' }, h('strong', { class: 'wrap' }, name), h('div', { class: 'row' },
-      h('button', { class: 'btn line step-btn', 'data-k': `m${m.id}${key}-`, 'aria-label': t('minus', { x: name }), disabled: value === 0, onclick: () => set(value - 1) }, '−'),
+    return h('div', { class: 'score-side ' + key }, h('strong', { class: 'wrap' }, name), h('div', { class: 'stepper' },
+      h('button', { class: 'btn square', 'data-k': `m${m.id}${key}-`, 'aria-label': t('minus', { x: name }), disabled: value === 0, onclick: () => set(value - 1) }, '−'),
       h('span', { class: 'count' }, String(value)),
-      h('button', { class: 'btn line step-btn', 'data-k': `m${m.id}${key}+`, 'aria-label': t('plus', { x: name }), disabled: value === need, onclick: () => set(value + 1) }, '+')));
+      h('button', { class: 'btn square', 'data-k': `m${m.id}${key}+`, 'aria-label': t('plus', { x: name }), disabled: value === need, onclick: () => set(value + 1) }, '+')));
   };
-  return h('article', { class: 'panel stack live' }, head, info,
-    h('div', { class: 'row even' }, side(m.a, 'a', m.scoreA, (v) => score(v, m.scoreB)), side(m.b, 'b', m.scoreB, (v) => score(m.scoreA, v))),
+  return h('article', { class: 'panel live-match' },
+    h('div', { class: 'row spread' }, h('span', { class: 'sub' }, matchInfo(m)), h('span', { class: 'tag ' + m.status }, t(m.status === 'live' ? 'stLive' : 'stReported'))),
+    h('div', { class: 'scoreboard' }, side(m.a, 'a', m.scoreA, (v) => score(v, m.scoreB)), side(m.b, 'b', m.scoreB, (v) => score(m.scoreA, v))),
     m.status === 'reported' ? h('strong', {}, t('reported', { x: sideName(winnerSide(m)) })) : h('div', { class: 'sub' }, t('bestScoreHint', { n: need })),
-    h('div', { class: 'row' }, btn('confirmResult', 'brand', () => act(() => api('POST', url + '/confirm', {})), 'mok'), obsPick(m), remove));
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', 'data-k': 'mok' + m.id, onclick: () => act(() => api('POST', matchURL(m) + '/confirm', {})) }, t('confirmResult')),
+      obsPick(m), h('span', { class: 'grow' }), removeMatch(m)));
 }
 
 // obsPick chooses which match the stream shows when several are being played.
 function obsPick(m) {
   return h('button', {
-    class: 'btn small-btn ' + (m.onStream ? 'dark' : 'line'), 'data-k': 'mobs' + m.id, 'aria-pressed': String(m.onStream),
+    class: 'btn small-btn ' + (m.onStream ? 'on' : ''), 'data-k': 'mobs' + m.id, 'aria-pressed': String(m.onStream),
     onclick: () => act(() => api('PUT', `/api/admin/matches/${m.id}/on-stream`, { on: !m.onStream })),
   }, t(m.onStream ? 'inObs' : 'showInObs'));
 }
 
 function matchForm() {
-  if (!S.games.length || S.players.length < 2) return h('div', { class: 'sub' }, `${t('newMatch')}: ${S.games.length ? t('noPlayers') : t('qGames')}`);
+  if (!S.games.length || S.players.length < 2) return h('form', { method: 'dialog', class: 'stack gap' }, h('h2', {}, t('newMatch')), h('p', {}, S.games.length ? t('qInvite') : t('qGames')), h('button', { class: 'btn' }, t('close')));
   const game = h('select', { id: 'm-game', onchange: () => drawSides() }, S.games.map((g) => h('option', { value: String(g.id) }, `${g.name} (${t(g.mode)})`)));
   const best = h('select', { id: 'm-best', value: '3' }, [1, 3, 5, 7].map((n) => h('option', { value: String(n) }, t('bestOf', { n }))));
   const d = new Date();
@@ -474,12 +507,12 @@ function matchForm() {
   return h('form', { class: 'stack gap', onsubmit: async (e) => {
     e.preventDefault();
     const ok = await act(() => api('POST', '/api/admin/matches', { gameId: Number(game.value), bestOf: Number(best.value), startsAt: when.value, a: chosen('a'), b: chosen('b') }));
-    if (ok) drawSides();
+    if (ok) { drawSides(); board.form.close(); }
   } },
   h('h2', {}, t('newMatch')),
   h('div', { class: 'row even' }, field('game', game), field('bestOfLabel', best), field('when', when)),
-  sides,
-  h('button', { class: 'btn dark' }, t('add')));
+  sides, errorBox(),
+  h('div', { class: 'row' }, h('button', { class: 'btn primary' }, t('add')), h('button', { class: 'btn', type: 'button', onclick: () => board.form.close() }, t('cancel'))));
 }
 
 function ladderView() {
@@ -494,7 +527,7 @@ function announcementView() {
   const send = async (text) => { if (await act(() => api('PUT', '/api/admin/announcement', { text }))) input.value = ''; };
   return [h('h2', {}, h('label', { for: 'ann' }, t('announcement'))),
     h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send(input.value); } }, input,
-      h('div', { class: 'row' }, h('button', { class: 'btn dark' }, t('sendAll')), h('button', { class: 'btn line', type: 'button', onclick: () => send('') }, t('clear')))),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary' }, t('sendAll')), h('button', { class: 'btn', type: 'button', onclick: () => send('') }, t('clear')))),
     h('div', { class: 'sub wrap', id: 'ann-now', role: 'status' }, '')];
 }
 
@@ -502,13 +535,12 @@ const visibilities = () => [['link', t('visLink')], ['public', t('visPublic')]];
 
 function streamsView() {
   const url = (s) => `/api/admin/streams/${s.id}`;
-  return [h('h2', {}, t('streams')), S.streams.map((s) => h('div', { class: 'panel stack' },
-    h('strong', { class: 'wrap' }, s.title),
-    h('a', { class: 'small wrap', href: watchURL(s), target: '_blank', rel: 'noopener' }, watchURL(s)),
-    segmented(visibilities(), s.visibility, (v) => act(() => api('PUT', url(s), { visibility: v })), `vis${s.id}`, `${t('whoSees')} ${s.title}`),
-    h('button', { class: 'btn danger small-btn', 'data-k': 'sdel' + s.id, onclick: async () => {
+  return [S.streams.map((s) => h('div', { class: 'panel stack' },
+    h('div', { class: 'row spread' }, h('strong', { class: 'wrap grow' }, s.title), trash('sdel' + s.id, `${t('remove')}: ${s.title}`, async () => {
       if (await ask(t('removeStreamSure', { x: s.title }))) act(() => api('DELETE', url(s)));
-    } }, t('remove'))))];
+    })),
+    h('a', { class: 'small wrap', href: watchURL(s), target: '_blank', rel: 'noopener' }, watchURL(s)),
+    segmented(visibilities(), s.visibility, (v) => act(() => api('PUT', url(s), { visibility: v })), `vis${s.id}`, `${t('whoSees')} ${s.title}`)))];
 }
 
 function streamForm() {
@@ -518,7 +550,7 @@ function streamForm() {
   return h('form', { class: 'stack', onsubmit: async (e) => {
     e.preventDefault();
     if (await act(() => api('POST', '/api/admin/streams', { title: title.value, link: link.value, visibility: vis.value }))) link.value = '';
-  } }, field('streamTitle', title), field('streamLink', link), field('whoSees', vis, t('streamHint')), h('button', { class: 'btn dark' }, t('add')));
+  } }, field('streamTitle', title), field('streamLink', link), field('whoSees', vis, t('streamHint')), h('button', { class: 'btn primary' }, t('add')));
 }
 
 function obsView() {
@@ -540,13 +572,13 @@ function copyButton(link, name, disabled) {
     }
     if (board) drawBoard(false);
   };
-  return h('button', { class: 'btn line small-btn', 'data-k': 'copy' + link, 'aria-label': `${t('copy')}: ${name}`, disabled, onclick: copy }, ui.copied === link ? t('copied') : t('copy'));
+  return h('button', { class: 'btn small-btn', 'data-k': 'copy' + link, 'aria-label': `${t('copy')}: ${name}`, disabled, onclick: copy }, ui.copied === link ? t('copied') : t('copy'));
 }
 
 function screenView() {
   return [h('h2', {}, t('screenElsewhere')), h('div', { class: 'sub' }, t('screenHint')), h('div', { class: 'row' },
     copyButton(`${base()}scherm#${S.screenToken}`, t('bigScreen'), !ui.address),
-    h('button', { class: 'btn line small-btn', 'data-k': 'relink', onclick: () => act(() => api('POST', '/api/admin/screen-link', {})) }, t('renewLink'))), h('div', { class: 'sub' }, t('renewNote'))];
+    h('button', { class: 'btn small-btn', 'data-k': 'relink', onclick: () => act(() => api('POST', '/api/admin/screen-link', {})) }, t('renewLink'))), h('div', { class: 'sub' }, t('renewNote'))];
 }
 
 // ---------- drawing ----------

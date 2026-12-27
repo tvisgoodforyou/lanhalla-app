@@ -43,6 +43,12 @@
   "place": ["Plaats", "Place", "Place", "Platz", "Puesto"],
   "player": ["Speler", "Player", "Joueur", "Spieler", "Jugador"],
   "view": ["Weergave", "Appearance", "Affichage", "Darstellung", "Aspecto"],
+  "brightness": ["Licht of nacht", "Light or night", "Clair ou nuit", "Hell oder Nacht", "Claro o noche"],
+  "style": ["Stijl", "Style", "Style", "Stil", "Estilo"],
+  "style_soft": ["Zacht", "Soft", "Doux", "Weich", "Suave"],
+  "style_clean": ["Strak", "Clean", "Épuré", "Klar", "Limpio"],
+  "style_arena": ["Arena", "Arena", "Arena", "Arena", "Arena"],
+  "styleHint": ["Geldt op deze pc, ook voor het grote scherm. Spelers kiezen hun eigen stijl in hun profiel.", "Applies on this PC, including the big screen. Players pick their own style in their profile.", "Valable sur ce PC, y compris pour le grand écran. Les joueurs choisissent leur style dans leur profil.", "Gilt auf diesem PC, auch für den großen Bildschirm. Spieler wählen ihren eigenen Stil im Profil.", "Vale en este PC, también para la pantalla grande. Los jugadores eligen su estilo en su perfil."],
   "themeAuto": ["Automatisch", "Automatic", "Auto", "Automatisch", "Automático"],
   "themeLight": ["Licht", "Light", "Clair", "Hell", "Claro"],
   "themeDark": ["Nacht", "Night", "Nuit", "Nacht", "Noche"],
@@ -264,5 +270,8 @@
   "err_chat_cannot_add": ["Iemand uit je keuze kan je niet toevoegen.", "You cannot add someone you chose.", "Tu ne peux pas ajouter une des personnes choisies.", "Eine der gewählten Personen kannst du nicht hinzufügen.", "No puedes añadir a alguien que has elegido."],
   "err_chat_only_owner": ["Enkel de beheerder van de groep kan dit.", "Only the group admin can do this.", "Seul l’admin du groupe peut le faire.", "Das kann nur der Admin der Gruppe.", "Solo puede hacerlo el admin del grupo."],
   "err_chat_not_yours": ["Dit is niet jouw bericht.", "This is not your message.", "Ce n’est pas ton message.", "Das ist nicht deine Nachricht.", "Este mensaje no es tuyo."],
-  "err_chat_edit_late": ["Je kan een bericht maar 15 minuten aanpassen.", "You can only edit a message for 15 minutes.", "Tu ne peux modifier un message que pendant 15 minutes.", "Du kannst eine Nachricht nur 15 Minuten lang bearbeiten.", "Solo puedes editar un mensaje durante 15 minutos."]
+  "err_chat_edit_late": ["Je kan een bericht maar 15 minuten aanpassen.", "You can only edit a message for 15 minutes.", "Tu ne peux modifier un message que pendant 15 minutes.", "Du kannst eine Nachricht nur 15 Minuten lang bearbeiten.", "Solo puedes editar un mensaje durante 15 minutos."],
+  "navShow": ["Stream en scherm", "Stream and screen", "Stream et écran", "Stream und Bildschirm", "Stream y pantalla"],
+  "editLan": ["Lanparty aanpassen", "Edit LAN party", "Modifier la LAN party", "LAN-Party bearbeiten", "Editar la LAN party"],
+  "editLanHint": ["Naam, logo, kleuren, datum, plaats en games.", "Name, logo, colours, date, place and games.", "Nom, logo, couleurs, date, lieu et jeux.", "Name, Logo, Farben, Datum, Ort und Spiele.", "Nombre, logotipo, colores, fecha, lugar y juegos."]
 }

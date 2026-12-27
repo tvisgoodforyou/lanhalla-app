@@ -1,4 +1,4 @@
-import { api, applyBrand, errorText, h, hasScore, live, loadTexts, logo, mount, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
+import { api, applyBrand, applyTheme, errorText, h, hasScore, live, loadTexts, logo, mount, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
 
 const app = document.getElementById('app');
 const token = location.hash.slice(1);
@@ -45,6 +45,7 @@ function render() {
     bottom && h('div', { class: 'ticker', role: 'status' }, bottom)));
 }
 
+applyTheme();
 await loadTexts();
 await refresh();
 live(refresh, (on) => {
