@@ -29,6 +29,7 @@ type App struct {
 	port        int
 	version     string
 	hub         *hub
+	moments     *moments
 	backups     *backups
 	stop        context.CancelFunc
 	quit        chan struct{}
@@ -82,6 +83,9 @@ func New(store *Store, port int, version string) *App {
 	if err := a.watchAllFood(); err != nil {
 		log.Printf("open food orders: %v", err)
 	}
+	a.moments = &moments{store: store}
+	a.moments.pause()() // what happened before now is old news
+	go a.moments.run(ctx, a.hub.server)
 	return a
 }
 
