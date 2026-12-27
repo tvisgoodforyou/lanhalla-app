@@ -32,6 +32,18 @@ B. Met een lijst, zonder eigen webadres.
 De dag na de lanparty wist Lanhalla wat mensen invulden. Het formulier en de
 lijst zelf wis je zelf.
 
+Streams van YouTube en Twitch
+Ga in het beheer naar "Stream en scherm".
+1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op
+   Toevoegen. Je kan er tot 10 toevoegen, van beide door elkaar.
+2. Klik op "Op het grote scherm" om er tot 4 samen te tonen. Ze starten
+   zonder geluid: klik daar op het luidsprekertje. Bij een tweede
+   YouTube-stream klik je zelf op play, dat is een regel van YouTube.
+3. Spelers kiezen "Hier bekijken" of "Alles tegelijk bekijken".
+Twitch speelt enkel in Lanhalla op deze pc, of via je eigen https-adres
+(zie VAN-THUIS-UIT.txt). Dat eist Twitch. Andere toestellen krijgen een knop
+die Twitch opent. Open het grote scherm dus op deze pc als je Twitch toont.
+
 Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
 "Wachtwoord vergeten.cmd".
 
@@ -61,6 +73,18 @@ B. With a list, without a web address of your own.
    4. Approve them and give everyone the code that you see then.
 Lanhalla erases what people filled in the day after the LAN party. Delete the
 form and the list yourself.
+
+Streams from YouTube and Twitch
+Go to "Stream and screen" in the management page.
+1. Paste the link of a YouTube video or a Twitch channel and click Add.
+   You can add up to 10, and mix both.
+2. Click "On the big screen" to show up to 4 together. They start without
+   sound: click the speaker there. You press play yourself on a second
+   YouTube stream; that is a rule of YouTube.
+3. Players choose "Watch here" or "Watch all at once".
+Twitch plays inside Lanhalla only on this PC, or through your own https
+address (see VAN-THUIS-UIT.txt). Twitch demands that. Other devices get a
+button that opens Twitch. So open the big screen on this PC to show Twitch.
 
 Forgot the password? Close Lanhalla and double-click
 "Wachtwoord vergeten.cmd".

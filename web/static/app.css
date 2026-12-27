@@ -342,10 +342,26 @@ html:has(body.scherm), html:has(body.obs) { font-size: min(calc(100vw / 192), ca
 .obs-ed .logo { width: 6rem; height: 6rem; }
 .obs-ticker > .cut { padding: 0 3.2rem; }
 
-/* Player for a stream. It floats, so the rest of the app stays usable. */
+/* Player for streams. It floats, so the rest of the app stays usable. */
 .stream + .stream { padding-top: 16px; border-top: 1px solid var(--line); }
-.player { position: fixed; z-index: 10; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 24px)); padding: 12px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 16px 50px rgb(0 0 0 / .3); display: flex; flex-direction: column; gap: 10px; }
-.player iframe { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; background: #000; }
+.player { position: fixed; z-index: 10; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 100px - env(safe-area-inset-bottom)); overflow-y: auto; padding: 12px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 16px 50px rgb(0 0 0 / .3); display: flex; flex-direction: column; gap: 10px; }
+.player:has(.tile + .tile) { width: min(1180px, calc(100vw - 24px)); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+.tile { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+.frame iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+
+/* Streams on the big screen. Nothing may lie on top of a player, so whatever
+   wants attention gets the right half for that moment. */
+.wall { position: fixed; z-index: 6; inset: 0; padding: 2rem; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 2rem; background: #0b0c10; color: #fff; font-size: 2.8rem; font-weight: 700; }
+.wall .tile { min-height: 0; gap: .8rem; }
+.wall .frame { flex: 1; min-height: 0; aspect-ratio: auto; }
+.wall .frame p { position: absolute; inset: 0; margin: 0; padding: 4rem; display: grid; place-content: center; text-align: center; font-weight: 500; }
+[data-wall='1'] .wall, [data-wall='2'] .wall { grid-template-columns: 1fr; }
+[data-wall='2'] .wall, .scherm:has(.cover) .wall { right: 50%; }
+[data-wall='2'] .left { flex: 0 0 50%; }
+[data-wall] .cover { left: 50%; padding: 4rem; }
+[data-wall] .slide { display: none; }
 
 /* The three styles. Everyone picks their own on their own device. */
 

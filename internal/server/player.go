@@ -4,6 +4,7 @@ import (
 	"crypto/subtle"
 	"database/sql"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 )
@@ -181,7 +182,8 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	delete(out, "streams") // the links are for players, not for a screen
+	// Only the streams that the organiser put on the screen.
+	out["streams"] = slices.DeleteFunc(out["streams"].([]stream), func(s stream) bool { return !s.OnScreen })
 	e, o := out["edition"].(*edition), out["org"].(org)
 	if e != nil {
 		e.Pin = nil // for players too

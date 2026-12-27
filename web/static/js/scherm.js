@@ -1,6 +1,7 @@
 import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, icon, live, loadTexts, logo, mount, playerName, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
 import { awardName, winnerNames } from './awards.js';
 import { startSlides } from './dias.js';
+import { showWall } from './streams.js';
 import { teamList, spinningWheel } from './wiel.js';
 import { bracket, champion, groupTable } from './toernooi.js';
 
@@ -29,6 +30,7 @@ async function refresh() {
   } catch (e) {
     if (e.status === 401) {
       data = null;
+      showWall([]);
       return mount(app, h('p', { class: 'notice' }, errorText(e)));
     }
     online = false;
@@ -63,7 +65,8 @@ function ladderRows() {
 }
 
 function render() {
-  if (!data || !data.edition) return;
+  if (!data) return;
+  if (!data.edition) return showWall([]);
   const { org, edition, matches } = data;
   applyBrand(org);
   setLang(org.lang);
@@ -86,6 +89,7 @@ function render() {
         next.length > 0 && h('div', {}, h('h2', {}, t('upNext')), next.map((m) => h('div', { class: 'next' }, h('strong', {}, timeOf(m.startsAt)), h('span', { class: 'cut' }, versus(m))))),
         last.length > 0 && h('div', {}, h('h2', {}, t('justHappened')), last.map((m) => h('div', { class: 'last cut' }, resultLine(m)))))),
     bottom.length > 0 && h('div', { class: 'ticker', role: 'status' }, bottom.map((x) => h('div', {}, x)))));
+  showWall(data.streams);
 }
 
 // showDraw covers the screen for a moment with a new draw by the organiser.

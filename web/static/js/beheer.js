@@ -23,7 +23,7 @@ import { firstGuide, startGuide } from './rondleiding.js';
 import { createShame } from './shame.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
 import { statusFace, statusLine } from './status.js';
-import { watchURL } from './streams.js';
+import { onTwitch, watchURL } from './streams.js';
 import { createWheel } from './wiel.js';
 
 const app = document.getElementById('app');
@@ -883,17 +883,20 @@ const visibilities = () => [['link', t('visLink')], ['public', t('visPublic')]];
 
 function streamsView() {
   const url = (s) => `/api/admin/streams/${s.id}`;
-  return [S.streams.map((s) => h('div', { class: 'panel stack' },
+  return [S.streams.length > 0 && h('p', { class: 'sub' }, t('streamScreenHint')), S.streams.map((s) => h('div', { class: 'panel stack' },
     h('div', { class: 'row spread' }, h('strong', { class: 'wrap grow' }, s.title), trash('sdel' + s.id, `${t('remove')}: ${s.title}`, async () => {
       if (await ask(t('removeStreamSure', { x: s.title }))) act(() => api('DELETE', url(s)));
     })),
     h('a', { class: 'small wrap', href: watchURL(s), target: '_blank', rel: 'noopener' }, watchURL(s)),
-    segmented(visibilities(), s.visibility, (v) => act(() => api('PUT', url(s), { visibility: v })), `vis${s.id}`, `${t('whoSees')} ${s.title}`)))];
+    segmented(visibilities(), s.visibility, (v) => act(() => api('PUT', url(s), { visibility: v })), `vis${s.id}`, `${t('whoSees')} ${s.title}`),
+    onTwitch(s) && h('div', { class: 'sub' }, t('twitchNote')),
+    h('button', { class: 'btn small-btn ' + (s.onScreen ? 'on' : ''), 'data-k': 'son' + s.id, 'aria-pressed': String(s.onScreen),
+      onclick: () => act(() => api('PUT', url(s) + '/on-screen', { on: !s.onScreen })) }, icon('screen'), t(s.onScreen ? 'streamScreenOn' : 'streamScreen'))))];
 }
 
 function streamForm() {
   const title = h('input', { id: 's-title', maxlength: '40', required: true, autocomplete: 'off', value: S.edition.name.slice(0, 40) });
-  const link = h('input', { id: 's-link', maxlength: '300', required: true, autocomplete: 'off', placeholder: 'https://youtu.be/…' });
+  const link = h('input', { id: 's-link', maxlength: '300', required: true, autocomplete: 'off', placeholder: 'https://twitch.tv/…' });
   const vis = h('select', { id: 's-vis', value: 'link' }, visibilities().map(([v, name]) => h('option', { value: v }, name)));
   return h('form', { class: 'stack', onsubmit: async (e) => {
     e.preventDefault();

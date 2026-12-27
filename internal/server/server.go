@@ -315,6 +315,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/screen-link", a.admin(a.renewScreenLink))
 	mux.HandleFunc("POST /api/admin/streams", a.admin(a.addStream))
 	mux.HandleFunc("PUT /api/admin/streams/{id}", a.admin(a.changeStream))
+	mux.HandleFunc("PUT /api/admin/streams/{id}/on-screen", a.admin(a.streamOnScreen))
 	mux.HandleFunc("DELETE /api/admin/streams/{id}", a.admin(a.deleteStream))
 	mux.HandleFunc("POST /api/admin/qr", a.admin(a.qr))
 	mux.HandleFunc("POST /api/admin/players", a.admin(a.addPlayer))
@@ -400,7 +401,7 @@ func (a *App) guard(next http.Handler) http.Handler {
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "+
-			"img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+			"img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com https://player.twitch.tv; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		if isOutside(r) {
 			if a.guardOutside(w, r) {
 				next.ServeHTTP(w, r)

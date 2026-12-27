@@ -62,7 +62,7 @@ export function startSlides(token) {
     await refresh();
     for (;;) {
       await wait(BOARD);
-      if (items.length) await show(pick());
+      if (items.length && !document.querySelector('.wall')) await show(pick());
     }
   })();
   return refresh;

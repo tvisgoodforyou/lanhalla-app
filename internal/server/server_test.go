@@ -324,7 +324,7 @@ func TestBigScreenNeedsLink(t *testing.T) {
 	tv.call(401, "GET", "/api/screen", nil)
 }
 
-func TestYoutubeLinks(t *testing.T) {
+func TestStreamLinks(t *testing.T) {
 	for link, want := range map[string]string{
 		"https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s": "dQw4w9WgXcQ", "youtu.be/dQw4w9WgXcQ?si=x": "dQw4w9WgXcQ",
 		" https://youtube.com/live/dQw4w9WgXcQ?feature=share": "dQw4w9WgXcQ", "https://m.youtube.com/shorts/dQw4w9WgXcQ": "dQw4w9WgXcQ",
@@ -334,8 +334,21 @@ func TestYoutubeLinks(t *testing.T) {
 		"https://youtube.com@evil.example/watch?v=dQw4w9WgXcQ": "", "javascript://youtube.com/watch?v=dQw4w9WgXcQ": "",
 		"https://youtu.be/dQw4w9WgXc\"": "", "": "", "https://youtube.com": "", "https://youtube.com/watch": "",
 	} {
-		if got := youtubeID(link); got != want {
-			t.Errorf("%q gave %q, want %q", link, got, want)
+		platform, got := streamLink(link)
+		if got != want || (want != "") != (platform == "youtube") {
+			t.Errorf("%q gave %q %q, want %q", link, platform, got, want)
+		}
+	}
+	for link, want := range map[string]string{
+		"https://www.twitch.tv/LAN_club?referrer=raid": "twitch lan_club", "twitch.tv/lanclub/": "twitch lanclub", " https://m.twitch.tv/lanclub/videos": "twitch lanclub",
+		"https://dashboard.twitch.tv/u/lanclub/stream-manager": "twitch lanclub", "https://player.twitch.tv/?channel=lanclub&parent=x": "twitch lanclub",
+		"https://www.twitch.tv/videos/2345678901?t=1h": "twitch_video 2345678901", "https://player.twitch.tv/?video=v2345678901": "twitch_video 2345678901",
+		"https://www.twitch.tv": " ", "https://www.twitch.tv/directory/category/x": " ", "https://www.twitch.tv/videos": " ", "https://www.twitch.tv/videos/12a": " ",
+		"https://twitch.tv.evil.example/lanclub": " ", "https://twitch.tv@evil.example/lanclub": " ", "javascript://twitch.tv/lanclub": " ",
+		"https://twitch.tv/a%22onload=": " ", "https://player.twitch.tv/?channel=x%26parent=evil": " ",
+	} {
+		if platform, id := streamLink(link); platform+" "+id != want {
+			t.Errorf("%q gave %q %q, want %q", link, platform, id, want)
 		}
 	}
 }
@@ -376,6 +389,32 @@ func TestStreams(t *testing.T) {
 		add(200, "Meer", "https://youtu.be/ddddddddddd", "link")
 	}
 	add(409, "Te veel", "https://youtu.be/ddddddddddd", "link")
+}
+
+func TestStreamsOnScreen(t *testing.T) {
+	h, admin, _, codes := party(t)
+	for i := range maxOnScreen + 1 {
+		link := []string{"https://twitch.tv/lanclub", "https://youtu.be/aaaaaaaaaaa"}[i%2]
+		admin.call(200, "POST", "/api/admin/streams", m{"title": "S", "link": link, "visibility": "link"})
+	}
+	login(t, h, codes[0]).call(403, "PUT", "/api/admin/streams/1/on-screen", m{"on": true})
+	tv := at(t, h, lanAddr, lanHost)
+	tv.header.Set("Authorization", "Bearer "+admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string))
+	shown := func() int { return len(tv.call(200, "GET", "/api/screen", nil)["streams"].([]any)) }
+	for i := range maxOnScreen {
+		admin.call(200, "PUT", fmt.Sprintf("/api/admin/streams/%d/on-screen", i+1), m{"on": true})
+		if shown() != i+1 {
+			t.Fatalf("%d streams on the screen, want %d", shown(), i+1)
+		}
+	}
+	admin.call(409, "PUT", "/api/admin/streams/5/on-screen", m{"on": true})
+	admin.call(200, "PUT", "/api/admin/streams/1/on-screen", m{"on": true}) // again changes nothing
+	admin.call(200, "PUT", "/api/admin/streams/1/on-screen", m{"on": false})
+	admin.call(200, "PUT", "/api/admin/streams/5/on-screen", m{"on": true})
+	admin.call(404, "PUT", "/api/admin/streams/99/on-screen", m{"on": true})
+	if shown() != maxOnScreen {
+		t.Error("swapping a stream went wrong")
+	}
 }
 
 func TestOneMatchInOBS(t *testing.T) {
