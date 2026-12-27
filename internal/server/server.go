@@ -30,6 +30,7 @@ type App struct {
 	version     string
 	hub         *hub
 	moments     *moments
+	lights      *lights
 	backups     *backups
 	stop        context.CancelFunc
 	quit        chan struct{}
@@ -87,6 +88,9 @@ func New(store *Store, port int, version string) *App {
 	}
 	a.moments = &moments{store: store}
 	a.moments.pause()() // what happened before now is old news
+	a.lights = loadLights(a.lightsFile(), a.hub.changed)
+	a.moments.on(a.lights.moment)
+	go a.lights.run(ctx)
 	go a.moments.run(ctx, a.hub.server)
 	if err := a.watchAllStatuses(); err != nil {
 		log.Printf("statuses: %v", err)
@@ -98,6 +102,10 @@ func New(store *Store, port int, version string) *App {
 func (a *App) Shutdown() {
 	a.stop()
 	a.hub.close()
+	select { // puts the lamps back when a light show is on
+	case <-a.lights.done:
+	case <-time.After(6 * time.Second):
+	}
 	a.outside.mu.Lock()
 	defer a.outside.mu.Unlock()
 	if a.outside.srv != nil {
@@ -222,6 +230,7 @@ func (a *App) Handler() http.Handler {
 	a.albumRoutes(mux)
 	a.drawRoutes(mux)
 	a.foodRoutes(mux)
+	a.lightRoutes(mux)
 
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))

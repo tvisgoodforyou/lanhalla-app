@@ -69,7 +69,7 @@ input[type='file'] { max-width: 100%; font-size: 14px; }
 .btn.quiet:hover { color: var(--red); background: var(--hover); }
 .btn.square { width: 42px; padding: 0; }
 .btn.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
-.seg { display: flex; padding: 3px; gap: 3px; border-radius: var(--radius-s); background: var(--hover); border: 1px solid var(--line); }
+.seg { display: flex; flex-wrap: wrap; padding: 3px; gap: 3px; border-radius: var(--radius-s); background: var(--hover); border: 1px solid var(--line); }
 .seg button { flex: 1; min-height: 36px; padding: 4px 10px; border: 0; border-radius: calc(var(--radius-s) - 3px); background: transparent; color: var(--sub); font-weight: 600; font-size: 14px; }
 .seg button[aria-pressed='true'] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--edge); }
 .logo { flex: none; width: 40px; height: 40px; object-fit: contain; border-radius: 6px; }

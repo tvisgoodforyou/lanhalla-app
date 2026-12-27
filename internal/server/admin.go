@@ -139,6 +139,7 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	out["owner"] = owner
+	out["lights"] = a.lightsNow(owner)
 	if owner {
 		if out["admins"], err = a.store.admins(); err != nil {
 			return err

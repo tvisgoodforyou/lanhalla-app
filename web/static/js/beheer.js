@@ -11,6 +11,7 @@ import { onlyOn, partsView } from './parts.js';
 import { reportsView } from './meldingen.js';
 import { createFood } from './eten.js';
 import { gamesView } from './games.js';
+import { lightsKey, lightsView } from './lichten.js';
 import { createPlace } from './kaart.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
@@ -505,7 +506,7 @@ function drawExtras() {
 }
 
 const box = (cls = 'stack') => h('section', { class: cls });
-const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
+const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), lights: box('panel stack'), backups: box('panel stack') });
 const line = (title, hint, key, label, onclick, cls = '') => h('section', { class: 'panel row spread' },
   h('div', { class: 'grow' }, h('h2', {}, t(title)), h('div', { class: 'sub' }, t(hint))), h('button', { class: 'btn ' + cls, 'data-k': key, onclick }, t(label)));
 
@@ -518,6 +519,7 @@ const settingsGroups = () => {
       party && board.games, board.parts,
       party && S.owner && line('deleteLan', 'deleteLanHint', 'wipe', 'remove', deleteLan, 'danger')]],
     ['access', 'groupAccess', [S.owner && board.admins, S.owner && board.outside, (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso]],
+    ['links', 'groupLinks', [(S.owner || S.lights.on || S.lights.busy) && board.lights]],
     ['general', 'groupGeneral', [board.prefs, S.owner && board.backups,
       party && line('guide', 'guideHint', 'guide', 'guideStart', guide),
       party && S.owner && line('quit', 'quitHint', 'quit', 'quitYes', quit),
@@ -584,6 +586,7 @@ let playersKey = '';
 let adminsKey = '';
 let backupsKey = '';
 let ssoKey = '';
+let shownLights = ''; // what the panel of the light show was drawn for
 function drawBoard(all) {
   drawSettings(all);
   if (!board.side) return; // the settings in the main menu
@@ -643,12 +646,19 @@ function drawSettings(all) {
   const sk = JSON.stringify([S.ssoKeys, S.sso, S.outside, ui.ssoForm.name, ui.sso, ui.copied, getLang()]);
   if (all || sk !== ssoKey) mount(board.sso, S.owner ? ssoOwnerView() : [ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)), ssoLinks(S.sso || {}, true, ssoRun)]);
   ssoKey = sk;
+  drawLights(all);
   if (all) {
     mount(board.prefs, h('h2', {}, t('view')), field('lang', langSelect(getLang(), chooseLang, { id: 'p-lang' })),
       h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render), h('div', { class: 'sub' }, t('styleHint'))),
       h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
       colorPicker(S.org, render), h('div', { class: 'sub' }, t('colorsHint')));
   }
+}
+
+function drawLights(all) {
+  const key = lightsKey(S) + getLang();
+  if (all || key !== shownLights) mount(board.lights, lightsView({ S, act, redraw: () => S && board?.lights && drawLights(false) }));
+  shownLights = key;
 }
 
 const trash = (key, label, onclick) => h('button', { class: 'btn quiet square', 'data-k': key, 'aria-label': label, title: label, onclick }, icon('trash'));
