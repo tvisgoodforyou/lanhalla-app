@@ -5,7 +5,7 @@ Easy to use tool for organizing lanparties with many options like streaming, lad
 
 ## Status
 
-Work in progress. Version 0.5 runs one LAN party from one Windows PC: a setup wizard with your own logo and colours, invite codes with a QR code, 1 on 1 and team matches, a live ladder, announcements, a chat (one-to-one and in groups, with photos, gifs, emoji, reactions and replies), a big screen, links for OBS Studio and streams on YouTube. In Dutch, English, French, German and Spanish, with a night mode. Everyone picks one of three styles on their own device: Soft (the default), Clean or Arena.
+Work in progress. Version 0.6 runs one LAN party from one Windows PC: a setup wizard with your own logo and colours, invite codes with a QR code, 1 on 1 and team matches, a live ladder, announcements, a chat (one-to-one and in groups, with photos, gifs, emoji, reactions and replies), a big screen, links for OBS Studio and streams on YouTube. In Dutch, English, French, German and Spanish, with a night mode. Everyone picks one of three styles on their own device: Soft (the default), Clean or Arena.
 
 Players install nothing. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. It works without internet.
 
@@ -22,6 +22,8 @@ Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\
 To update, close Lanhalla and unzip the new version. Your data stays.
 
 To erase a whole LAN party, with all players, chats and photos, open **Settings** in the management page. This cannot be undone.
+
+Lanhalla makes a backup every half hour when something has changed, in `%LOCALAPPDATA%\Lanhalla\backups`. In **Settings** you can also choose a USB stick for it, make one yourself, and put one back.
 
 ## Build and test
 
