@@ -353,6 +353,33 @@ function ask(question) {
   });
 }
 
+// deleteLan erases the whole LAN party, after its name has been typed.
+function deleteLan() {
+  setError('');
+  const same = (x) => x.trim().replace(/\s+/g, ' ').toLowerCase();
+  const { name } = S.edition;
+  const input = h('input', { id: 'wipe-name', autocomplete: 'off', maxlength: '60', oninput: () => { yes.disabled = same(input.value) !== same(name); } });
+  const yes = h('button', { class: 'btn danger', disabled: true }, t('deleteLanYes'));
+  const d = h('dialog', { onclose: () => d.remove() }, h('form', { class: 'stack gap', onsubmit: async (e) => {
+    e.preventDefault();
+    if (yes.disabled) return;
+    yes.disabled = true;
+    if (await act(() => api('DELETE', '/api/admin/party', { name: input.value }))) {
+      codes.clear();
+      ui.view = 'matches';
+      d.close();
+    } else {
+      yes.disabled = false;
+    }
+  } },
+  h('h2', {}, t('deleteLan')), h('p', {}, t('deleteLanWarn')),
+  h('div', { class: 'stack' }, h('label', { for: 'wipe-name' }, t('deleteLanType')), h('strong', { class: 'wrap' }, name), input),
+  errorBox(),
+  h('div', { class: 'row' }, yes, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, t('cancel')))));
+  document.body.append(d);
+  d.showModal();
+}
+
 // ---------- management page ----------
 
 let board = null; // the parts of the management page that are redrawn separately
@@ -374,7 +401,9 @@ function adminView() {
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
-      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), board.prefs))), board.form);
+      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), board.prefs, h('section', { class: 'panel row spread' },
+      h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
+      h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove')))))), board.form);
   drawBoard(true);
   return root;
 }

@@ -17,7 +17,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/tvisgoodforyou/lanhalla/web"
+	"lanhalla/web"
 )
 
 // App is the web application.
@@ -175,6 +175,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/admin/logo", a.admin(a.saveLogo))
 	mux.HandleFunc("DELETE /api/admin/logo", a.admin(a.deleteLogo))
 	mux.HandleFunc("PUT /api/admin/edition", a.admin(a.saveEdition))
+	mux.HandleFunc("DELETE /api/admin/party", a.admin(a.deleteParty))
 	mux.HandleFunc("PUT /api/admin/games", a.admin(a.saveGames))
 	mux.HandleFunc("POST /api/admin/setup-done", a.admin(a.setupDone))
 	mux.HandleFunc("PUT /api/admin/announcement", a.admin(a.saveAnnouncement))

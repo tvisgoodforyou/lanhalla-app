@@ -96,6 +96,11 @@ type m = map[string]any
 // party sets up a LAN party with one 1v1 game, one team game and four players.
 func party(t *testing.T) (h http.Handler, admin *client, ids []int, codes []string) {
 	_, h = newApp(t)
+	admin, ids, codes = setUp(t, h)
+	return
+}
+
+func setUp(t *testing.T, h http.Handler) (admin *client, ids []int, codes []string) {
 	admin = at(t, h, pcAddr, pcHost)
 	admin.call(200, "POST", "/api/admin/password", m{"password": "een lang wachtwoord"})
 	admin.call(200, "PUT", "/api/admin/org", m{"name": "Club", "lang": "nl", "brand": "#112233", "accent": "#FFD23F", "plate": "none"})

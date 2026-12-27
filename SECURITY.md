@@ -20,6 +20,7 @@ Please do not open a public issue for a security problem. Use **Security > Repor
 - **Pictures and gifs in the chat** are decoded and drawn again, without location or other metadata. There are limits on size, number of frames, storage and how fast someone can send.
 - **Blocking and reporting:** two players cannot message each other once one of them blocks the other. The management page shows only messages that a player has reported, never other chats.
 - **Privacy:** the server stores a player's name and what they send in the chat. Deleting an account erases the name, the code, their messages and their one-to-one chats from the database in use. Finished matches stay, without the name. A reported message stays until the organiser has handled it.
+- **Deleting a LAN party** erases all players, codes, matches, streams, chats and pictures from the database and shrinks the file, so that nothing stays behind in it. The links for the big screen and OBS stop working. The organiser has to type the name of the party first. Copies you made of the database yourself are not touched.
 
 ## What is not protected yet
 

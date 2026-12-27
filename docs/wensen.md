@@ -1,6 +1,6 @@
 # Wensen voor later
 
-Nog niet gebouwd. De fase ligt pas vast als ze bevestigd is.
+Nog niet gebouwd. De fase ligt nog niet vast.
 
 ## Rest van fase 1
 

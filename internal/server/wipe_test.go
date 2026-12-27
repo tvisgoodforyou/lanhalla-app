@@ -1,0 +1,108 @@
+package server
+
+import (
+	"bytes"
+	"database/sql"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestDeletePartyErasesEverything(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x.db")
+	s, err := OpenStore(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	h := New(s, 8420, "test").Handler()
+	admin, ids, codes := setUp(t, h)
+	admin.call(200, "POST", "/api/admin/matches", m{"gameId": 1, "bestOf": 1, "startsAt": "2027-02-19T20:00", "a": ids[:1], "b": ids[1:2]})
+	admin.call(200, "POST", "/api/admin/streams", m{"title": "GEHEIMstream", "link": "https://youtu.be/dQw4w9WgXcQ", "visibility": "link"})
+	admin.call(200, "PUT", "/api/admin/announcement", m{"text": "GEHEIMpizza"})
+	noor, tank := login(t, h, codes[0]), login(t, h, codes[1])
+	upload(tank, testGif(2))
+	c := newChat(tank, "direct", m{"player": ids[0]})
+	g := newChat(tank, "group", m{"name": "GEHEIMgroep", "players": ids[:1]})
+	tank.call(200, "POST", c+"/messages", m{"text": "GEHEIMbericht", "file": 1})
+	id := lastMessage(noor, c)["id"]
+	noor.call(200, "POST", g+"/messages", m{"text": "GEHEIMantwoord"})
+	noor.call(200, "PUT", fmt.Sprintf("/api/messages/%v/reaction", id), m{"emoji": "👍"})
+	noor.call(200, "POST", fmt.Sprintf("/api/messages/%v/report", id), m{})
+	noor.call(200, "PUT", fmt.Sprintf("/api/blocks/%d", ids[1]), m{"on": true})
+	token := admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string)
+
+	// Every table must hold something first, or this test proves nothing.
+	count := func(table string) (n int) {
+		if err := s.db.QueryRow(`SELECT COUNT(*) FROM "` + table + `"`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	var tables []string
+	if err := s.tx(func(tx *sql.Tx) (err error) { tables, err = tableNames(tx); return }); err != nil {
+		t.Fatal(err)
+	}
+	for _, table := range tables {
+		if count(table) == 0 {
+			t.Errorf("nothing in %s to delete", table)
+		}
+	}
+
+	// Not without the right name, not by a player, not from another device.
+	for _, name := range []string{"", "Win", "Club"} {
+		if got := admin.call(400, "DELETE", "/api/admin/party", m{"name": name})["error"]; got != "wrong_name" {
+			t.Errorf("%q: got %v", name, got)
+		}
+	}
+	noor.call(403, "DELETE", "/api/admin/party", m{"name": "Winter"})
+	at(t, h, pcAddr, pcHost).call(401, "DELETE", "/api/admin/party", m{"name": "Winter"})
+	if count("players") != 4 {
+		t.Fatal("a refused request deleted something")
+	}
+
+	admin.call(200, "DELETE", "/api/admin/party", m{"name": " winter "})
+	for _, table := range tables {
+		want := 0
+		if table == "org" || table == "sessions" { // the organisation and the organiser
+			want = 1
+		}
+		if n := count(table); n != want {
+			t.Errorf("%s: %d rows left, want %d", table, n, want)
+		}
+	}
+	for _, f := range []string{path, path + "-wal"} {
+		data, err := os.ReadFile(f)
+		if err != nil && !os.IsNotExist(err) {
+			t.Fatal(err)
+		}
+		for _, secret := range []string{"GEHEIM", "Noor", "Garage", "GIF89a", "dQw4w9WgXcQ"} {
+			if bytes.Contains(data, []byte(secret)) {
+				t.Errorf("%s still contains %q", filepath.Base(f), secret)
+			}
+		}
+	}
+
+	noor.call(401, "GET", "/api/me", nil)
+	at(t, h, lanAddr, lanHost).call(401, "POST", "/api/login", m{"code": codes[0]})
+	tv := at(t, h, lanAddr, lanHost)
+	tv.header = http.Header{"Authorization": {"Bearer " + token}}
+	tv.call(401, "GET", "/api/screen", nil)
+	tv.header = http.Header{"Authorization": {"Bearer "}}
+	tv.call(401, "GET", "/api/screen", nil)
+
+	// The organisation stays, and a new party can start right away.
+	state := admin.call(200, "GET", "/api/admin/state", nil)
+	if org := state["org"].(m); org["name"] != "Club" || org["setupDone"] != false || state["edition"] != nil {
+		t.Errorf("wrong state: %v", state)
+	}
+	admin.call(409, "DELETE", "/api/admin/party", m{"name": "Winter"})
+	admin.call(200, "PUT", "/api/admin/edition", m{"name": "Zomer", "from": "2027-07-01", "to": "2027-07-02", "place": ""})
+	admin.call(200, "POST", "/api/admin/setup-done", m{})
+	if now := admin.call(200, "GET", "/api/admin/state", nil)["screenToken"]; now == token || now == "" {
+		t.Error("the old big screen link works again")
+	}
+	admin.call(200, "POST", "/api/admin/players", m{"name": "Noor"})
+}
