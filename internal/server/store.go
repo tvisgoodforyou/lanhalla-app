@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -123,6 +124,9 @@ func (s *Store) migrate() error {
 	if v > len(migrations) {
 		return errors.New("deze gegevens horen bij een nieuwere versie / this data belongs to a newer version")
 	}
+	if err := s.checkTables(v); err != nil {
+		return err
+	}
 	for ; v < len(migrations); v++ {
 		err := s.tx(func(tx *sql.Tx) error {
 			if _, err := tx.Exec(migrations[v]); err != nil {
@@ -134,6 +138,38 @@ func (s *Store) migrate() error {
 		if err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// checkTables refuses a database that has other tables than this version made in
+// its first v steps: it comes from a separate test version. Nothing is changed.
+func (s *Store) checkTables(v int) error {
+	fresh, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		return err
+	}
+	defer fresh.Close()
+	fresh.SetMaxOpenConns(1)
+	for _, m := range migrations[:v] {
+		if _, err := fresh.Exec(m); err != nil {
+			return err
+		}
+	}
+	const names = "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
+	scan := func(r *sql.Rows, n *string) error { return r.Scan(n) }
+	want, err := query(&Store{db: fresh}, scan, names)
+	if err != nil {
+		return err
+	}
+	got, err := query(s, scan, names)
+	if err != nil {
+		return err
+	}
+	if !slices.Equal(got, want) {
+		return fmt.Errorf("deze gegevens komen uit een losse testversie en passen niet bij deze versie. Er is niets veranderd. "+
+			"Hernoem deze map en start Lanhalla opnieuw / this data comes from a separate test version. Nothing was changed. "+
+			"Rename this folder and start Lanhalla again: %s", s.dir)
 	}
 	return nil
 }
