@@ -261,6 +261,7 @@
   "buddyAskLong": ["Vragen als buddy", "Ask to be buddies", "Demander d’être potes", "Als Buddy anfragen", "Pedir ser colegas"],
   "buddyEndLong": ["Verwijderen als buddy", "Remove as a buddy", "Retirer de mes potes", "Als Buddy entfernen", "Quitar de mis colegas"],
   "buddyTakeBackLong": ["Buddyvraag intrekken", "Take back buddy request", "Annuler la demande", "Buddy-Anfrage zurückziehen", "Retirar la solicitud"],
+  "partBuddies": ["Spelers zien hun buddies bovenaan bij Chat.", "Players see their buddies at the top of the chat.", "Les joueurs voient leurs potes en haut de la discussion.", "Spieler sehen ihre Buddys oben im Chat.", "Los jugadores ven a sus colegas arriba en el chat."],
   "buddyMessage": ["Bericht aan {x}", "Message {x}", "Écrire à {x}", "Nachricht an {x}", "Mensaje a {x}"],
   "err_buddy_blocked": ["Je hebt deze speler geblokkeerd. Deblokkeer eerst.", "You blocked this player. Unblock them first.", "Tu as bloqué ce joueur. Débloque-le d’abord.", "Du hast diesen Spieler blockiert. Entsperre ihn zuerst.", "Has bloqueado a este jugador. Desbloquéalo primero."],
   "chatToday": ["Vandaag", "Today", "Aujourd’hui", "Heute", "Hoy"],
@@ -415,7 +416,6 @@
   "err_album_not_yours": ["Dit is niet van jou.", "This is not yours.", "Ceci n’est pas à toi.", "Das gehört nicht dir.", "Esto no es tuyo."],
   "tabWheel": ["Random Wheel", "Random Wheel", "Roue de la chance", "Glücksrad", "Ruleta"],
   "wheelHint": ["Kies iemand, maak teams of trek lootjes.", "Pick someone, make teams or draw names.", "Choisis quelqu’un, forme des équipes ou tire au sort.", "Jemanden auswählen, Teams bilden oder Namen ziehen.", "Elige a alguien, haz equipos o sortea nombres."],
-  "navWheel": ["Wiel en eten", "Wheel and food", "Roue et repas", "Glücksrad und Essen", "Ruleta y comida"],
   "kind_pick": ["Wie doet het?", "Who does it?", "Qui s’y colle ?", "Wer macht’s?", "¿A quién le toca?"],
   "kind_teams": ["Teams", "Teams", "Équipes", "Teams", "Equipos"],
   "kind_lots": ["Lootjes", "Secret names", "Noms secrets", "Wichteln", "Amigo invisible"],
@@ -656,5 +656,14 @@
   "statusHours": ["{n} uur", "{n} hours", "{n} heures", "{n} Stunden", "{n} horas"],
   "statusNote": ["Iets erbij zetten (hoeft niet)", "Add a note (optional)", "Ajouter un mot (facultatif)", "Etwas dazuschreiben (optional)", "Añadir una nota (opcional)"],
   "statusWho": ["Alle deelnemers en de organisator zien dit. Het komt niet op het grote scherm.", "All players and the organiser see this. It is not shown on the big screen.", "Tous les participants et l’organisateur le voient. Il n’apparaît pas sur le grand écran.", "Alle Teilnehmer und der Veranstalter sehen das. Auf dem großen Bildschirm erscheint es nicht.", "Lo ven todos los participantes y el organizador. No aparece en la pantalla grande."],
-  "statusClear": ["Status wissen", "Clear status", "Effacer le statut", "Status löschen", "Borrar estado"]
+  "statusClear": ["Status wissen", "Clear status", "Effacer le statut", "Status löschen", "Borrar estado"],
+  "groupLan": ["Lanparty", "LAN party", "LAN party", "LAN-Party", "LAN party"],
+  "groupAccess": ["Toegang", "Access", "Accès", "Zugang", "Acceso"],
+  "groupGeneral": ["Algemeen", "General", "Général", "Allgemein", "General"],
+  "extras": ["Extra’s", "Extras", "Extras", "Extras", "Extras"],
+  "parts": ["Onderdelen", "Parts", "Modules", "Bereiche", "Secciones"],
+  "partsHint": ["Zet uit wat je niet gebruikt. Het verdwijnt dan bij iedereen uit het menu. Er wordt niets gewist.", "Turn off what you do not use. It then disappears from everyone’s menu. Nothing is erased.", "Désactive ce que tu n’utilises pas. Ça disparaît alors du menu de tout le monde. Rien n’est effacé.", "Schalte aus, was du nicht nutzt. Es verschwindet dann bei allen aus dem Menü. Nichts wird gelöscht.", "Desactiva lo que no uses. Desaparece entonces del menú de todos. No se borra nada."],
+  "partTournaments": ["Groepen en knock-out, met een schema.", "Groups and a knock-out, with a schedule.", "Groupes et élimination directe, avec un tableau.", "Gruppen und K.-o.-Runde, mit Spielplan.", "Grupos y eliminatoria, con un cuadro."],
+  "partChat": ["Berichten tussen spelers en in groepen.", "Messages between players and in groups.", "Messages entre joueurs et en groupe.", "Nachrichten zwischen Spielern und in Gruppen.", "Mensajes entre jugadores y en grupos."],
+  "err_part_off": ["De organisator heeft dit onderdeel uitgezet.", "The organiser has turned off this part.", "L’organisateur a désactivé cette partie.", "Der Organisator hat diesen Bereich ausgeschaltet.", "El organizador ha desactivado esta sección."]
 }

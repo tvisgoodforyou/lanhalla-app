@@ -70,7 +70,7 @@ export function createChat(onUnread) {
     const changed = JSON.stringify(fresh) !== JSON.stringify(list);
     const alone = list && !list.people.length; // nothing typed yet, so it may be drawn again
     list = fresh;
-    onUnread(list.chats.reduce((n, c) => n + c.unread, 0) + list.buddies.requests.length);
+    onUnread(list.chats.reduce((n, c) => n + c.unread, 0) + (list.buddies?.requests.length || 0));
     if (open) await loadChat();
     if (changed && (view === 'list' || view === 'buddies' || (view === 'info' && open.chat?.kind === 'direct') || !el.firstChild || (alone && (view === 'new' || view === 'group')))) draw();
   }
@@ -170,6 +170,7 @@ export function createChat(onUnread) {
   // ---------- screens ----------
 
   function draw() {
+    if (view === 'buddies' && list && !list.buddies) view = 'list'; // it was just turned off
     setOpen();
     if (!list) return;
     const screen = { list: listView, new: newView, group: groupView, buddies: buddiesView, chat: chatView, info: infoView }[view];

@@ -21,8 +21,8 @@ export function createBuddies({ act, ask, chatWith, isBlocked, list, manage, nam
 
   // strip stands above the chats: one tap opens the chat with a buddy.
   function strip() {
-    const { people, buddies: { buddies, requests } } = list();
-    if (!people.length) return null;
+    if (!list().buddies || !list().people.length) return null;
+    const { buddies, requests } = list().buddies;
     return h('section', { class: 'stack' },
       h('div', { class: 'row spread' }, h('h2', {}, t('buddies')), h('button', { class: 'btn small-btn', 'data-k': 'buddies', onclick: manage }, icon(buddies.length ? 'players' : 'plus'), t(buddies.length ? 'buddyManage' : 'buddyFind'))),
       requests.length > 0 && h('ul', { class: 'chat-rows' }, requests.map(requestRow)),
@@ -46,8 +46,8 @@ export function createBuddies({ act, ask, chatWith, isBlocked, list, manage, nam
 
   // button is for the options of a chat with one player.
   function button(id) {
+    if (!list().buddies || isBlocked(id) || personOf(id).deleted) return null;
     const { buddies, asked, requests } = list().buddies;
-    if (isBlocked(id) || personOf(id).deleted) return null;
     if (requests.includes(id)) return h('div', { class: 'row' }, h('span', { class: 'grow' }, `${nameOf(id)} ${t('buddyAsks')}`), yes(id), no(id));
     const [key, fn] = buddies.includes(id) ? ['buddyEndLong', () => end(id)] : asked.includes(id) ? ['buddyTakeBackLong', () => set(id, false)] : ['buddyAskLong', () => set(id, true)];
     return h('button', { class: 'btn', 'data-k': 'buddybtn', onclick: fn }, t(key));

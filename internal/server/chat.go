@@ -62,9 +62,15 @@ func (a *App) chatList(w http.ResponseWriter, r *http.Request, p *player) error 
 	if err != nil {
 		return err
 	}
-	buddies, err := a.store.buddiesOf(p.ID)
+	o, err := a.store.org()
 	if err != nil {
 		return err
+	}
+	var buddies *buddyList // nothing when the organisation turned this part off
+	if !o.off("buddies") {
+		if buddies, err = a.store.buddiesOf(p.ID); err != nil {
+			return err
+		}
 	}
 	statuses, err := a.store.statuses()
 	if err != nil {

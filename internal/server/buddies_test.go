@@ -89,3 +89,19 @@ func TestDeletedPlayerLeavesNoBuddies(t *testing.T) {
 		t.Errorf("%d rows left, %v", n, err)
 	}
 }
+
+func TestBuddiesTurnedOff(t *testing.T) {
+	h, admin, ids, codes := party(t)
+	noor := login(t, h, codes[0])
+	path := fmt.Sprintf("/api/buddies/%d", ids[1])
+	noor.call(200, "PUT", path, m{"on": true})
+	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{"buddies"}})
+	noor.call(403, "PUT", path, m{"on": false})
+	if got := noor.call(200, "GET", "/api/chats", nil)["buddies"]; got != nil {
+		t.Errorf("still shows %v", got)
+	}
+	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{}})
+	if got := noor.call(200, "GET", "/api/chats", nil)["buddies"].(m)["asked"]; len(got.([]any)) != 1 {
+		t.Errorf("the data did not come back: %v", got)
+	}
+}
