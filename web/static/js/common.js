@@ -224,6 +224,7 @@ const ICONS = {
   logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
   wheel: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400',
   awards: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.500 14 7 21l5-2.500 5 2.500-1.500-7M9.500 9l2 2 3.500-4',
+  shame: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.500 16.500c1.800-2.300 5.200-2.300 7 0M9 9.500h.01M15 9.500h.01',
   food: 'M4 10h16l-1.500 10h-13zM8 10 7 3M12 10V3M16 10l1-7',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   plus: 'M12 5v14M5 12h14',
@@ -235,6 +236,7 @@ const ICONS = {
   close: 'M6 6l12 12M18 6 6 18',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   restore: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5',
+  extras: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 16.500h5M16.500 14v5',
   power: 'M12 3v9M7 6a8 8 0 1 0 10 0',
   about: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
   coffee: 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3v3M12 3v3',
@@ -242,6 +244,7 @@ const ICONS = {
   photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01',
   send: 'M4 12 20 4l-5 16-3.500-6.500zM11.500 13.500 20 4',
 };
+ICONS.honours = ICONS.awards;
 export const icon = (name) => h('svg', { class: 'icon', viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, h('path', { d: ICONS[name] }));
 
 export function langSelect(value, onchange, attrs = {}) {

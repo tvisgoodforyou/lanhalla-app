@@ -11,7 +11,7 @@ export function createAwards(url) {
   const list = h('div', { class: 'stack gap' });
   const form = h('div', { class: 'stack gap' }); // apart, so that nothing you are typing gets lost
   const problem = h('p', { class: 'tool-error', role: 'alert' });
-  const el = h('div', { class: 'tools' }, h('section', { class: 'card stack gap' }, organiser && h('h2', {}, t('tabAwards')), problem, list, form));
+  const el = h('div', { class: 'tools' }, h('section', { class: 'card stack gap' }, problem, list, form));
   let data = null;
 
   async function refresh() {
@@ -47,7 +47,6 @@ export function createAwards(url) {
 
   function draw() {
     if (!data) return;
-    if (organiser) el.querySelector('h2').textContent = t('tabAwards');
     drawList();
     drawForm();
   }
@@ -122,18 +121,26 @@ export function createAwards(url) {
 }
 
 // createHonours is the page of a player: the awards, and the Wall of Shame next
-// to it.
-export function createHonours() {
+// to it. isOn tells which of the two the organisation uses.
+export function createHonours(isOn) {
   const parts = { awards: createAwards('/api/awards'), shame: createShame('/api/shame') };
+  const TITLES = [['awards', 'tabAwards'], ['shame', 'shame']];
   let now = 'awards';
+  let used = '';
   const head = h('div', {});
   const body = h('div', {});
   const el = h('div', { class: 'tools' }, head, body);
+  const list = () => TITLES.filter(([id]) => isOn(id));
   function show(id) {
-    now = id;
-    mount(head, segmented([['awards', t('tabAwards')], ['shame', t('shame')]], now, show, 'honours', t('tabAwards')));
+    const on = list();
+    used = String(on);
+    if (!on.length) return;
+    now = isOn(id) ? id : on[0][0];
+    mount(head, on.length > 1
+      ? segmented(on.map(([x, title]) => [x, t(title)]), now, show, 'honours', t('tabAwards'))
+      : h('div', { class: 'card' }, h('h2', {}, t(on[0][1]))));
     if (parts[now].el.parentNode !== body) mount(body, parts[now].el);
     parts[now].open();
   }
-  return { el, refresh: () => parts[now].refresh(), open: () => show('awards') };
+  return { el, refresh: () => (String(list()) === used ? parts[now].refresh() : show(now)), open: () => show('awards') };
 }

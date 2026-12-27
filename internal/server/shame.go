@@ -169,9 +169,15 @@ func (a *App) listShame(w http.ResponseWriter, _ *http.Request, who int64) error
 	if err != nil {
 		return err
 	}
+	o, err := a.store.org()
+	if err != nil {
+		return err
+	}
 	eaten := map[int64]int{}
-	for _, x := range food {
-		eaten[x.player] = x.n
+	if !o.off("food") {
+		for _, x := range food {
+			eaten[x.player] = x.n
+		}
 	}
 	return writeJSON(w, http.StatusOK, map[string]any{"posts": posts, "stats": shameStats(people, matches, eaten), "people": people, "me": who, "off": slices.Contains(off, who)})
 }

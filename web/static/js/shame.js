@@ -70,7 +70,6 @@ export function createShame(url) {
       }
       button.disabled = false;
     } },
-    organiser && h('h2', {}, t('shame')),
     h('p', { class: 'sub' }, t('shameHint')),
     h('div', { class: 'stack field' }, h('label', { for: 's-who' }, t('shameWho')), who),
     h('div', { class: 'stack field' }, h('label', { for: 's-text' }, t('shameWhat')), text),
