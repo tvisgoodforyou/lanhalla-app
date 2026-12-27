@@ -94,8 +94,8 @@ func run() error {
 		fmt.Printf("  Spelers / Players:                      http://%s:%d\n", a, *port)
 	}
 	fmt.Println()
-	fmt.Println("  Laat dit venster open tijdens de lanparty. Stoppen: Ctrl+C.")
-	fmt.Println("  Keep this window open during the LAN party. Stop: Ctrl+C.")
+	fmt.Println("  Laat dit venster open tijdens de lanparty. De browser mag dicht. Stoppen: sluit dit venster.")
+	fmt.Println("  Keep this window open during the LAN party. You may close the browser. Stop: close this window.")
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -108,11 +108,15 @@ func run() error {
 	case err := <-done:
 		return err
 	case <-ctx.Done():
+	case <-app.Quit():
 	}
 	app.Shutdown()
 	sctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	return srv.Shutdown(sctx)
+	if srv.Shutdown(sctx) != nil {
+		srv.Close() // someone is still sending or fetching a large file
+	}
+	return nil
 }
 
 func alreadyRunning(port int) bool {

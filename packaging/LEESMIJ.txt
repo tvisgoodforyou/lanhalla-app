@@ -5,6 +5,8 @@ LANHALLA
 3. Vraagt Windows Firewall toestemming? Sta enkel privenetwerken toe.
    Zonder die toestemming kunnen telefoons niet verbinden.
 4. Laat het zwarte venster open tijdens de lanparty.
+5. Klaar? Klik in het beheer op Instellingen, "Lanhalla afsluiten", of sluit
+   het zwarte venster. Enkel de browser sluiten stopt Lanhalla niet.
 
 Kan een telefoon niet verbinden?
 - De telefoon moet op dezelfde wifi zitten als deze pc, geen gastnetwerk.
@@ -19,5 +21,7 @@ Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
 2. Double-click lanhalla.exe. Your browser opens by itself.
 3. Allow private networks only when Windows Firewall asks.
 4. Keep the black window open during the LAN party.
+5. Done? In the management page, open Settings and click "Stop Lanhalla", or
+   close the black window. Closing only the browser does not stop Lanhalla.
 Forgot the password? Close Lanhalla and double-click
 "Wachtwoord vergeten.cmd".

@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -29,6 +30,8 @@ type App struct {
 	hub         *hub
 	backups     *backups
 	stop        context.CancelFunc
+	quit        chan struct{}
+	quitOnce    sync.Once
 	codeTries   *limiter
 	adminTries  *limiter
 	profiles    *limiter
@@ -59,7 +62,7 @@ func New(store *Store, port int, version string) *App {
 	ctx, stop := context.WithCancel(context.Background())
 	go b.run(ctx)
 	a := &App{
-		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop,
+		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop, quit: make(chan struct{}),
 		codeTries:    newLimiter(10, 10*time.Minute),
 		adminTries:   newLimiter(10, 10*time.Minute),
 		profiles:     newLimiter(20, time.Minute),
@@ -214,6 +217,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/login", a.local(a.adminLogin))
 	// Only the main organiser: on the server PC, with the password.
 	mux.HandleFunc("DELETE /api/admin/party", a.owner(a.deleteParty))
+	mux.HandleFunc("POST /api/admin/quit", a.owner(a.quitNow))
 	mux.HandleFunc("POST /api/admin/players/{id}/code", a.owner(a.renewCode))
 	mux.HandleFunc("DELETE /api/admin/players/{id}", a.owner(a.removePlayer))
 	mux.HandleFunc("POST /api/admin/admins", a.owner(a.addAdmin))

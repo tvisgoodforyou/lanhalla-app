@@ -402,6 +402,21 @@ function openAbout() {
   const d = dialog(t('about'), aboutView(S.version), h('div', { class: 'row' }, h('button', { class: 'btn', 'data-k': 'aboutclose', onclick: () => d.close() }, t('close'))));
 }
 
+// quit stops the program itself, after a yes. The page stays behind to say so.
+async function quit() {
+  if (!(await ask(t('quitSure')))) return;
+  setError('');
+  try {
+    await api('POST', '/api/admin/quit', {});
+    ui.stopped = true;
+    render();
+  } catch (e) {
+    showError(e);
+  }
+}
+
+const stoppedView = () => h('main', { class: 'join' }, h('div', { class: 'row top' }, logo({})), h('h1', {}, t('quitDone')), h('p', {}, t('quitDoneHint')));
+
 // deleteLan erases the whole LAN party, after its name has been typed.
 function deleteLan() {
   setError('');
@@ -457,7 +472,9 @@ function adminView() {
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
       h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
-      h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && [board.admins, board.outside], board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
+      h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && h('section', { class: 'panel row spread' },
+      h('div', { class: 'grow' }, h('h2', {}, t('quit')), h('div', { class: 'sub' }, t('quitHint'))),
+      h('button', { class: 'btn', 'data-k': 'quit', onclick: quit }, t('quitYes'))), S.owner && [board.admins, board.outside], board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
       h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove'))), h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('about')), h('div', { class: 'sub' }, t('aboutHint'))),
@@ -782,12 +799,14 @@ let drawn = '';
 function render() {
   board = null;
   document.title = 'Lanhalla · ' + t('admin');
+  if (ui.stopped) return mount(app, stoppedView());
   drawn = !S ? 'login' + status.passwordSet : ui.step ? 'wizard' : 'manage';
   mount(app, !S ? passwordView() : ui.step ? wizardView() : adminView());
   if (board) firstGuide('admin', guide);
 }
 // update is the gentle version of render, for a change that came in by itself.
 function update() {
+  if (ui.stopped) return;
   const want = !S ? 'login' + status.passwordSet : ui.step ? 'wizard' : 'manage';
   if (want !== drawn || want === 'wizard') render();
   else if (board) drawBoard(false);
@@ -810,6 +829,7 @@ try {
   mount(app, h('p', { class: 'notice' }, errorText(e)));
 }
 live(() => {
+  if (ui.stopped) return location.reload(); // Lanhalla was started again
   if (status) refresh();
   if (S?.edition) [wheel, food].forEach((x) => x.refresh());
 });
