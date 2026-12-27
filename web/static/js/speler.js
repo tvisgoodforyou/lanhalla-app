@@ -1,8 +1,9 @@
 import {
-  api, applyBrand, applyTheme, clock, colorPicker, dateRange, dayOf, errorText, face, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
+  api, applyBrand, applyTheme, clock, colorPicker, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
   playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { aboutView } from './about.js';
+import { mapLink } from './kaart.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
@@ -11,12 +12,13 @@ import { onlyOn, partOn } from './parts.js';
 import { profileCard } from './profiel.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
+import { myStatus, statusCard, statusFace } from './status.js';
 import { streamList } from './streams.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
 const app = document.getElementById('app');
-const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', sso: '', unread: 0, clan: null };
+const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', sso: '', unread: 0, clan: null, allStatuses: false };
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
@@ -111,6 +113,8 @@ async function login(code) {
   await refresh();
 }
 
+const changed = () => act(() => {});
+
 // ssoRun starts something with a Google or Discord account.
 function ssoRun(fn) {
   ui.sso = '';
@@ -175,6 +179,7 @@ function show(tab) {
   ui.sso = '';
   ui.deleting = false;
   ui.clan = null;
+  ui.allStatuses = false;
   tools[tab]?.open();
   if (tab === 'album') album.refresh();
   if (partOn(data.org, 'fame') && (tab === 'fame' || tab === 'profile')) hall.refresh();
@@ -246,10 +251,13 @@ function nowView() {
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
     data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
+    statusCard(data.me, data.ladders[0], data.statuses, ui, changed, render),
     data.tournaments.filter((x) => !x.finished).map((x) => h('section', {}, h('h2', {}, x.name),
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
       h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
+    data.edition.pin && h('section', {}, h('h2', {}, t('location')), data.edition.place && h('p', { class: 'wrap' }, data.edition.place),
+      h('a', { class: 'btn', 'data-k': 'where', href: mapLink(data.edition.pin), target: '_blank', rel: 'noopener noreferrer' }, icon('pin'), t('mapLink'))),
     partOn(data.org, 'album') && data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
       h('button', { class: 'album-strip', 'data-k': 'strip', 'aria-label': t('album'), onclick: () => openMore('album') }, data.album.last.map((i) =>
         h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),
@@ -275,7 +283,7 @@ function matchCard(m) {
         h('button', { class: 'btn primary', onclick: () => post('confirm') }, t('right')),
         h('button', { class: 'btn', onclick: () => post('dispute') }, t('wrong')))];
   }
-  const half = (side) => h('div', { class: 'wrap' }, h('div', { class: 'faces' }, side.map((p) => face(p))), sideName(side));
+  const half = (side) => h('div', { class: 'wrap' }, h('div', { class: 'faces' }, side.map((p) => statusFace(p, data.statuses[p.id]))), sideName(side));
   return h('section', { class: 'card match-card ' + m.status },
     h('div', { class: 'eyebrow' }, m.status === 'planned' ? t('matchNext', { x: shortWhen(m.startsAt) }) : t('matchLive')),
     h('div', { class: 'faceoff' + ([...m.a, ...m.b].some((p) => p.clan) || m.a.length > 1 ? ' long' : '') }, half(m.a),
@@ -292,7 +300,7 @@ function ladderView() {
     h('select', { 'aria-label': t('chooseLadder'), 'data-k': 'ladder', value: String(ui.ladder), onchange: (e) => { ui.ladder = Number(e.target.value); render(); } },
       h('option', { value: '0' }, t('allGames')), data.games.map((g) => h('option', { value: String(g.id) }, g.name))),
     h('ol', { class: 'ladder' }, rows.map((r) => h('li', { class: r.id === data.me.id ? 'me' : undefined },
-      h('span', { class: 'pos' }, String(r.pos)), face(r), h('span', { class: 'grow' }, playerName(r)), h('strong', {}, String(r.points))))),
+      h('span', { class: 'pos' }, String(r.pos)), statusFace(r, data.statuses[r.id]), h('span', { class: 'grow' }, playerName(r)), h('strong', {}, String(r.points))))),
     h('p', { class: 'sub' }, t('pointsNote')),
   ];
 }
@@ -336,6 +344,7 @@ function profileView() {
   const num = (n, key) => h('div', {}, h('div', { class: 'number' }, String(n)), t(key));
   return [
     profileCard(data.me, ui, act),
+    h('section', {}, myStatus(data.me, data.statuses, changed)),
     ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
     partOn(data.org, 'fame') && fameHistory(),

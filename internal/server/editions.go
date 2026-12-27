@@ -72,9 +72,7 @@ func (s *Store) absent(edition int64) ([]player, error) {
 
 // editions lists all editions, the newest first.
 func (s *Store) editions() ([]edition, error) {
-	return query(s, func(r *sql.Rows, e *edition) error {
-		return r.Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &e.Announcement, &e.Active)
-	}, "SELECT id, name, date_from, date_to, place, announcement, active FROM editions ORDER BY date_from DESC, id DESC")
+	return query(s, scanEdition, editionColumns+" ORDER BY date_from DESC, id DESC")
 }
 
 // editionsForAdmin adds how many debts are open in each edition.
@@ -103,14 +101,28 @@ type editionInput struct {
 	From  string `json:"from"`
 	To    string `json:"to"`
 	Place string `json:"place"`
+	Pin   *pin   `json:"pin"`
+}
+
+// spot gives the pin as it goes into the database: empty when nobody chose one.
+func (in *editionInput) spot() (lat, lon any) {
+	if in.Pin == nil {
+		return nil, nil
+	}
+	return in.Pin.Lat, in.Pin.Lon
 }
 
 func (in *editionInput) clean() (err error) {
 	if in.Name, err = cleanText(in.Name, 40, true); err != nil {
 		return err
 	}
-	if in.Place, err = cleanText(in.Place, 80, false); err != nil {
+	if in.Place, err = cleanText(in.Place, maxPlace, false); err != nil {
 		return err
+	}
+	if in.Pin != nil {
+		if err := in.Pin.clean(); err != nil {
+			return err
+		}
 	}
 	from, err1 := time.Parse(time.DateOnly, in.From)
 	to, err2 := time.Parse(time.DateOnly, in.To)
@@ -148,6 +160,7 @@ func (a *App) newEdition(w http.ResponseWriter, r *http.Request) error {
 	if len(in.Players) > maxPlayers {
 		return bad("too_long")
 	}
+	lat, lon := in.spot()
 	err := a.store.tx(func(tx *sql.Tx) error {
 		if err := editionNameFree(tx, 0, in.Name); err != nil {
 			return err
@@ -178,7 +191,7 @@ func (a *App) newEdition(w http.ResponseWriter, r *http.Request) error {
 		if _, err := tx.Exec("UPDATE matches SET on_stream = 0"); err != nil {
 			return err
 		}
-		res, err := tx.Exec("INSERT INTO editions (name, date_from, date_to, place) VALUES (?,?,?,?)", in.Name, in.From, in.To, in.Place)
+		res, err := tx.Exec("INSERT INTO editions (name, date_from, date_to, place, lat, lon) VALUES (?,?,?,?,?,?)", in.Name, in.From, in.To, in.Place, lat, lon)
 		if err != nil {
 			return err
 		}

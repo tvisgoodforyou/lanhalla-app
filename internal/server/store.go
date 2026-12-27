@@ -95,7 +95,7 @@ CREATE TABLE streams (
   video_id TEXT NOT NULL,
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
-`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables, gameHidden, partsOff, editionTables}
+`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables, gameHidden, partsOff, pinColumns, statusColumns, editionTables}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
@@ -218,6 +218,7 @@ type edition struct {
 	From         string `json:"from"`
 	To           string `json:"to"`
 	Place        string `json:"place"`
+	Pin          *pin   `json:"pin"` // where on the map; nil when nobody chose a spot
 	Announcement string `json:"announcement"`
 	Active       bool   `json:"active"`
 	Debts        int    `json:"debts,omitempty"` // for the organiser
@@ -285,15 +286,26 @@ func (s *Store) org() (o org, err error) {
 	return
 }
 
+const editionColumns = "SELECT id, name, date_from, date_to, place, lat, lon, announcement, active FROM editions"
+
+func scanEdition(r *sql.Rows, e *edition) error {
+	var lat, lon sql.NullFloat64
+	if err := r.Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &lat, &lon, &e.Announcement, &e.Active); err != nil {
+		return err
+	}
+	if lat.Valid && lon.Valid {
+		e.Pin = &pin{lat.Float64, lon.Float64}
+	}
+	return nil
+}
+
 // edition returns the active edition, or nil when there is none yet.
 func (s *Store) edition() (*edition, error) {
-	var e edition
-	err := s.db.QueryRow("SELECT id, name, date_from, date_to, place, announcement, active FROM editions WHERE active = 1").
-		Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &e.Announcement, &e.Active)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
+	list, err := query(s, scanEdition, editionColumns+" WHERE active = 1")
+	if err != nil || len(list) == 0 {
+		return nil, err
 	}
-	return &e, err
+	return &list[0], nil
 }
 
 func (s *Store) editionByID(id int64) (*edition, error) {

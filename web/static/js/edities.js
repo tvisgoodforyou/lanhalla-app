@@ -1,6 +1,7 @@
 // The editions in the settings: starting the next one, looking back, and
 // deleting one. Only the main organiser can start and delete.
 import { api, dateRange, dialog, face, h, icon, playerName, t } from './common.js';
+import { createPlace } from './kaart.js';
 import { createHall } from './hall.js';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -29,26 +30,25 @@ export function createEditions({ get, isOn, act, errorBox, clearError, matchList
     const first = h('input', { id: 'e-from', type: 'date', required: true, value: iso(from) });
     const last = h('input', { id: 'e-to', type: 'date', required: true, value: iso(new Date(from.getFullYear(), from.getMonth(), from.getDate() + long)) });
     first.addEventListener('change', () => { if (first.value > last.value) last.value = first.value; });
-    const place = h('input', { id: 'e-place', maxlength: '80', autocomplete: 'off', value: now.place });
+    const where = { place: now.place, pin: now.pin };
     const people = [...S.players, ...S.absent];
     const who = h('fieldset', {}, h('legend', {}, t('editionWho')), people.map((p) => h('label', { class: 'check' },
       h('input', { type: 'checkbox', value: String(p.id), checked: S.players.includes(p) }), playerName(p))));
     const left = S.matches.filter((m) => m.status !== 'done').length;
-    const yes = h('button', { class: 'btn primary', 'data-k': 'estart' }, t('editionStart'));
-    const d = h('dialog', { class: 'sheet', onclose: () => d.remove() }, h('form', { class: 'stack gap', onsubmit: async (e) => {
+    const yes = h('button', { class: 'btn primary', form: 'e-form', 'data-k': 'estart' }, t('editionStart'));
+    // The box for the place has a form of its own, so it cannot be inside this one.
+    const form = h('form', { id: 'e-form', class: 'stack gap', onsubmit: async (e) => {
       e.preventDefault();
       yes.disabled = true;
       const players = [...who.querySelectorAll('input:checked')].map((x) => Number(x.value));
-      if (await act(() => api('POST', '/api/admin/editions', { after: now.id, name: name.value, from: first.value, to: last.value, place: place.value, players }))) d.close();
+      if (await act(() => api('POST', '/api/admin/editions', { after: now.id, name: name.value, from: first.value, to: last.value, ...where, players }))) d.close();
       yes.disabled = false;
-    } },
-    h('h2', {}, t('editionNew')), h('p', {}, t('editionNewHint', { x: now.name })),
-    left > 0 && h('p', { class: 'notice' }, t('editionOpen', { n: left })),
-    field('e-name', 'editionName', name),
-    h('div', { class: 'row even' }, field('e-from', 'from', first), field('e-to', 'to', last)),
-    field('e-place', 'location', place),
-    people.length > 0 && who, errorBox(),
-    h('div', { class: 'row' }, yes, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, t('cancel')))));
+    } }, field('e-name', 'editionName', name), h('div', { class: 'row even' }, field('e-from', 'from', first), field('e-to', 'to', last)));
+    const d = h('dialog', { class: 'sheet', onclose: () => d.remove() }, h('div', { class: 'stack gap' },
+      h('h2', {}, t('editionNew')), h('p', {}, t('editionNewHint', { x: now.name })),
+      left > 0 && h('p', { class: 'notice' }, t('editionOpen', { n: left })),
+      form, createPlace(where, () => {}), people.length > 0 && who, errorBox(),
+      h('div', { class: 'row' }, yes, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, t('cancel')))));
     document.body.append(d);
     d.showModal();
     name.select();

@@ -37,7 +37,7 @@ func win(admin *client, game, a, b int) string {
 }
 
 func next(name string, after int, players ...int) m {
-	return m{"name": name, "from": "2028-02-19", "to": "2028-02-21", "place": "", "after": after, "players": players}
+	return m{"name": name, "from": "2028-02-19", "to": "2028-02-21", "place": "Zaal", "pin": m{"lat": 51.05, "lon": 3.72}, "after": after, "players": players}
 }
 
 func names(list any) (out string) {
@@ -97,7 +97,7 @@ func TestNextEdition(t *testing.T) {
 	// The new one starts empty, with the same games and who was picked.
 	state := admin.call(200, "GET", "/api/admin/state", nil)
 	if names(state["games"]) != "Rocket League CS2 " || names(state["players"]) != "Noor Pixel Tank " || names(state["absent"]) != "Muis " ||
-		len(state["matches"].([]any)) != 0 || len(state["streams"].([]any)) != 0 || state["edition"].(m)["name"] != "Zomer" {
+		len(state["matches"].([]any)) != 0 || len(state["streams"].([]any)) != 0 || state["edition"].(m)["name"] != "Zomer" || state["edition"].(m)["pin"].(m)["lat"] != 51.05 {
 		t.Errorf("wrong state: %v", state)
 	}
 	if points(t, noor, "Noor") != 0 {
