@@ -322,16 +322,28 @@ func scanPlayer(r *sql.Rows, p *player) error {
 	return nil
 }
 
-func (s *Store) players(withDeleted bool) ([]player, error) {
+func (s *Store) players(withDeleted bool) ([]player, error) { return loadPlayers(s.db, withDeleted) }
+
+func loadPlayers(from queryer, withDeleted bool) ([]player, error) {
 	q := "SELECT id, name, clan, photo_version, deleted, created FROM players"
 	if !withDeleted {
 		q += " WHERE deleted = 0"
 	}
-	return query(s, scanPlayer, q+" ORDER BY name_key, id")
+	return list(from, scanPlayer, q+" ORDER BY name_key, id")
 }
 
-func (s *Store) matches(edition int64) ([]match, error) {
-	ms, err := query(s, func(r *sql.Rows, m *match) error {
+// matches reads everything at one moment: a match that is made or deleted
+// halfway would not fit with its players.
+func (s *Store) matches(edition int64) (ms []match, err error) {
+	err = s.tx(func(tx *sql.Tx) error {
+		ms, err = loadMatches(tx, edition)
+		return err
+	})
+	return
+}
+
+func loadMatches(tx *sql.Tx, edition int64) ([]match, error) {
+	ms, err := list(tx, func(r *sql.Rows, m *match) error {
 		m.A, m.B = []player{}, []player{}
 		return r.Scan(&m.ID, &m.GameID, &m.Game, &m.Mode, &m.BestOf, &m.StartsAt, &m.Status,
 			&m.ScoreA, &m.ScoreB, &m.Winner, &m.ReportedBy, &m.FinishedAt, &m.OnStream,
@@ -343,7 +355,7 @@ func (s *Store) matches(edition int64) ([]match, error) {
 	if err != nil {
 		return nil, err
 	}
-	all, err := s.players(true)
+	all, err := loadPlayers(tx, true)
 	if err != nil {
 		return nil, err
 	}
@@ -355,7 +367,7 @@ func (s *Store) matches(edition int64) ([]match, error) {
 		match, player int64
 		side          string
 	}
-	links, err := query(s, func(r *sql.Rows, l *link) error { return r.Scan(&l.match, &l.player, &l.side) },
+	links, err := list(tx, func(r *sql.Rows, l *link) error { return r.Scan(&l.match, &l.player, &l.side) },
 		`SELECT mp.match_id, mp.player_id, mp.side FROM match_players mp JOIN matches m ON m.id = mp.match_id
 		WHERE m.edition_id = ? ORDER BY mp.rowid`, edition)
 	if err != nil {

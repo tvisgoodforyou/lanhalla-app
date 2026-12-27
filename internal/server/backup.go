@@ -576,7 +576,10 @@ func (a *App) backupRestore(w http.ResponseWriter, r *http.Request) error {
 
 func (a *App) putBack(w http.ResponseWriter, path string) error {
 	http.NewResponseController(w).SetWriteDeadline(time.Now().Add(slowTransfer))
-	if err := a.backups.restore(path); err != nil {
+	resume := a.moments.pause()
+	err := a.backups.restore(path)
+	resume()
+	if err != nil {
 		return err
 	}
 	return a.done(w)
