@@ -21,7 +21,7 @@ const adminCodes = new Map(); // the same for other admins
 const codes = new Map(); // codes made in this window: player id -> { code, qr }
 const wheel = createWheel('/api/admin/draws');
 const food = createFood('/api/admin/food');
-const ui = { step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' } }; // step 0 is the management page
+const ui = { home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' } }; // step 0 is the management page, or the main menu when there is no LAN party
 let draft = null; // what is typed in the wizard
 
 const IDEAS = [['Rocket League', 'solo'], ['Counter-Strike 2', 'team'], ['Age of Empires II', 'team'], ['EA Sports FC', 'solo'], ['Mario Kart', 'solo']];
@@ -48,7 +48,8 @@ async function load() {
     if (!store('lang') && S.org.setupDone) setLang(S.org.lang);
     if (!status.here) ui.obsHere = false;
     if (!places().includes(ui.address)) ui.address = (status.here ? places()[0] : S.outsideURL) || '';
-    if (!S.org.setupDone && ui.step === 0) openWizard(1);
+    // The very first time there is nothing to pick yet. After that: the main menu.
+    if (!S.org.setupDone && !S.org.name && ui.step === 0 && !draft) openWizard(1);
   }
 }
 
@@ -197,6 +198,7 @@ async function closeWizard() {
   if (!(await saveStep())) return;
   if (!(await act(() => api('POST', '/api/admin/setup-done', {})))) return;
   ui.step = 0;
+  draft = null;
   render();
   scrollTo(0, 0);
 }
@@ -205,6 +207,7 @@ function wizardView() {
   const reached = S.org.setupDone ? 4 : !S.org.name ? 1 : !S.edition ? 2 : 4;
   return h('div', { class: 'wizard' },
     h('nav', { class: 'steps', 'aria-label': t('newLan') },
+      !S.org.setupDone && h('button', { 'data-k': 'home', onclick: () => showHome('') }, icon('back'), t('home')),
       h('strong', {}, S.org.setupDone ? t('settings') : t('newLan')),
       STEPS.map((key, i) => h('button', {
         'data-k': 'step' + i, 'aria-current': ui.step === i + 1 ? 'step' : undefined,
@@ -398,6 +401,7 @@ const backupTools = {
   restored() {
     codes.clear();
     draft = null;
+    ui.home = '';
     ui.step = 0;
     ui.view = 'matches';
     ui.restored = true;
@@ -438,8 +442,13 @@ function deleteLan() {
     yes.disabled = true;
     if (await act(() => api('DELETE', '/api/admin/party', { name: input.value }))) {
       codes.clear();
+      draft = null;
       ui.view = 'matches';
+      ui.home = '';
+      ui.deleted = true;
       d.close();
+      render();
+      scrollTo(0, 0);
     } else {
       yes.disabled = false;
     }
@@ -452,6 +461,52 @@ function deleteLan() {
   d.showModal();
 }
 
+// ---------- main menu, as long as there is no LAN party ----------
+
+function showHome(page) {
+  if (ui.step) ui.left = ui.step; // what was typed in the wizard stays
+  ui.step = 0;
+  ui.home = page;
+  ui.deleted = false;
+  setError('');
+  render();
+  scrollTo(0, 0);
+  app.querySelector('h1')?.focus();
+}
+
+function startWizard() {
+  ui.deleted = false;
+  if (draft) ui.step = ui.left || 1;
+  else openWizard(1);
+  setError('');
+  render();
+  scrollTo(0, 0);
+}
+
+function homeView() {
+  const top = h('div', { class: 'row spread' }, ui.home ? h('button', { class: 'btn quiet', 'data-k': 'homeback', onclick: () => showHome('') }, icon('back'), t('home')) : logo(S.org), langSelect(getLang(), chooseLang));
+  if (ui.home) {
+    board = settingsBoard();
+    drawSettings(true);
+    return h('main', { class: 'home' }, top, h('h1', { tabindex: '-1' }, t('settings')), errorBox(), h('div', { class: 'stack gap' }, settingsPanels()));
+  }
+  const file = S.owner && fromFile(backupTools);
+  const items = [
+    ['new', 'plus', draft || S.edition ? 'homeGoOn' : 'newLan', 'homeNewHint', startWizard],
+    S.owner && ['backup', 'restore', 'homeBackup', 'homeBackupHint', () => file.querySelector('button').click()],
+    ['settings', 'settings', 'settings', S.owner ? 'homeSettingsHint' : 'homePrefsHint', () => showHome('settings')],
+    ['about', 'about', 'about', 'aboutHint', openAbout],
+    S.owner && ['quit', 'power', 'quit', 'quitHint', quit],
+    ['logout', 'logout', 'logout', '', () => act(() => api('POST', '/api/admin/logout', {}))],
+  ].filter(Boolean);
+  return h('main', { class: 'home' }, top,
+    h('div', {}, h('h1', { class: 'wrap', tabindex: '-1' }, S.org.name || 'Lanhalla'), h('p', { class: 'sub', role: 'status' }, t(ui.deleted ? 'homeDeleted' : 'homeNone'))),
+    errorBox(),
+    h('ul', { class: 'more-list panel' }, items.map(([id, sign, title, hint, onclick]) => h('li', {}, h('button', { 'data-k': 'home' + id, onclick }, icon(sign),
+      h('span', { class: 'grow' }, h('strong', {}, t(title)), hint && h('span', { class: 'sub' }, t(hint))), icon('next'))))),
+    file && h('div', { hidden: true }, file));
+}
+
 // ---------- management page ----------
 
 const album = createAlbum({ admin: true });
@@ -459,11 +514,14 @@ let board = null; // the parts of the management page that are redrawn separatel
 
 const VIEWS = [['matches', 'matches'], ['tournaments', 'tournaments'], ['players', 'players'], ['album', 'album'], ['wheel', 'navWheel'], ['show', 'navShow'], ['settings', 'settings']];
 
+const box = (cls = 'stack') => h('section', { class: cls });
+const settingsBoard = () => ({ prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
+const settingsPanels = () => [S.owner && [board.admins, board.outside], (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso, board.prefs, S.owner && board.backups];
+
 function adminView() {
-  const box = (cls = 'stack') => h('section', { class: cls });
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
-    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
+    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), ...settingsBoard(), reports: box('stack chat-reports'), albumRules: box('panel stack'),
     tour: createTournaments({ get: () => S, act, ask, errorBox, clearError: () => setError(''), firstTime }),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
@@ -482,7 +540,7 @@ function adminView() {
       h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
       h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('quit')), h('div', { class: 'sub' }, t('quitHint'))),
-      h('button', { class: 'btn', 'data-k': 'quit', onclick: quit }, t('quitYes'))), S.owner && [board.admins, board.outside], (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso, board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
+      h('button', { class: 'btn', 'data-k': 'quit', onclick: quit }, t('quitYes'))), settingsPanels(), S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
       h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove'))), h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('about')), h('div', { class: 'sub' }, t('aboutHint'))),
@@ -523,6 +581,8 @@ let adminsKey = '';
 let backupsKey = '';
 let ssoKey = '';
 function drawBoard(all) {
+  drawSettings(all);
+  if (!board.side) return; // the settings in the main menu
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
     h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports))))),
     h('div', { class: 'nav foot' },
@@ -542,6 +602,18 @@ function drawBoard(all) {
   const fk = JSON.stringify([S.games, S.players, getLang()]);
   if (all || fk !== formKey) mount(board.form, matchForm());
   formKey = fk;
+  const pk = JSON.stringify([S.players, places(), ui.address, [...codes], getLang()]);
+  if (all || pk !== playersKey) mount(board.players, addressPicker(), invites());
+  playersKey = pk;
+  if (all) {
+    mount(board.ann, announcementView());
+    mount(board.streamForm, streamForm());
+  }
+  const now = document.getElementById('ann-now');
+  if (now) now.textContent = S.edition.announcement ? t('shownNow', { x: S.edition.announcement }) : t('annHint');
+}
+
+function drawSettings(all) {
   const bk = JSON.stringify([S.backups, getLang()]);
   if (S.owner && (all || bk !== backupsKey)) {
     const open = board.backups.querySelector('details')?.open;
@@ -549,9 +621,6 @@ function drawBoard(all) {
     board.backups.querySelector('details').open = Boolean(open);
   }
   backupsKey = bk;
-  const pk = JSON.stringify([S.players, places(), ui.address, [...codes], getLang()]);
-  if (all || pk !== playersKey) mount(board.players, addressPicker(), invites());
-  playersKey = pk;
   const ak = JSON.stringify([S.owner, S.admins, S.outside, [...adminCodes], getLang()]);
   if (S.owner && (all || ak !== adminsKey)) {
     mount(board.admins, adminsView());
@@ -562,15 +631,11 @@ function drawBoard(all) {
   if (all || sk !== ssoKey) mount(board.sso, S.owner ? ssoOwnerView() : [ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)), ssoLinks(S.sso || {}, true, ssoRun)]);
   ssoKey = sk;
   if (all) {
-    mount(board.ann, announcementView());
-    mount(board.streamForm, streamForm());
     mount(board.prefs, h('h2', {}, t('view')), field('lang', langSelect(getLang(), chooseLang, { id: 'p-lang' })),
       h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render), h('div', { class: 'sub' }, t('styleHint'))),
       h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
       colorPicker(S.org, render), h('div', { class: 'sub' }, t('colorsHint')));
   }
-  const now = document.getElementById('ann-now');
-  if (now) now.textContent = S.edition.announcement ? t('shownNow', { x: S.edition.announcement }) : t('annHint');
 }
 
 const trash = (key, label, onclick) => h('button', { class: 'btn quiet square', 'data-k': key, 'aria-label': label, title: label, onclick }, icon('trash'));
@@ -812,19 +877,24 @@ function screenView() {
 // ---------- drawing ----------
 
 let drawn = '';
+function wanted() {
+  if (!S) return 'login' + status.passwordSet;
+  if (ui.step) return 'wizard';
+  return S.org.setupDone ? 'manage' : 'home' + ui.home;
+}
 function render() {
   board = null;
   document.title = 'Lanhalla · ' + t('admin');
   if (ui.stopped) return mount(app, stoppedView());
-  drawn = !S ? 'login' + status.passwordSet : ui.step ? 'wizard' : 'manage';
-  mount(app, !S ? passwordView() : ui.step ? wizardView() : adminView());
-  if (board) firstGuide('admin', guide);
+  drawn = wanted();
+  mount(app, !S ? passwordView() : ui.step ? wizardView() : S.org.setupDone ? adminView() : homeView());
+  if (drawn === 'manage') firstGuide('admin', guide);
 }
 // update is the gentle version of render, for a change that came in by itself.
 function update() {
   if (ui.stopped) return;
-  const want = !S ? 'login' + status.passwordSet : ui.step ? 'wizard' : 'manage';
-  if (want !== drawn || want === 'wizard') render();
+  const want = wanted();
+  if (want !== drawn || want === 'wizard' || want === 'home') render();
   else if (board) drawBoard(false);
 }
 
