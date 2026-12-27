@@ -115,6 +115,14 @@ svg.logo { color: var(--tint); }
 .avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 26px; font-weight: 700; }
 .number { font-size: 30px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .danger-box { padding: 16px; border: 1px solid var(--red); border-radius: var(--radius); }
+.bar-back { flex: none; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; }
+.bar-back .icon { width: 26px; height: 26px; }
+.more-list { list-style: none; margin: 0; padding: 6px 18px; }
+.more-list li + li { border-top: 1px solid var(--line); }
+.more-list button { width: 100%; min-height: 68px; padding: 10px 0; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; text-align: left; }
+.more-list .icon { width: 24px; height: 24px; }
+.more-list .icon:first-child { color: var(--tint); }
+.more-list .grow > * { display: block; }
 
 /* Management page */
 .manage { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr); }
