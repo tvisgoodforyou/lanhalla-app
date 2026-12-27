@@ -128,6 +128,9 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	out["players"], out["absent"] = players, absent
+	if out["statuses"], err = a.store.statuses(); err != nil {
+		return err
+	}
 	var token string
 	if err := a.store.db.QueryRow("SELECT screen_token FROM org").Scan(&token); err != nil {
 		return err
@@ -218,6 +221,7 @@ func (a *App) saveEdition(w http.ResponseWriter, r *http.Request) error {
 	if err := in.clean(); err != nil {
 		return err
 	}
+	lat, lon := in.Pin.columns()
 	err := a.store.tx(func(tx *sql.Tx) error {
 		var id int64
 		err := tx.QueryRow("SELECT id FROM editions WHERE active = 1").Scan(&id)
@@ -228,10 +232,10 @@ func (a *App) saveEdition(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		if id != 0 {
-			_, err = tx.Exec("UPDATE editions SET name = ?, date_from = ?, date_to = ?, place = ? WHERE id = ?", in.Name, in.From, in.To, in.Place, id)
+			_, err = tx.Exec("UPDATE editions SET name = ?, date_from = ?, date_to = ?, place = ?, lat = ?, lon = ? WHERE id = ?", in.Name, in.From, in.To, in.Place, lat, lon, id)
 			return err
 		}
-		if _, err := tx.Exec("INSERT INTO editions (name, date_from, date_to, place) VALUES (?,?,?,?)", in.Name, in.From, in.To, in.Place); err != nil {
+		if _, err := tx.Exec("INSERT INTO editions (name, date_from, date_to, place, lat, lon) VALUES (?,?,?,?,?,?)", in.Name, in.From, in.To, in.Place, lat, lon); err != nil {
 			return err
 		}
 		_, err = tx.Exec("INSERT INTO edition_players SELECT e.id, p.id FROM editions e, players p WHERE e.active = 1 AND p.deleted = 0")

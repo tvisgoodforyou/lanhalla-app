@@ -85,14 +85,20 @@ type editionInput struct {
 	From  string `json:"from"`
 	To    string `json:"to"`
 	Place string `json:"place"`
+	Pin   *pin   `json:"pin"`
 }
 
 func (in *editionInput) clean() (err error) {
 	if in.Name, err = cleanText(in.Name, 40, true); err != nil {
 		return err
 	}
-	if in.Place, err = cleanText(in.Place, 80, false); err != nil {
+	if in.Place, err = cleanText(in.Place, maxPlace, false); err != nil {
 		return err
+	}
+	if in.Pin != nil {
+		if err := in.Pin.clean(); err != nil {
+			return err
+		}
 	}
 	from, err1 := time.Parse(time.DateOnly, in.From)
 	to, err2 := time.Parse(time.DateOnly, in.To)
@@ -130,6 +136,7 @@ func (a *App) newEdition(w http.ResponseWriter, r *http.Request) error {
 	if len(in.Players) > maxPlayers {
 		return bad("too_long")
 	}
+	lat, lon := in.Pin.columns()
 	err := a.store.tx(func(tx *sql.Tx) error {
 		if err := editionNameFree(tx, 0, in.Name); err != nil {
 			return err
@@ -157,7 +164,7 @@ func (a *App) newEdition(w http.ResponseWriter, r *http.Request) error {
 		if _, err := tx.Exec("UPDATE matches SET on_stream = 0"); err != nil {
 			return err
 		}
-		if res, err = tx.Exec("INSERT INTO editions (name, date_from, date_to, place) VALUES (?,?,?,?)", in.Name, in.From, in.To, in.Place); err != nil {
+		if res, err = tx.Exec("INSERT INTO editions (name, date_from, date_to, place, lat, lon) VALUES (?,?,?,?,?,?)", in.Name, in.From, in.To, in.Place, lat, lon); err != nil {
 			return err
 		}
 		id, err := res.LastInsertId()
