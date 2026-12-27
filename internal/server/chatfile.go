@@ -30,9 +30,12 @@ type cleanFile struct {
 // fileMu handles one picture at a time, so that uploads cannot use up the memory.
 var fileMu sync.Mutex
 
-// cleanChatFile draws an uploaded picture again. What is stored is always our
-// own file: no location, no notes and nothing hidden behind the picture.
-func cleanChatFile(data []byte) (cleanFile, error) {
+func cleanChatFile(data []byte) (cleanFile, error) { return cleanPicture(data, maxPhotoSide) }
+
+// cleanPicture draws an uploaded picture again, no larger than side. What is
+// stored is always our own file: no location, no notes and nothing hidden
+// behind the picture.
+func cleanPicture(data []byte, side int) (cleanFile, error) {
 	fileMu.Lock()
 	defer fileMu.Unlock()
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
@@ -62,8 +65,8 @@ func cleanChatFile(data []byte) (cleanFile, error) {
 		if err != nil {
 			return cleanFile{}, errBadImage
 		}
-		if m := max(out.width, out.height); m > maxPhotoSide {
-			out.width, out.height = max(1, out.width*maxPhotoSide/m), max(1, out.height*maxPhotoSide/m)
+		if m := max(out.width, out.height); m > side {
+			out.width, out.height = max(1, out.width*side/m), max(1, out.height*side/m)
 		}
 		dst := image.NewRGBA(image.Rect(0, 0, out.width, out.height))
 		draw.Draw(dst, dst.Bounds(), image.NewUniform(color.White), image.Point{}, draw.Src)

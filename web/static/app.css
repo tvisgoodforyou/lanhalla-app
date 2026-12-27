@@ -98,6 +98,7 @@ svg.logo { color: var(--tint); }
 .tabs button { position: relative; }
 .badge { min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--red); color: var(--card); font-size: 12px; font-weight: 700; line-height: 19px; text-align: center; }
 .tabs .badge { position: absolute; top: 5px; left: calc(50% + 6px); }
+[data-k='tabmore'] .icon { stroke-width: 3.2; }
 .tabs :focus-visible { outline-offset: -4px; }
 .card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 .content .match-card { gap: 16px; }
@@ -115,6 +116,38 @@ svg.logo { color: var(--tint); }
 .avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 26px; font-weight: 700; }
 .number { font-size: 30px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .danger-box { padding: 16px; border: 1px solid var(--red); border-radius: var(--radius); }
+.bar-back { flex: none; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; }
+.bar-back .icon { width: 26px; height: 26px; }
+.more-list { list-style: none; margin: 0; padding: 6px 18px; }
+.more-list li + li { border-top: 1px solid var(--line); }
+.more-list button { width: 100%; min-height: 68px; padding: 10px 0; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; text-align: left; }
+.more-list .icon { width: 24px; height: 24px; }
+.more-list .icon:first-child { color: var(--tint); }
+.more-list .grow > * { display: block; }
+
+/* Album */
+.album-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.manage .album-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.album-grid button { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--radius-s); overflow: hidden; background: var(--hover); }
+.album-grid img, .album-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.album-blank { position: absolute; inset: 0; background: #2a2b31; }
+.album-play { position: absolute; inset: 0; margin: auto; width: 38px; height: 38px; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; display: grid; place-items: center; }
+.album-play .icon { fill: currentColor; }
+.album-counts { position: absolute; left: 5px; bottom: 5px; padding: 1px 8px; border-radius: 99px; background: rgb(0 0 0 / .6); color: #fff; font-size: 13px; font-weight: 600; display: flex; gap: 8px; }
+.album-counts span { display: flex; align-items: center; gap: 3px; }
+.album-counts .icon { width: 14px; height: 14px; }
+.album-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0; border: 0; background: transparent; }
+.album-strip > span { position: relative; aspect-ratio: 1; border-radius: var(--radius-s); overflow: hidden; }
+.album-queue progress { width: 100%; height: 8px; accent-color: var(--tint); }
+.nowrap { flex-wrap: nowrap; }
+.album-picked { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.album-picked > * { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); background: #2a2b31; }
+.album-picked > :only-child { grid-column: 1 / -1; aspect-ratio: auto; max-height: 40vh; object-fit: contain; background: transparent; }
+dialog.album-viewer { width: min(860px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); padding: 8px 14px 14px; }
+.album-media { display: grid; place-items: center; }
+.album-media > img, .album-media > video { display: block; max-width: 100%; width: auto; height: auto; max-height: 62dvh; border-radius: var(--radius-s); }
+.album-comment { padding-top: 6px; border-top: 1px solid var(--line); }
+.album-comment .icon { width: 18px; height: 18px; }
 
 /* Management page */
 .manage { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr); }
@@ -230,6 +263,12 @@ html:has(body.scherm), html:has(body.obs) { font-size: min(calc(100vw / 192), ca
 .last { font-size: 3rem; line-height: 1.5; }
 .cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ticker { flex: none; padding: 2.4rem 7rem; background: var(--accent); color: var(--on-accent); font-size: 4.4rem; font-weight: 800; overflow-wrap: anywhere; }
+
+.slide { position: fixed; z-index: 5; inset: 0; margin: 0; background: #0b0c10; color: #fff; display: grid; place-items: center; overflow: hidden; animation: slide-in .6s; }
+.slide > img, .slide > video { width: 100%; height: 100%; object-fit: contain; }
+.slide figcaption { position: absolute; left: 5rem; bottom: 4rem; max-width: calc(100% - 10rem); padding: 1.6rem 3rem; border-radius: calc(var(--radius) / 5 * 1rem / 4px); background: var(--brand); color: var(--on-brand); font-size: 3.6rem; line-height: 1.2; display: flex; gap: 2rem; }
+.slide strong { flex: none; }
+@keyframes slide-in { from { opacity: 0; } }
 
 /* Pages for OBS Studio: no background, on the same scale as the big screen */
 .obs { font-family: Archivo, system-ui, sans-serif; background: transparent; overflow: hidden; font-size: 3.4rem; font-weight: 700; line-height: 1.2; }

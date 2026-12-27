@@ -123,17 +123,28 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 		return err
 	}
 	out["me"] = p
+	if out["album"], err = a.store.albumSummary(); err != nil {
+		return err
+	}
 	return writeJSON(w, http.StatusOK, out)
 }
 
-func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
+// screenToken checks the secret link of the big screen.
+func (a *App) screenToken(r *http.Request) (string, error) {
 	var want string
 	if err := a.store.db.QueryRow("SELECT screen_token FROM org").Scan(&want); err != nil {
-		return err
+		return "", err
 	}
 	got, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if want == "" || subtle.ConstantTimeCompare([]byte(got), []byte(want)) != 1 {
-		return fail(http.StatusUnauthorized, "bad_link")
+		return "", fail(http.StatusUnauthorized, "bad_link")
+	}
+	return want, nil
+}
+
+func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
+	if _, err := a.screenToken(r); err != nil {
+		return err
 	}
 	out, _, err := a.party()
 	if err != nil {
@@ -153,11 +164,12 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 	return a.done(w)
 }
 
-// deletePlayer erases the name, the code, the sessions and the chat messages. Finished matches
+// deletePlayer erases the name, the code, the sessions, the chat messages and the album items. Finished matches
 // stay, without the name, so that the scores of others remain right. Matches
 // that are not finished cannot be played any more and disappear.
 func (s *Store) deletePlayer(id int64) error {
-	return s.tx(func(tx *sql.Tx) error {
+	var files []string
+	err := s.tx(func(tx *sql.Tx) error {
 		res, err := tx.Exec("UPDATE players SET name = '', name_key = NULL, code_hash = NULL, deleted = 1 WHERE id = ? AND deleted = 0", id)
 		if err != nil {
 			return err
@@ -171,9 +183,21 @@ func (s *Store) deletePlayer(id int64) error {
 		if err := deleteChatsOf(tx, id); err != nil {
 			return err
 		}
+		if files, err = deleteAlbumItems(tx, "player_id = ?", id); err != nil {
+			return err
+		}
+		for _, table := range []string{"album_reactions", "album_comments", "album_reports"} {
+			if _, err := tx.Exec("DELETE FROM "+table+" WHERE player_id = ?", id); err != nil {
+				return err
+			}
+		}
 		_, err = tx.Exec("DELETE FROM matches WHERE status <> 'done' AND id IN (SELECT match_id FROM match_players WHERE player_id = ?)", id)
 		return err
 	})
+	if err == nil {
+		s.removeAlbumFiles(files)
+	}
+	return err
 }
 
 // ownMatch runs one change on a match, but only for someone who plays in it.

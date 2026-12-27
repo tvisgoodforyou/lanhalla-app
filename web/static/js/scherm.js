@@ -1,4 +1,5 @@
 import { api, applyBrand, applyTheme, errorText, h, hasScore, live, loadTexts, logo, mount, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
+import { startSlides } from './dias.js';
 
 const app = document.getElementById('app');
 const token = location.hash.slice(1);
@@ -48,7 +49,8 @@ function render() {
 applyTheme();
 await loadTexts();
 await refresh();
-live(refresh, (on) => {
+const slides = startSlides(token);
+live(() => { refresh(); slides(); }, (on) => {
   if (on !== online) {
     online = on;
     render();

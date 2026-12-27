@@ -1,5 +1,5 @@
 // Chat between players: one-to-one and in groups.
-import { api, errorText, getLang, h, icon, mount, t } from './common.js';
+import { api, dialog, errorText, getLang, h, icon, mount, shrink, t } from './common.js';
 import { EMOJI, QUICK } from './emoji.js';
 
 const MAX_SIDE = 1600;
@@ -407,12 +407,6 @@ export function createChat(onUnread) {
 
   // ---------- dialogs ----------
 
-  function dialog(label, ...content) {
-    const d = h('dialog', { class: 'chat-dialog', 'aria-label': label, onclose: () => d.remove(), onclick: (e) => { if (e.target === d) d.close(); } }, h('div', { class: 'stack' }, ...content));
-    document.body.append(d);
-    d.showModal();
-    return d;
-  }
   function ask(question) {
     return new Promise((resolve) => {
       let yes = false;
@@ -505,7 +499,7 @@ export function createChat(onUnread) {
   async function attach(file) {
     const o = open;
     await act(async () => {
-      const blob = file.type === 'image/gif' ? file : await shrink(file);
+      const blob = file.type === 'image/gif' ? file : await shrink(file, MAX_SIDE);
       if (o !== open) return;
       dropFile();
       o.file = { blob, url: URL.createObjectURL(blob) };
@@ -514,28 +508,6 @@ export function createChat(onUnread) {
       input.focus();
     });
   }
-  async function shrink(file) {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    try {
-      img.src = url;
-      await img.decode();
-    } catch {
-      throw t('err_chat_bad_file');
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-    const s = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = h('canvas', { width: String(Math.max(1, Math.round(img.naturalWidth * s))), height: String(Math.max(1, Math.round(img.naturalHeight * s))) });
-    const g = c.getContext('2d');
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(img, 0, 0, c.width, c.height);
-    const out = await new Promise((resolve) => { c.toBlob(resolve, 'image/jpeg', 0.86); });
-    if (!out) throw t('err_chat_bad_file');
-    return out;
-  }
-
   let sending = false;
   async function send() {
     const o = open;
