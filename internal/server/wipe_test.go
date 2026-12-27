@@ -20,6 +20,7 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	h := New(s, 8420, "test").Handler()
 	admin, ids, codes := setUp(t, h)
 	admin.call(200, "POST", "/api/admin/matches", m{"gameId": 1, "bestOf": 1, "startsAt": "2027-02-19T20:00", "a": ids[:1], "b": ids[1:2]})
+	admin.call(200, "POST", "/api/admin/tournaments", tourInput(1, 0, 0, ids...))
 	admin.call(200, "POST", "/api/admin/streams", m{"title": "GEHEIMstream", "link": "https://youtu.be/dQw4w9WgXcQ", "visibility": "link"})
 	admin.call(200, "PUT", "/api/admin/announcement", m{"text": "GEHEIMpizza"})
 	noor, tank := login(t, h, codes[0]), login(t, h, codes[1])

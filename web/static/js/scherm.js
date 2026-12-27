@@ -1,12 +1,14 @@
 import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, live, loadTexts, logo, mount, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
 import { startSlides } from './dias.js';
 import { teamList, spinningWheel } from './wiel.js';
+import { bracket, champion, groupTable } from './toernooi.js';
 
 const app = document.getElementById('app');
 const token = location.hash.slice(1);
 let online = true;
 let data = null;
 let seen = -1; // the last draw that was shown; -1 until the first answer
+let page = 0; // the left half takes turns: the ladder, then each tournament
 
 async function refresh() {
   try {
@@ -25,12 +27,37 @@ async function refresh() {
   render();
 }
 
+// pages are what the left half can show. A tournament shows its groups while
+// they are being played, and then the knock-out.
+function pages() {
+  const out = [{ title: t('tabLadder'), view: ladderRows }];
+  for (const tour of data.tournaments.filter((x) => !x.finished)) {
+    if (tour.groups.some((g) => !g.done)) {
+      const fit = tour.groups.some((g) => g.rows.length > 5) ? 2 : 4;
+      for (let i = 0; i < tour.groups.length; i += fit) {
+        out.push({ title: tour.name, view: () => h('div', { class: 'tour-groups' }, tour.groups.slice(i, i + fit).map((g) => groupTable(tour, g))) });
+      }
+    } else out.push({ title: tour.name, view: () => bracket(tour, 0, 8) });
+  }
+  // The last tournament that ended stays, with its winner.
+  const over = data.tournaments.find((x) => x.finished);
+  if (over && out.length === 1) out.push({ title: over.name, view: () => [champion(over), bracket(over, 0, 8)] });
+  return out;
+}
+
+function ladderRows() {
+  const rows = data.ladders[0].slice(0, 10);
+  return rows.length ? h('ol', { class: 'rows' }, rows.map((r) => h('li', { class: r.pos === 1 && r.points > 0 ? 'first' : undefined },
+    h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow cut' }, r.name), h('span', {}, String(r.points))))) : h('p', {}, t('noPlayers'));
+}
+
 function render() {
   if (!data || !data.edition) return;
   const { org, edition, matches } = data;
   applyBrand(org);
   setLang(org.lang);
-  const rows = data.ladders[0].slice(0, 10);
+  const all = pages();
+  const left = all[page % all.length];
   const playing = matches.filter((m) => m.status === 'live' || m.status === 'reported').slice(0, 2);
   const next = matches.filter((m) => m.status === 'planned').slice(0, 3);
   const last = matches.filter((m) => m.status === 'done').sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1)).slice(0, 3);
@@ -38,9 +65,8 @@ function render() {
   mount(app, h('div', { class: 'screen' },
     h('div', { class: 'halves' },
       h('section', { class: 'left' },
-        h('div', { class: 'row' }, logo(org), h('div', {}, h('div', { class: 'ed' }, edition.name), h('h1', {}, t('tabLadder')))),
-        rows.length ? h('ol', { class: 'rows' }, rows.map((r) => h('li', { class: r.pos === 1 && r.points > 0 ? 'first' : undefined },
-          h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow cut' }, r.name), h('span', {}, String(r.points))))) : h('p', {}, t('noPlayers'))),
+        h('div', { class: 'row' }, logo(org), h('div', {}, h('div', { class: 'ed' }, edition.name), h('h1', { class: all.indexOf(left) ? 'cut tour-title' : 'cut' }, left.title))),
+        left.view()),
       h('section', { class: 'right' },
         playing.length ? playing.map((m) => h('div', { class: 'playing' }, h('div', { class: 'cap' }, t('nowPlaying', { x: m.game })),
           h('div', { class: 'duel' }, h('span', { class: 'cut' }, sideName(m.a)),
@@ -77,6 +103,7 @@ function showDraw(d) {
 applyTheme();
 await loadTexts();
 await refresh();
+setInterval(() => { page++; render(); }, 20000);
 const slides = startSlides(token);
 live(() => { refresh(); slides(); }, (on) => {
   if (on !== online) {

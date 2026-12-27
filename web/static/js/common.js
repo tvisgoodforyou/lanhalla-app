@@ -167,6 +167,7 @@ const ICONS = {
   profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6',
   chat: 'M4 5h16v11H10l-5 4v-4H4z',
   matches: 'M4 5h7v14H4zM13 5h7v14h-7zM7.500 10v4M16.500 10v4',
+  tournaments: 'M7 4h10v5a5 5 0 0 1-10 0zM7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8',
   players: 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 20c0-3.500 3-5.500 7-5.500s7 2 7 5.500M16 4.500a4 4 0 0 1 0 7M18 15c2.500.6 4 2.300 4 5',
   show: 'M3 5h18v11H3zM8 20h8M12 16v4M10.500 8.500v4l3.500-2z',
   settings: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',

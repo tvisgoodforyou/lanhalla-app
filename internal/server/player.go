@@ -98,7 +98,7 @@ func (a *App) party() (map[string]any, []match, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	games, matches, streams, food := []game{}, []match{}, []stream{}, []openRound{}
+	games, matches, streams, food, tournaments := []game{}, []match{}, []stream{}, []openRound{}, []tournamentView{}
 	if e != nil {
 		if games, err = a.store.games(e.ID); err != nil {
 			return nil, nil, err
@@ -112,12 +112,15 @@ func (a *App) party() (map[string]any, []match, error) {
 		if food, err = a.store.openFoodRounds(e.ID); err != nil {
 			return nil, nil, err
 		}
+		if tournaments, err = a.store.tournaments(e.ID); err != nil {
+			return nil, nil, err
+		}
 	}
 	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0)}
 	for _, g := range games {
 		ladders[g.ID] = ladder(players, matches, g.ID)
 	}
-	return map[string]any{"org": o, "edition": e, "games": games, "matches": matches, "ladders": ladders, "streams": streams, "food": food}, matches, nil
+	return map[string]any{"org": o, "edition": e, "games": games, "matches": matches, "ladders": ladders, "streams": streams, "food": food, "tournaments": tournaments}, matches, nil
 }
 
 func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
@@ -175,7 +178,7 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 // deletePlayer erases the name, the code, the sessions, the chat messages, the
 // album items and the food orders. Finished matches stay, without the name, so
 // that the scores of others remain right. Matches that are not finished cannot
-// be played any more and disappear.
+// be played any more and disappear, except in a tournament: there the opponent wins.
 func (s *Store) deletePlayer(id int64) error {
 	var files []string
 	err := s.tx(func(tx *sql.Tx) error {
@@ -203,7 +206,10 @@ func (s *Store) deletePlayer(id int64) error {
 		if err := deleteToolsOf(tx, id); err != nil {
 			return err
 		}
-		_, err = tx.Exec("DELETE FROM matches WHERE status <> 'done' AND id IN (SELECT match_id FROM match_players WHERE player_id = ?)", id)
+		if err := leaveTournaments(tx, id); err != nil {
+			return err
+		}
+		_, err = tx.Exec("DELETE FROM matches WHERE status <> 'done' AND tournament_id IS NULL AND id IN (SELECT match_id FROM match_players WHERE player_id = ?)", id)
 		return err
 	})
 	if err == nil {
@@ -229,7 +235,10 @@ func (a *App) ownMatch(w http.ResponseWriter, r *http.Request, p *player, change
 		if err != nil {
 			return err
 		}
-		return change(tx, id, side, status, reportedBy)
+		if err := change(tx, id, side, status, reportedBy); err != nil {
+			return err
+		}
+		return syncMatch(tx, id)
 	})
 	if err != nil {
 		return err

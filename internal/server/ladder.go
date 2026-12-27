@@ -8,7 +8,8 @@ import (
 const pointsPerWin = 3
 
 // ladder ranks players by points. A gameID of 0 counts every game. Players with
-// the same points share a place.
+// the same points share a place. A win because the other side stopped does not
+// count: nobody played.
 func ladder(players []player, matches []match, gameID int64) []ladderRow {
 	byID := map[int64]*ladderRow{}
 	rows := make([]*ladderRow, 0, len(players))
@@ -18,7 +19,7 @@ func ladder(players []player, matches []match, gameID int64) []ladderRow {
 		rows = append(rows, r)
 	}
 	for _, m := range matches {
-		if m.Status != "done" || (gameID != 0 && m.GameID != gameID) {
+		if m.Status != "done" || m.Walkover || (gameID != 0 && m.GameID != gameID) {
 			continue
 		}
 		count := func(side []player, won bool) {
