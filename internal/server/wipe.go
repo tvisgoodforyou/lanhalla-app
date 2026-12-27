@@ -65,6 +65,8 @@ func (s *Store) wipe(name string) error {
 				continue
 			case "org":
 				q = "UPDATE org SET setup_done = 0, screen_token = ''"
+			case "sso_links":
+				q += " WHERE admin_id IS NULL"
 			case "sessions":
 				q += " WHERE kind <> 'admin'"
 			}

@@ -31,7 +31,7 @@ func (a *App) public(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"org": o, "edition": e, "streams": streams})
+	return writeJSON(w, http.StatusOK, map[string]any{"org": o, "edition": e, "streams": streams, "sso": a.offered(r)})
 }
 
 func (a *App) logo(w http.ResponseWriter, r *http.Request) error {
@@ -129,6 +129,9 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 		return err
 	}
 	out["me"] = p
+	if out["sso"], err = a.linked(r, "player_id", p.ID); err != nil {
+		return err
+	}
 	if out["album"], err = a.store.albumSummary(); err != nil {
 		return err
 	}
@@ -191,6 +194,9 @@ func (s *Store) deletePlayer(id int64) error {
 			return errNotFound
 		}
 		if _, err := tx.Exec("DELETE FROM sessions WHERE player_id = ?", id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec("DELETE FROM sso_links WHERE player_id = ?", id); err != nil {
 			return err
 		}
 		if err := deleteChatsOf(tx, id); err != nil {

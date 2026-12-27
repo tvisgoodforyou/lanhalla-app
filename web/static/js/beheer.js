@@ -10,6 +10,7 @@ import { createTournaments } from './toernooi-beheer.js';
 import { reportsView } from './meldingen.js';
 import { createFood } from './eten.js';
 import { firstGuide, startGuide } from './rondleiding.js';
+import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
 import { watchURL } from './streams.js';
 import { createWheel } from './wiel.js';
 
@@ -20,7 +21,7 @@ const adminCodes = new Map(); // the same for other admins
 const codes = new Map(); // codes made in this window: player id -> { code, qr }
 const wheel = createWheel('/api/admin/draws');
 const food = createFood('/api/admin/food');
-const ui = { step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '' }; // step 0 is the management page
+const ui = { step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' } }; // step 0 is the management page
 let draft = null; // what is typed in the wizard
 
 const IDEAS = [['Rocket League', 'solo'], ['Counter-Strike 2', 'team'], ['Age of Empires II', 'team'], ['EA Sports FC', 'solo'], ['Mario Kart', 'solo']];
@@ -76,6 +77,12 @@ async function act(fn) {
   }
 }
 
+// ssoRun starts something with a Google or Discord account.
+function ssoRun(fn) {
+  ui.sso = '';
+  return act(fn);
+}
+
 function setError(text) {
   ui.error = text;
   document.querySelectorAll('.error').forEach((box) => { box.textContent = text; });
@@ -108,7 +115,8 @@ function codeView() {
     } },
     h('label', { for: 'admin-code' }, t('adminCode')), input,
     h('button', { class: 'btn primary big' }, t('login')),
-    errorBox()),
+    errorBox(),
+    ssoLogin(status.sso, true, ssoRun)),
     status.here && h('button', { class: 'btn quiet', onclick: () => { ui.byCode = false; setError(''); render(); } }, t('withPassword')));
 }
 
@@ -455,7 +463,7 @@ function adminView() {
   const box = (cls = 'stack') => h('section', { class: cls });
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
-    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), backups: box('panel stack'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
+    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
     tour: createTournaments({ get: () => S, act, ask, errorBox, clearError: () => setError(''), firstTime }),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
@@ -474,7 +482,7 @@ function adminView() {
       h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
       h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('quit')), h('div', { class: 'sub' }, t('quitHint'))),
-      h('button', { class: 'btn', 'data-k': 'quit', onclick: quit }, t('quitYes'))), S.owner && [board.admins, board.outside], board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
+      h('button', { class: 'btn', 'data-k': 'quit', onclick: quit }, t('quitYes'))), S.owner && [board.admins, board.outside], (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso, board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
       h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove'))), h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('about')), h('div', { class: 'sub' }, t('aboutHint'))),
@@ -513,6 +521,7 @@ let formKey = '';
 let playersKey = '';
 let adminsKey = '';
 let backupsKey = '';
+let ssoKey = '';
 function drawBoard(all) {
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
     h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports))))),
@@ -549,6 +558,9 @@ function drawBoard(all) {
     mount(board.outside, outsideView());
   }
   adminsKey = ak;
+  const sk = JSON.stringify([S.ssoKeys, S.sso, S.outside, ui.ssoForm.name, ui.sso, ui.copied, getLang()]);
+  if (all || sk !== ssoKey) mount(board.sso, S.owner ? ssoOwnerView() : [ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)), ssoLinks(S.sso || {}, true, ssoRun)]);
+  ssoKey = sk;
   if (all) {
     mount(board.ann, announcementView());
     mount(board.streamForm, streamForm());
@@ -704,6 +716,22 @@ function adminsView() {
     h('form', { class: 'row end', onsubmit: add }, field('adminName', name), h('button', { class: 'btn' }, t('add')))];
 }
 
+// runTest lets the server try a connection and shows how it went.
+async function runTest(button, result, url, ok) {
+  setError('');
+  button.disabled = true;
+  result.textContent = t('outsideTesting');
+  try {
+    await api('POST', url, {});
+    result.textContent = t(ok);
+  } catch (err) {
+    result.textContent = errorText(err);
+  }
+  button.disabled = false;
+}
+
+const ssoOwnerView = () => ssoSetup({ keys: S.ssoKeys, base: S.outsideURL, form: ui.ssoForm, act, redraw: () => drawBoard(false), copyButton, runTest });
+
 function outsideView() {
   const { on, host } = S.outside;
   const input = h('input', {
@@ -712,26 +740,14 @@ function outsideView() {
   });
   const result = h('div', { class: 'sub', role: 'status' });
   const save = (next) => act(() => api('PUT', '/api/admin/outside', { on: next, host: fold(input.value.trim()) }));
-  const test = async (e) => {
-    const button = e.target;
-    setError('');
-    button.disabled = true;
-    result.textContent = t('outsideTesting');
-    try {
-      await api('POST', '/api/admin/outside/test', {});
-      result.textContent = t('outsideOk');
-    } catch (err) {
-      result.textContent = errorText(err);
-    }
-    button.disabled = false;
-  };
   return [h('div', { class: 'row spread' }, h('h2', {}, t('outside')), h('span', { class: 'tag ' + (on ? 'live' : '') }, t(on ? 'outsideOn' : 'outsideOff'))),
     h('div', { class: 'sub' }, t('outsideHint')),
-    h('div', { class: 'sub wrap' }, t('outsideStep', { x: `http://127.0.0.1:${S.outsidePort}` })),
+    !on && h('ol', { class: 'how' }, h('li', {}, h('a', { href: 'https://dash.cloudflare.com', target: '_blank', rel: 'noopener' }, 'dash.cloudflare.com'), h('div', {}, t('outsideDomain'))),
+      h('li', {}, t('outsideTunnel')), h('li', {}, t('outsideStep', { x: `http://127.0.0.1:${S.outsidePort}` })), h('li', {}, t('outsideLast'))),
     h('div', { class: 'sub' }, t('outsideReads')),
     h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); save(!on); } }, field('outsideHost', input),
       h('div', { class: 'row' }, h('button', { class: 'btn' + (on ? '' : ' primary'), 'data-k': 'outside' }, t(on ? 'turnOff' : 'turnOn')),
-        on && h('button', { class: 'btn', type: 'button', 'data-k': 'otest', onclick: test }, t('outsideTest'))), result)];
+        on && h('button', { class: 'btn', type: 'button', 'data-k': 'otest', onclick: (e) => runTest(e.target, result, '/api/admin/outside/test', 'outsideOk') }, t('outsideTest'))), result)];
 }
 
 function announcementView() {
@@ -822,8 +838,11 @@ if (given) {
   ui.adminCode = given;
   ui.byCode = true;
 }
+ui.sso = ssoResult();
+if (ui.sso) ui.view = 'settings';
 try {
   await load();
+  if (!S) ui.error = ssoText(ui.sso);
   render();
 } catch (e) {
   mount(app, h('p', { class: 'notice' }, errorText(e)));

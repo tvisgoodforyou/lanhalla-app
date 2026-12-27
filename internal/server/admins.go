@@ -82,6 +82,13 @@ func (a *App) coAdminLogin(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	a.codeTries.ok(key)
+	if err := a.startCoAdmin(w, r, id); err != nil {
+		return err
+	}
+	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) startCoAdmin(w http.ResponseWriter, r *http.Request, id int64) error {
 	// Whoever takes over this browser does not keep the rights of the main organiser.
 	if err := a.store.endSession(w, r, adminCookie); err != nil {
 		return err
@@ -96,7 +103,7 @@ func (a *App) coAdminLogin(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	setCookie(w, r, coAdminCookie, token, coAdminSession)
-	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	return nil
 }
 
 func (a *App) endCoAdmin(w http.ResponseWriter, r *http.Request) error {
@@ -160,6 +167,9 @@ func (a *App) renewAdminCode(w http.ResponseWriter, r *http.Request) error {
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
 			return errNotFound
+		}
+		if _, err := tx.Exec("DELETE FROM sso_links WHERE admin_id = ?", id); err != nil {
+			return err
 		}
 		_, err = tx.Exec("DELETE FROM admin_sessions WHERE admin_id = ?", id)
 		return err

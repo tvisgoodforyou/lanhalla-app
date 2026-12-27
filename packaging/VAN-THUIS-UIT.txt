@@ -43,6 +43,20 @@ STAP 3. Aanzetten in Lanhalla
 3. Klik op Verbinding testen.
 4. Kies bij Spelers dit webadres voor de QR-codes van wie thuis zit.
 
+Extra: inloggen met Google of Discord (mag, moet niet)
+Iedereen logt eerst in met een code en koppelt daarna zelf een account.
+Wie geen gekoppeld account heeft, komt niet binnen.
+1. Doe eerst stap 1 tot 3 hierboven.
+2. Ga naar Instellingen > Inloggen met Google of Discord en volg de
+   stappen daar. Elke organisatie maakt haar eigen sleutels, gratis.
+3. Deel het Client secret met niemand. Het blijft op deze pc en komt niet
+   in een back-up. Na een nieuwe pc vul je de sleutels opnieuw in.
+4. Klik op Sleutels testen, en probeer het daarna zelf een keer.
+Google of Discord ziet wie bij je lanparty inlogt, en wanneer. Lanhalla
+bewaart geen naam of e-mailadres van dat account.
+Verander je later van webadres? Pas dan bij Google en Discord ook het
+redirect-adres aan.
+
 Na de lanparty: klik op Uitzetten. Dan is er van buitenaf niets meer
 bereikbaar.
 
@@ -91,6 +105,20 @@ STEP 3. Turn it on in Lanhalla
 2. Enter the web address, such as lan.example.com, and press Turn on.
 3. Press Test connection.
 4. Under Players, pick this address for the QR codes of people at home.
+
+Extra: logging in with Google or Discord (optional)
+Everyone first logs in with a code and then links an account. Someone
+without a linked account does not get in.
+1. First do steps 1 to 3 above.
+2. Go to Settings > Logging in with Google or Discord and follow the
+   steps there. Every organisation makes its own keys, for free.
+3. Do not share the client secret. It stays on this PC and is not in a
+   backup. On a new PC you enter the keys again.
+4. Press Test keys, and then try it yourself once.
+Google or Discord sees who logs in to your LAN party, and when. Lanhalla
+does not keep the name or e-mail address of that account.
+New web address later? Then also change the redirect address at Google and
+Discord.
 
 After the LAN party: press Turn off. Nothing can be reached from outside
 any more.

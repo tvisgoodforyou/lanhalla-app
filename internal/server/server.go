@@ -11,6 +11,7 @@ import (
 	"mime"
 	"net/http"
 	"path"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -42,6 +43,8 @@ type App struct {
 	static      fs.FS
 	crossOrigin *http.CrossOriginProtection
 	outside     outside
+	sso         *sso
+	ssoTries    *limiter
 	// How many can upload to the album, or download all of it, at the same time.
 	albumUploads, albumZips chan struct{}
 }
@@ -64,6 +67,8 @@ func New(store *Store, port int, version string) *App {
 	a := &App{
 		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop, quit: make(chan struct{}),
 		codeTries:    newLimiter(10, 10*time.Minute),
+		sso:          loadSSO(filepath.Join(store.dir, "sso.json")),
+		ssoTries:     newLimiter(20, 10*time.Minute),
 		adminTries:   newLimiter(10, 10*time.Minute),
 		profiles:     newLimiter(20, time.Minute),
 		chatPosts:    newLimiter(40, 30*time.Second),
@@ -211,6 +216,11 @@ func (a *App) Handler() http.Handler {
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))
 	mux.HandleFunc("POST /api/admin/code", a.protected(a.coAdminLogin))
+	mux.HandleFunc("DELETE /api/admin/me/sso/{provider}", a.protected(a.adminUnlink))
+	// Logging in with Google or Discord, only through the https address.
+	mux.HandleFunc("POST /api/sso/{provider}/start", a.wrap(a.ssoStart))
+	mux.HandleFunc("GET /api/sso/{provider}/callback", a.wrap(a.ssoCallback))
+	mux.HandleFunc("DELETE /api/me/sso/{provider}", a.player(a.playerUnlink))
 	mux.HandleFunc("POST /api/admin/logout", a.protected(a.adminLogout))
 	// Only on the server PC itself.
 	mux.HandleFunc("POST /api/admin/password", a.local(a.adminFirstPassword))
@@ -224,6 +234,9 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/admins/{id}/code", a.owner(a.renewAdminCode))
 	mux.HandleFunc("DELETE /api/admin/admins/{id}", a.owner(a.removeAdmin))
 	mux.HandleFunc("PUT /api/admin/outside", a.owner(a.saveOutside))
+	mux.HandleFunc("PUT /api/admin/sso/{provider}", a.owner(a.saveSSO))
+	mux.HandleFunc("DELETE /api/admin/sso/{provider}", a.owner(a.deleteSSO))
+	mux.HandleFunc("POST /api/admin/sso/{provider}/test", a.owner(a.testSSO))
 	mux.HandleFunc("POST /api/admin/outside/test", a.owner(a.testOutside))
 	// Every admin.
 	mux.HandleFunc("GET /api/admin/state", a.admin(a.adminState))
