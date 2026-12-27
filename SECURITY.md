@@ -19,12 +19,14 @@ Please do not open a public issue for a security problem. Use **Security > Repor
 - **Chat:** the server checks for every chat, message, picture and quote that the player is in that chat. Someone who joins a group later cannot see what was said before. Nobody else is told that there is a new message.
 - **Pictures and gifs in the chat** are decoded and drawn again, without location or other metadata. There are limits on size, number of frames, storage and how fast someone can send.
 - **Blocking and reporting:** two players cannot message each other once one of them blocks the other. The management page shows only messages that a player has reported, never other chats.
-- **Privacy:** the server stores a player's name and what they send in the chat. Deleting an account erases the name, the code, their messages and their one-to-one chats from the database in use. Finished matches stay, without the name. A reported message stays until the organiser has handled it.
+- **Random wheel:** the server draws, not the phone, and only the organiser can delete a result. Players see only the name they drew themselves in a secret draw, and the management page shows none.
+- **Food orders:** players can only change their own choices. Everyone at the LAN party can see who ordered what. Only the person who started an order, or the organiser, can close or delete it.
+- **Privacy:** the server stores a player's name, what they send in the chat and what they order. Deleting an account erases the name, the code, their messages, their one-to-one chats, their food choices and the spins and teams they made from the database in use. Finished matches stay, without the name. A reported message stays until the organiser has handled it.
 - **Deleting a LAN party** erases all players, codes, matches, streams, chats and pictures from the database and shrinks the file, so that nothing stays behind in it. The links for the big screen and OBS stop working. The organiser has to type the name of the party first. Copies you made of the database yourself are not touched.
 
 ## What is not protected yet
 
 - The connection on the local network is `http`, not `https`. Someone who can listen in on the same network could copy a player's session. They could then read and send that player's chat messages, and could also read messages as they pass by. They could not manage the LAN party with it. Use a Wi-Fi network with a password, and do not open the port in your router.
 - `lanhalla.exe` has no digital signature yet, so Windows shows a warning.
-- The database and your own copies of it are not encrypted. Anyone who can log in to the server PC with your account can read them, including all chat messages, and can reset the password. The app tells players this. An organiser could also make a new code for a player and log in with it.
+- The database and your own copies of it are not encrypted. Anyone who can log in to the server PC with your account can read them, including all chat messages and secret draws, and can reset the password. The app tells players this. An organiser could also make a new code for a player and log in with it.
 - Nobody outside the project has reviewed the code yet.

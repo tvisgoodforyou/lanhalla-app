@@ -1,14 +1,19 @@
-import { api, applyBrand, applyTheme, errorText, h, hasScore, live, loadTexts, logo, mount, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
+import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, live, loadTexts, logo, mount, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
+import { teamList, spinningWheel } from './wiel.js';
 
 const app = document.getElementById('app');
 const token = location.hash.slice(1);
 let online = true;
 let data = null;
+let seen = -1; // the last draw that was shown; -1 until the first answer
 
 async function refresh() {
   try {
     data = await api('GET', '/api/screen', undefined, { Authorization: 'Bearer ' + token });
     online = true;
+    const id = data.draw?.id || 0;
+    if (seen >= 0 && id > seen) showDraw(data.draw);
+    seen = Math.max(seen, id);
   } catch (e) {
     if (e.status === 401) {
       data = null;
@@ -28,7 +33,7 @@ function render() {
   const playing = matches.filter((m) => m.status === 'live' || m.status === 'reported').slice(0, 2);
   const next = matches.filter((m) => m.status === 'planned').slice(0, 3);
   const last = matches.filter((m) => m.status === 'done').sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1)).slice(0, 3);
-  const bottom = online ? edition.announcement : t('offline');
+  const bottom = online ? [edition.announcement, ...data.food.slice(0, 2).map((f) => t('foodNow', { x: f.title }) + (f.endsAt ? `. ${t('foodUntil', { x: clock(f.endsAt) })}` : ''))].filter(Boolean) : [t('offline')];
   mount(app, h('div', { class: 'screen' },
     h('div', { class: 'halves' },
       h('section', { class: 'left' },
@@ -42,7 +47,30 @@ function render() {
           : h('div', { class: 'cap' }, t('nothingLive')),
         next.length > 0 && h('div', {}, h('h2', {}, t('upNext')), next.map((m) => h('div', { class: 'next' }, h('strong', {}, timeOf(m.startsAt)), h('span', { class: 'cut' }, versus(m))))),
         last.length > 0 && h('div', {}, h('h2', {}, t('justHappened')), last.map((m) => h('div', { class: 'last cut' }, resultLine(m)))))),
-    bottom && h('div', { class: 'ticker', role: 'status' }, bottom)));
+    bottom.length > 0 && h('div', { class: 'ticker', role: 'status' }, bottom.map((x) => h('div', {}, x)))));
+}
+
+// showDraw covers the screen for a moment with a new draw by the organiser.
+let cover = null;
+function showDraw(d) {
+  cover?.remove();
+  const title = d.title || t('kind_' + d.kind);
+  const box = h('div', { class: 'cover', role: 'status' }, h('h1', {}, title));
+  cover = box;
+  document.body.append(box);
+  let wait = 20000;
+  if (d.kind === 'pick') {
+    const wheel = spinningWheel(d.entries.map((e) => e.name));
+    const result = h('div', { class: 'cover-result' }, '');
+    box.append(wheel.el, result);
+    wheel.spin(d.entries.findIndex((e) => e.group === 1)).then(() => { result.textContent = d.entries.find((e) => e.group === 1).name; });
+  } else if (d.kind === 'teams') {
+    box.append(teamList(d));
+    wait = 30000;
+  } else {
+    box.append(h('p', {}, t('lotsReady')));
+  }
+  setTimeout(() => box.remove(), wait);
 }
 
 applyTheme();

@@ -94,7 +94,7 @@ func (a *App) party() (map[string]any, []match, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	games, matches, streams := []game{}, []match{}, []stream{}
+	games, matches, streams, food := []game{}, []match{}, []stream{}, []openRound{}
 	if e != nil {
 		if games, err = a.store.games(e.ID); err != nil {
 			return nil, nil, err
@@ -105,12 +105,15 @@ func (a *App) party() (map[string]any, []match, error) {
 		if streams, err = a.store.streams(e.ID, false); err != nil {
 			return nil, nil, err
 		}
+		if food, err = a.store.openFoodRounds(e.ID); err != nil {
+			return nil, nil, err
+		}
 	}
 	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0)}
 	for _, g := range games {
 		ladders[g.ID] = ladder(players, matches, g.ID)
 	}
-	return map[string]any{"org": o, "edition": e, "games": games, "matches": matches, "ladders": ladders, "streams": streams}, matches, nil
+	return map[string]any{"org": o, "edition": e, "games": games, "matches": matches, "ladders": ladders, "streams": streams, "food": food}, matches, nil
 }
 
 func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
@@ -136,6 +139,11 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	delete(out, "streams") // the links are for players, not for a screen
+	if e := out["edition"].(*edition); e != nil {
+		if out["draw"], err = a.store.screenDraw(e.ID); err != nil {
+			return err
+		}
+	}
 	return writeJSON(w, http.StatusOK, out)
 }
 
@@ -149,9 +157,10 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 	return a.done(w)
 }
 
-// deletePlayer erases the name, the code, the sessions and the chat messages. Finished matches
-// stay, without the name, so that the scores of others remain right. Matches
-// that are not finished cannot be played any more and disappear.
+// deletePlayer erases the name, the code, the sessions, the chat messages and
+// the food orders. Finished matches stay, without the name, so that the scores
+// of others remain right. Matches that are not finished cannot be played any
+// more and disappear.
 func (s *Store) deletePlayer(id int64) error {
 	return s.tx(func(tx *sql.Tx) error {
 		res, err := tx.Exec("UPDATE players SET name = '', name_key = NULL, code_hash = NULL, deleted = 1 WHERE id = ? AND deleted = 0", id)
@@ -165,6 +174,9 @@ func (s *Store) deletePlayer(id int64) error {
 			return err
 		}
 		if err := deleteChatsOf(tx, id); err != nil {
+			return err
+		}
+		if err := deleteToolsOf(tx, id); err != nil {
 			return err
 		}
 		_, err = tx.Exec("DELETE FROM matches WHERE status <> 'done' AND id IN (SELECT match_id FROM match_players WHERE player_id = ?)", id)
@@ -289,4 +301,6 @@ func scoreWinner(a, b, bestOf int) string {
 	return ""
 }
 
-func now() string { return time.Now().UTC().Format("2006-01-02T15:04:05.000Z") }
+func now() string { return stamp(time.Now()) }
+
+func stamp(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000Z") }

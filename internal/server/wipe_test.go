@@ -32,6 +32,9 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	noor.call(200, "PUT", fmt.Sprintf("/api/messages/%v/reaction", id), m{"emoji": "👍"})
 	noor.call(200, "POST", fmt.Sprintf("/api/messages/%v/report", id), m{})
 	noor.call(200, "PUT", fmt.Sprintf("/api/blocks/%d", ids[1]), m{"on": true})
+	tank.call(200, "POST", "/api/draws", m{"kind": "pick", "title": "GEHEIMwiel", "players": ids, "options": []string{}, "teams": 0})
+	tank.call(200, "POST", "/api/food", m{"title": "GEHEIMfriet", "minutes": 30, "menu": []string{"GEHEIMsaus"}})
+	tank.call(200, "PUT", "/api/food/1/line", m{"item": "GEHEIMsnack", "qty": 2})
 	token := admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string)
 
 	// Every table must hold something first, or this test proves nothing.
