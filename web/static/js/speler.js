@@ -175,7 +175,7 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
 const tabs = () => onlyOn(data.org, TABS);
 const more = () => onlyOn(data.org, MORE);
 const inMore = () => MORE.some(([id]) => id === ui.tab);

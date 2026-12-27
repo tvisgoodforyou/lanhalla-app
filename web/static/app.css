@@ -78,6 +78,14 @@ svg.logo { color: var(--tint); }
 .plate-dark { background: #18181b; padding: 3px; }
 .panel { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 .plain { max-width: 560px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 760px) {
+  /* Many choices: neat columns instead of rows that differ */
+  .seg:has(button:nth-child(5)) { display: grid; grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 420px) {
+  .seg:has(button:nth-child(4):last-child) { display: grid; grid-template-columns: 1fr 1fr; }
+  .manage .row.spread > .grow { flex-basis: 170px; }
+}
 
 /* Login page for players and the organiser */
 .join { min-height: 100vh; min-height: 100dvh; padding: 32px max(24px, calc(50vw - 200px)) 28px; display: flex; flex-direction: column; gap: 14px; }

@@ -7,23 +7,20 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
-func TestDeletePartyErasesEverything(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "x.db")
-	s, err := OpenStore(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	h := New(s, 8420, "test").Handler()
-	admin, ids, codes := setUp(t, h)
+// fillParty makes a LAN party that has something in every table.
+func fillParty(t *testing.T, s *Store, h http.Handler) (admin, noor *client, ids []int, codes []string) {
+	t.Helper()
+	admin, ids, codes = setUp(t, h)
 	admin.call(200, "POST", "/api/admin/matches", m{"gameId": 1, "bestOf": 1, "startsAt": "2027-02-19T20:00", "a": ids[:1], "b": ids[1:2]})
 	admin.call(200, "POST", "/api/admin/tournaments", tourInput(1, 0, 0, ids...))
 	admin.call(200, "POST", "/api/admin/streams", m{"title": "GEHEIMstream", "link": "https://youtu.be/dQw4w9WgXcQ", "visibility": "link"})
 	admin.call(200, "PUT", "/api/admin/announcement", m{"text": "GEHEIMpizza"})
-	noor, tank := login(t, h, codes[0]), login(t, h, codes[1])
+	noor = login(t, h, codes[0])
+	tank := login(t, h, codes[1])
 	upload(tank, testGif(2))
 	c := newChat(tank, "direct", m{"player": ids[0]})
 	g := newChat(tank, "group", m{"name": "GEHEIMgroep", "players": ids[:1]})
@@ -61,6 +58,25 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	if _, err := s.db.Exec("INSERT INTO award_winners (award_id, player_id) VALUES (2, ?)", ids[0]); err != nil { // votes and winners are never there together
 		t.Fatal(err)
 	}
+	if _, err := s.db.Exec("INSERT INTO sso_links (provider, subject, player_id, admin_id) VALUES ('google','GEHEIMaccount',?,NULL), ('google','x',NULL,1)", ids[0]); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`INSERT INTO push_devices (session, endpoint, key, auth, lang, direct, groups, matches, news)
+		SELECT token_hash, 'GEHEIMadres', x'01', x'01', 'nl', 1, 1, 1, 1 FROM sessions WHERE player_id = ? LIMIT 1`, ids[0]); err != nil {
+		t.Fatal(err)
+	}
+	return
+}
+
+func TestDeletePartyErasesEverything(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x.db")
+	s, err := OpenStore(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	h := New(s, 8420, "test").Handler()
+	admin, noor, _, codes := fillParty(t, s, h)
 	token := admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string)
 
 	// Every table must hold something first, or this test proves nothing.
@@ -69,13 +85,6 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 			t.Fatal(err)
 		}
 		return
-	}
-	if _, err := s.db.Exec("INSERT INTO sso_links (provider, subject, player_id, admin_id) VALUES ('google','GEHEIMaccount',?,NULL), ('google','x',NULL,1)", ids[0]); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.db.Exec(`INSERT INTO push_devices (session, endpoint, key, auth, lang, direct, groups, matches, news)
-		SELECT token_hash, 'GEHEIMadres', x'01', x'01', 'nl', 1, 1, 1, 1 FROM sessions WHERE player_id = ? LIMIT 1`, ids[0]); err != nil {
-		t.Fatal(err)
 	}
 	var tables []string
 	if err := s.tx(func(tx *sql.Tx) (err error) { tables, err = tableNames(tx); return }); err != nil {
@@ -142,4 +151,29 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 		t.Error("the old big screen link works again")
 	}
 	admin.call(200, "POST", "/api/admin/players", m{"name": "Noor"})
+}
+
+// What belongs to one edition goes with it, whichever part made it. What
+// belongs to the players stays.
+func TestDeleteFullEdition(t *testing.T) {
+	s, _, h := newApp2(t)
+	admin, _, ids, _ := fillParty(t, s, h)
+	admin.call(200, "POST", "/api/admin/editions", next("Zomer", 1, ids...))
+	admin.call(200, "DELETE", "/api/admin/editions/1", m{"name": "Winter"})
+	checkKeys(t, s)
+	stays := []string{"org", "sessions", "admins", "admin_sessions", "sso_links", "push_devices", "players", "editions", "edition_players", "games",
+		"chats", "chat_members", "messages", "reactions", "reports", "files", "blocks", "buddies", "shame_off"}
+	var tables []string
+	if err := s.tx(func(tx *sql.Tx) (err error) { tables, err = tableNames(tx); return }); err != nil {
+		t.Fatal(err)
+	}
+	for _, table := range tables {
+		var n int
+		if err := s.db.QueryRow(`SELECT COUNT(*) FROM "` + table + `"`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if (n > 0) != slices.Contains(stays, table) {
+			t.Errorf("%s: %d rows after deleting the edition", table, n)
+		}
+	}
 }
