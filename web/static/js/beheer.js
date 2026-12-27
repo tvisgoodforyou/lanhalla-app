@@ -11,6 +11,7 @@ import { reportsView } from './meldingen.js';
 import { createFood } from './eten.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
+import { createPlace } from './kaart.js';
 import { watchURL } from './streams.js';
 import { createWheel } from './wiel.js';
 
@@ -158,8 +159,8 @@ function openWizard(step) {
   draft = {
     org: { name: S.org.name, lang: S.org.name ? S.org.lang : getLang(), brand: S.org.brand, accent: S.org.accent, plate: S.org.plate },
     edition: S.edition
-      ? { name: S.edition.name, from: S.edition.from, to: S.edition.to, place: S.edition.place }
-      : { name: 'LAN Party ' + today.getFullYear(), from: iso(today), to: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2)), place: '' },
+      ? { name: S.edition.name, from: S.edition.from, to: S.edition.to, place: S.edition.place, pin: S.edition.pin }
+      : { name: 'LAN Party ' + today.getFullYear(), from: iso(today), to: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2)), place: '', pin: null },
     games: [
       ...known.map((g) => ({ ...g, on: true })),
       ...IDEAS.filter(([n]) => !known.some((g) => g.name.toLowerCase() === n.toLowerCase())).map(([name, mode]) => ({ id: 0, name, mode, on: false })),
@@ -267,12 +268,19 @@ function styleStep() {
   ];
 }
 
+// The box for the place keeps its map while the page is drawn again.
+let kept = null;
+function placeBox(edition) {
+  if (kept?.edition !== edition || kept.lang !== getLang()) kept = { edition, lang: getLang(), el: createPlace(edition, redrawPreview) };
+  return kept.el;
+}
+
 function dateStep() {
   const e = draft.edition;
   return [
     field('editionName', bound(e, 'name', { maxlength: '40', required: true })),
     h('div', { class: 'row even' }, field('from', bound(e, 'from', { type: 'date' })), field('to', bound(e, 'to', { type: 'date' }))),
-    field('location', bound(e, 'place', { maxlength: '80' })),
+    placeBox(e),
   ];
 }
 

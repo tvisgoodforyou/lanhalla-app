@@ -253,6 +253,26 @@ details > div { padding-top: 8px; }
 .mini-row { padding: 4px 8px; display: flex; justify-content: space-between; border-radius: 4px; }
 .mini-row.first { background: var(--accent); color: var(--on-accent); }
 
+/* Choosing the place on a map */
+.map { position: relative; height: 340px; overflow: hidden; border: 1px solid var(--edge); border-radius: var(--radius-s); background: #dfe3e6; color: #18181b; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.map-squares, .map-squares img { position: absolute; }
+.map-squares { inset: 0; }
+.map-squares img { width: 256px; height: 256px; max-width: none; pointer-events: none; }
+.map-pin { position: absolute; width: 40px; height: 40px; margin: -35px 0 0 -20px; pointer-events: none; }
+.map-pin .icon { width: 40px; height: 40px; fill: var(--brand); stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 0 1.5px #000); }
+.map-cross { display: none; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px; border: 2px solid #18181b; border-radius: 50%; pointer-events: none; }
+.map:focus-visible .map-cross { display: block; }
+.map-zoom { position: absolute; top: 10px; right: 10px; display: grid; gap: 6px; }
+.map-zoom .btn, [data-style='soft'] .map-zoom .btn { min-height: 44px; width: 44px; background: #fff; border-color: #c9c9cf; color: #18181b; font-size: 22px; line-height: 1; }
+.map-credit { position: absolute; right: 0; bottom: 0; padding: 2px 8px; background: rgb(255 255 255 / .88); font-size: 12px; }
+.map-note { position: absolute; left: 10px; right: 64px; top: 10px; padding: 10px 12px; border-radius: var(--radius-s); background: #fff; font-size: 14px; }
+.map-open { align-self: flex-start; }
+.map-results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-s); overflow: hidden; background: var(--card); }
+.map-results li + li { border-top: 1px solid var(--line); }
+.map-results button { width: 100%; min-height: 52px; padding: 10px 14px; border: 0; background: transparent; display: flex; align-items: center; gap: 12px; text-align: left; overflow-wrap: anywhere; }
+.map-results button:hover { background: var(--hover); }
+.map-results button :is(strong, .sub) { display: block; }
+
 /* Big screen: everything in rem, and 1rem follows the size of the screen */
 html:has(body.scherm), html:has(body.obs) { font-size: min(calc(100vw / 192), calc(100vh / 108)); }
 .scherm { overflow: hidden; background: var(--brand); }
