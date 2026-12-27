@@ -261,7 +261,9 @@ function nowView() {
   const mine = data.matches.filter((m) => mySide(m) && m.status !== 'done');
   const m = mine.find((x) => x.status !== 'planned') || mine[0];
   return [
-    !data.ladders[0].some((r) => r.id === data.me.id) && h('p', { class: 'notice' }, t('notTakingPart')),
+    data.signup
+      ? h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('suNotYou'))), h('a', { class: 'btn primary', 'data-k': 'signup', href: '/inschrijven' }, t('suGo')))
+      : !data.ladders[0].some((r) => r.id === data.me.id) && h('p', { class: 'notice' }, t('notTakingPart')),
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
     data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),

@@ -91,6 +91,10 @@ svg.logo { color: var(--tint); }
 .join { min-height: 100vh; min-height: 100dvh; padding: 32px max(24px, calc(50vw - 200px)) 28px; display: flex; flex-direction: column; gap: 14px; }
 .join h1 { font-size: 36px; line-height: 1.08; }
 .join .top { margin-bottom: 20px; }
+.signup .card { margin-top: 10px; }
+.signup .btn.big { justify-content: center; text-align: center; }
+.signup .signup-code { font-size: 26px; }
+.plain-list .notice { flex-basis: 100%; font-weight: 400; }
 .join .logo { width: 56px; height: 56px; }
 .join input.big { min-height: 52px; font-size: 18px; font-weight: 600; }
 

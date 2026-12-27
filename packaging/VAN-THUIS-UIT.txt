@@ -57,6 +57,15 @@ bewaart geen naam of e-mailadres van dat account.
 Verander je later van webadres? Pas dan bij Google en Discord ook het
 redirect-adres aan.
 
+Extra: vooraf inschrijven
+Zet dit aan bij Spelers > Inschrijven vooraf, en deel de link die je daar
+krijgt. Deel dus niet enkel het webadres: zonder de hele link kan niemand
+zich inschrijven.
+- De pc met Lanhalla moet aanstaan zolang mensen zich kunnen inschrijven.
+- Wie de link heeft, ziet de naam en de datum van je lanparty. Niet de
+  plaats, en niet wie er nog komt.
+- Komt de link op een verkeerde plek terecht? Klik op "Nieuwe link maken".
+
 Extra: spraakberichten en meldingen
 Via dit adres kunnen spelers ook spraakberichten opnemen, en meldingen
 krijgen op een vergrendelde gsm. Ze zetten die zelf aan bij Profiel.
@@ -127,6 +136,15 @@ Google or Discord sees who logs in to your LAN party, and when. Lanhalla
 does not keep the name or e-mail address of that account.
 New web address later? Then also change the redirect address at Google and
 Discord.
+
+Extra: signing up in advance
+Turn this on under Players > Signing up in advance, and share the link that
+you get there. The web address alone is not enough: without the whole link
+nobody can sign up.
+- The PC that runs Lanhalla has to be on for as long as people can sign up.
+- Whoever has the link sees the name and the dates of your LAN party. Not
+  the place, and not who else is coming.
+- Did the link end up in the wrong place? Make a new link there.
 
 Extra: voice messages and notifications
 Through this address players can also record voice messages, and get

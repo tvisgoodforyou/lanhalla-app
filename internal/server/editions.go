@@ -318,6 +318,10 @@ func (a *App) takePart(w http.ResponseWriter, r *http.Request) error {
 	}
 	err = a.store.tx(func(tx *sql.Tx) error {
 		if in.On {
+			// Someone who also signed up does not have to wait for an answer any more.
+			if _, err := tx.Exec("UPDATE signups SET status = 'approved' WHERE edition_id = ? AND player_id = ?", e.ID, id); err != nil {
+				return err
+			}
 			return joinEdition(tx, id)
 		}
 		var busy bool
@@ -328,6 +332,9 @@ func (a *App) takePart(w http.ResponseWriter, r *http.Request) error {
 		}
 		if busy {
 			return fail(http.StatusConflict, "player_busy")
+		}
+		if _, err := tx.Exec("DELETE FROM signups WHERE edition_id = ? AND player_id = ?", e.ID, id); err != nil {
+			return err
 		}
 		_, err := tx.Exec("DELETE FROM edition_players WHERE edition_id = ? AND player_id = ?", e.ID, id)
 		return err

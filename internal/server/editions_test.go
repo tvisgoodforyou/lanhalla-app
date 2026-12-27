@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -86,8 +87,9 @@ func TestNextEdition(t *testing.T) {
 	admin.call(400, "POST", "/api/admin/editions", next(" winter", 1))
 	admin.call(409, "DELETE", "/api/admin/editions/1", m{"name": "Winter"})
 	closed := 0
-	editionClosers = append(editionClosers, func(_ *sql.Tx, e int64) error { closed += int(e); return nil })
-	defer func() { editionClosers = nil }()
+	before := editionClosers
+	editionClosers = append(slices.Clone(before), func(_ *sql.Tx, e int64) error { closed += int(e); return nil })
+	defer func() { editionClosers = before }()
 	admin.call(200, "POST", "/api/admin/editions", next("Zomer", 1, ids[:3]...))
 	admin.call(409, "POST", "/api/admin/editions", next("Herfst", 1))
 	if closed != 1 {

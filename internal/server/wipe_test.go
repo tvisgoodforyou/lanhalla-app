@@ -58,6 +58,12 @@ func fillParty(t *testing.T, s *Store, h http.Handler) (admin, noor *client, ids
 	if _, err := s.db.Exec("INSERT INTO award_winners (award_id, player_id) VALUES (2, ?)", ids[0]); err != nil { // votes and winners are never there together
 		t.Fatal(err)
 	}
+	if _, err := s.db.Exec("INSERT INTO signup_settings (edition_id, until, link_key) VALUES (1, '2027-02-19', 'GEHEIMlink')"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec("INSERT INTO signups (edition_id, name, name_key, note, via, created) VALUES (1, 'GEHEIMnaam', 'geheimnaam', 'GEHEIMallergie', 'link', '')"); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := s.db.Exec("INSERT INTO sso_links (provider, subject, player_id, admin_id) VALUES ('google','GEHEIMaccount',?,NULL), ('google','x',NULL,1)", ids[0]); err != nil {
 		t.Fatal(err)
 	}

@@ -18,6 +18,7 @@ import { createEditions } from './edities.js';
 import { gamesView } from './games.js';
 import { lightsKey, lightsView } from './lichten.js';
 import { createPlace } from './kaart.js';
+import { createSignups, newSignups } from './inschrijven-beheer.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { createShame } from './shame.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
@@ -523,6 +524,8 @@ function drawExtras() {
 const editions = createEditions({ get: () => S, isOn: (part) => partOn(S.org, part), act, errorBox, clearError: () => setError(''), matchList: (list) => h('div', { class: 'panel list' }, list.map((m) => h('article', {},
   h('div', { class: 'time' }, shortWhen(m.startsAt)), h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, m.status === 'done' ? resultLine(m) : versus(m)), h('div', { class: 'sub' }, matchInfo(m)))))) });
 
+const signups = createSignups({ get: () => S, act, setError, makeCode, copyButton, root: () => (S.outsideURL ? `${S.outsideURL}/` : ui.address && base()) });
+
 const box = (cls = 'stack') => h('section', { class: cls });
 const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), editions: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), discord: box('panel stack'), lights: box('panel stack'), backups: box('panel stack') });
 const line = (title, hint, key, label, onclick, cls = '') => h('section', { class: 'panel row spread' },
@@ -563,7 +566,7 @@ function adminView() {
   const root = h('div', { class: 'manage' }, board.side, h('main', { class: 'main' }, errorBox(),
     page('matches', 'matches', add, board.reports, h('div', { class: 'cols' }, board.matches, h('div', { class: 'stack gap' }, board.ann, board.ladder))),
     page('tournaments', 'tournaments', h('button', { class: 'btn primary', 'data-k': 'newtour', onclick: () => board.tour.open() }, icon('plus'), t('tourNew')), board.tour.list),
-    page('players', 'players', null, board.players),
+    page('players', 'players', null, h('div', { class: 'stack gap' }, signups.el, board.players)),
     page('album', 'album', null, h('div', { class: 'cols' }, album.el, board.albumRules)),
     page('extras', 'extras', null, h('div', { class: 'narrow' }, board.extras)),
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
@@ -611,7 +614,7 @@ function drawBoard(all) {
   if (!board.side) return; // the settings in the main menu
   if (!views().some(([id]) => id === ui.view)) return showView('settings'); // it was just turned off
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
-    h('div', { class: 'nav' }, views().map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports))))),
+    h('div', { class: 'nav' }, views().map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports)), id === 'players' && newSignups(S) > 0 && h('span', { class: 'badge', 'aria-label': t('suAsking', { n: newSignups(S) }) }, String(newSignups(S)))))),
     h('div', { class: 'nav foot' },
       h('a', { 'data-k': 'screen', href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener', title: t('bigScreen'), 'aria-label': t('bigScreen') }, icon('screen'), h('span', {}, t('bigScreen'))),
       S.owner && h('button', { 'data-k': 'stop', title: t('quit'), 'aria-label': t('quit'), onclick: quit }, icon('power'), h('span', {}, t('quit'))),
@@ -639,6 +642,7 @@ function drawBoard(all) {
   const pk = JSON.stringify([S.players, S.absent, S.editions.length, places(), ui.address, [...codes], getLang()]);
   if (all || pk !== playersKey) mount(board.players, addressPicker(), invites(), editions.absentView());
   playersKey = pk;
+  signups.draw(all);
   if (all) {
     mount(board.ann, announcementView());
     mount(board.streamForm, streamForm());

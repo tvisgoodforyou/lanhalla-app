@@ -12,6 +12,26 @@ Kan een telefoon niet verbinden?
 - De telefoon moet op dezelfde wifi zitten als deze pc, geen gastnetwerk.
 - Zet het netwerk van deze pc in Windows op "Prive".
 
+Mensen vooraf laten inschrijven
+Ga in het beheer naar Spelers > Inschrijven vooraf. Jij keurt iedereen goed.
+A. Met een link. Mensen thuis kunnen die openen als "Van thuis uit" aanstaat
+   (zie VAN-THUIS-UIT.txt) en deze pc aanstaat met Lanhalla open.
+   1. Klik op Instellingen. Kies de laatste dag en het aantal plaatsen.
+   2. Klik op "Inschrijven openzetten" en deel de link of de QR-code.
+   3. Keur goed of weiger. Is het vol, dan komt er een wachtlijst.
+   4. Wie goedgekeurd is, opent dezelfde pagina opnieuw en haalt daar de
+      eigen code op.
+B. Met een lijst, zonder eigen webadres.
+   1. Maak een online formulier, bijvoorbeeld met Google Forms. Vraag de
+      spelersnaam, en als je wil de dagen, games en allergieen.
+   2. Open de antwoorden in Google Spreadsheets en kies
+      Bestand > Downloaden > CSV.
+   3. Kies in Lanhalla "Lijst inladen uit een online formulier", kijk na
+      wat in welke kolom staat en klik op Inladen.
+   4. Keur goed en geef iedereen de code die je dan ziet.
+De dag na de lanparty wist Lanhalla wat mensen invulden. Het formulier en de
+lijst zelf wis je zelf.
+
 Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
 "Wachtwoord vergeten.cmd".
 
@@ -23,5 +43,24 @@ Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
 4. Keep the black window open during the LAN party.
 5. Done? In the management page, open Settings and click "Stop Lanhalla", or
    close the black window. Closing only the browser does not stop Lanhalla.
+
+Letting people sign up in advance
+Go to Players > Signing up in advance. You approve everyone.
+A. With a link. People at home can open it when "From home" is on (see
+   VAN-THUIS-UIT.txt) and this PC is on with Lanhalla open.
+   1. Click Settings. Choose the last day and the number of places.
+   2. Click "Open sign-up" and share the link or the QR code.
+   3. Approve or refuse. When it is full there is a waiting list.
+   4. Whoever is approved opens the same page again to get their own code.
+B. With a list, without a web address of your own.
+   1. Make an online form, for example with Google Forms. Ask for the player
+      name and, if you like, the days, games and allergies.
+   2. Open the answers in Google Sheets and choose File > Download > CSV.
+   3. In Lanhalla, choose "Load a list from an online form", check what is
+      in which column and click Load.
+   4. Approve them and give everyone the code that you see then.
+Lanhalla erases what people filled in the day after the LAN party. Delete the
+form and the list yourself.
+
 Forgot the password? Close Lanhalla and double-click
 "Wachtwoord vergeten.cmd".

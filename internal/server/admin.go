@@ -124,6 +124,9 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		if absent, err = a.store.absent(e.ID); err != nil {
 			return err
 		}
+		if out["signup"], err = a.signupState(e); err != nil {
+			return err
+		}
 	} else if players, err = a.store.players(false); err != nil {
 		return err
 	}
@@ -346,33 +349,40 @@ func (a *App) addPlayer(w http.ResponseWriter, r *http.Request) error {
 	}
 	code := newCode()
 	var id int64
-	err = a.store.tx(func(tx *sql.Tx) error {
-		var total, same int
-		if err := tx.QueryRow("SELECT COUNT(*), COUNT(CASE WHEN name_key = ? THEN 1 END) FROM players WHERE deleted = 0",
-			strings.ToLower(name)).Scan(&total, &same); err != nil {
-			return err
-		}
-		if same > 0 {
-			return fail(http.StatusConflict, "name_taken")
-		}
-		if total >= maxPlayers {
-			return fail(http.StatusConflict, "too_many_items")
-		}
-		res, err := tx.Exec("INSERT INTO players (name, name_key, code_hash, created) VALUES (?,?,?,?)",
-			name, strings.ToLower(name), hashSecret(normalizeCode(code)), time.Now().UTC().Format(time.RFC3339))
-		if err != nil {
-			return err
-		}
-		if id, err = res.LastInsertId(); err != nil {
-			return err
-		}
-		return joinEdition(tx, id)
+	err = a.store.tx(func(tx *sql.Tx) (err error) {
+		id, err = createPlayer(tx, name, hashSecret(normalizeCode(code)))
+		return err
 	})
 	if err != nil {
 		return err
 	}
 	a.hub.changed()
 	return writeJSON(w, http.StatusOK, map[string]any{"id": id, "code": code})
+}
+
+// createPlayer adds someone to the active edition. codeHash is nil when there is
+// no code yet, and then nobody can log in as this player.
+func createPlayer(tx *sql.Tx, name string, codeHash any) (id int64, err error) {
+	var total, same int
+	if err := tx.QueryRow("SELECT COUNT(*), COUNT(CASE WHEN name_key = ? THEN 1 END) FROM players WHERE deleted = 0",
+		strings.ToLower(name)).Scan(&total, &same); err != nil {
+		return 0, err
+	}
+	if same > 0 {
+		return 0, fail(http.StatusConflict, "name_taken")
+	}
+	if total >= maxPlayers {
+		return 0, fail(http.StatusConflict, "too_many_items")
+	}
+	res, err := tx.Exec("INSERT INTO players (name, name_key, code_hash, created) VALUES (?,?,?,?)",
+		name, strings.ToLower(name), codeHash, time.Now().UTC().Format(time.RFC3339))
+	if err != nil {
+		return 0, err
+	}
+	if id, err = res.LastInsertId(); err != nil {
+		return 0, err
+	}
+	return id, joinEdition(tx, id)
 }
 
 // renewCode makes the old code useless and logs that player out everywhere.
@@ -391,6 +401,10 @@ func (a *App) renewCode(w http.ResponseWriter, r *http.Request) error {
 			return errNotFound
 		}
 		if _, err := tx.Exec("DELETE FROM sso_links WHERE player_id = ?", id); err != nil {
+			return err
+		}
+		// Whoever signed up can no longer pick up a code with their own link.
+		if _, err := tx.Exec("UPDATE signups SET token_hash = NULL WHERE player_id = ?", id); err != nil {
 			return err
 		}
 		_, err = tx.Exec("DELETE FROM sessions WHERE player_id = ?", id)

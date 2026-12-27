@@ -42,6 +42,8 @@ type App struct {
 	chatFiles   *limiter
 	albumPosts  *limiter
 	toolPosts   *limiter
+	signupPosts *limiter
+	signupLooks *limiter
 	costs       sync.Mutex
 	static      fs.FS
 	crossOrigin *http.CrossOriginProtection
@@ -84,6 +86,8 @@ func New(store *Store, port int, version string) *App {
 		chatFiles:    newLimiter(20, time.Minute),
 		albumPosts:   newLimiter(200, 10*time.Minute),
 		toolPosts:    newLimiter(90, time.Minute),
+		signupPosts:  newLimiter(10, time.Hour),
+		signupLooks:  newLimiter(200, 10*time.Minute),
 		static:       static,
 		crossOrigin:  http.NewCrossOriginProtection(),
 		albumUploads: make(chan struct{}, 8), albumZips: make(chan struct{}, 3),
@@ -97,6 +101,7 @@ func New(store *Store, port int, version string) *App {
 	}
 	a.push = newPusher(ctx, a.pushFile())
 	go a.watchMatches(ctx)
+	go a.watchSignups(ctx)
 
 	a.lights = loadLights(a.lightsFile(), a.hub.changed)
 	a.moments = &moments{store: store}
@@ -164,10 +169,13 @@ func writeJSON(w http.ResponseWriter, status int, v any) error {
 }
 
 func readJSON(w http.ResponseWriter, r *http.Request, v any) error {
+	return decodeJSON(r, json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)), v)
+}
+
+func decodeJSON(r *http.Request, d *json.Decoder, v any) error {
 	if ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); ct != "application/json" {
 		return fail(http.StatusUnsupportedMediaType, "bad_request")
 	}
-	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	d.DisallowUnknownFields()
 	if err := d.Decode(v); err != nil {
 		return bad("bad_request")
@@ -249,6 +257,7 @@ func (a *App) Handler() http.Handler {
 	a.shameRoutes(mux)
 	a.pushRoutes(mux)
 	a.lightRoutes(mux)
+	a.signupRoutes(mux)
 
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))
