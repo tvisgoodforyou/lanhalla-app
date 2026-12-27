@@ -481,4 +481,5 @@ dialog.guide::backdrop { background: transparent; }
 .guide-card h2 { font-size: 20px; }
 .guide-card h2:focus { outline: 0; }
 .guide-card .btn { min-height: 44px; }
+@media (max-height: 620px) { .guide-card { padding: 12px 16px 14px; gap: 6px; font-size: 15px; line-height: 1.4; } .guide-card h2 { font-size: 18px; } .guide-card .row:first-child .btn { min-height: 36px; } }
 @media (prefers-reduced-motion: no-preference) { .guide-spot { transition: left .2s, top .2s, width .2s, height .2s; } }
