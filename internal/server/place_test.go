@@ -54,6 +54,12 @@ func TestPinOnlyForPlayers(t *testing.T) {
 	if p := pinOf(screen, "/api/screen"); p != nil {
 		t.Errorf("the big screen gets the pin: %v", p)
 	}
+	if _, err := a.store.db.Exec("UPDATE org SET parts_off = 'wheel'"); err != nil {
+		t.Fatal(err)
+	}
+	if p := pinOf(screen, "/api/screen"); p != nil {
+		t.Errorf("the big screen gets the pin without the wheel: %v", p)
+	}
 	save(400, m{"lat": 89, "lon": 3})
 	save(400, m{"lat": 51, "lon": 181})
 	save(200, nil)
