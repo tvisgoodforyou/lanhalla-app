@@ -140,8 +140,10 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		if out["admins"], err = a.store.admins(); err != nil {
 			return err
 		}
-		out["outside"] = a.outsideNow()
-		out["outsidePort"] = a.OutsidePort()
+		if outsideReady {
+			out["outside"] = a.outsideNow()
+			out["outsidePort"] = a.OutsidePort()
+		}
 	}
 	return writeJSON(w, http.StatusOK, out)
 }

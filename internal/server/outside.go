@@ -39,6 +39,11 @@ type outside struct {
 
 type outsideKey struct{}
 
+// outsideReady is false as long as joining from home is not part of Lanhalla
+// yet. Then it cannot be turned on in any way, also not by an old outside.json,
+// and the management page does not show it.
+var outsideReady = false
+
 func isOutside(r *http.Request) bool { return r.Context().Value(outsideKey{}) != nil }
 
 // OutsidePort is where the tunnel has to deliver.
@@ -60,6 +65,9 @@ func NewHTTPServer(h http.Handler) *http.Server {
 
 // OpenOutside opens the door for the tunnel again when it was open before.
 func (a *App) OpenOutside() error {
+	if !outsideReady {
+		return nil
+	}
 	b, err := os.ReadFile(a.outsideFile())
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
@@ -81,6 +89,9 @@ func (a *App) applyOutside(set outsideSettings) error {
 	o := &a.outside
 	o.mu.Lock()
 	defer o.mu.Unlock()
+	if set.On && !outsideReady {
+		return errNotFound
+	}
 	if set.On && set.Host == "" {
 		return bad("bad_host")
 	}
@@ -133,6 +144,9 @@ func cleanHost(s string) string {
 }
 
 func (a *App) saveOutside(w http.ResponseWriter, r *http.Request) error {
+	if !outsideReady {
+		return errNotFound
+	}
 	var in outsideSettings
 	if err := readJSON(w, r, &in); err != nil {
 		return err
@@ -156,6 +170,9 @@ func (a *App) saveOutside(w http.ResponseWriter, r *http.Request) error {
 
 // testOutside visits the own web address, the way a player at home would.
 func (a *App) testOutside(w http.ResponseWriter, r *http.Request) error {
+	if !outsideReady {
+		return errNotFound
+	}
 	url := a.outsideURL()
 	if url == "" {
 		return fail(http.StatusConflict, "outside_unreachable")
