@@ -34,6 +34,7 @@ type App struct {
 	chatPosts   *limiter
 	chatFiles   *limiter
 	albumPosts  *limiter
+	toolPosts   *limiter
 	static      fs.FS
 	crossOrigin *http.CrossOriginProtection
 	outside     outside
@@ -56,17 +57,22 @@ func New(store *Store, port int, version string) *App {
 	}
 	ctx, stop := context.WithCancel(context.Background())
 	go b.run(ctx)
-	return &App{
+	a := &App{
 		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop,
 		codeTries:    newLimiter(10, 10*time.Minute),
 		adminTries:   newLimiter(10, 10*time.Minute),
 		chatPosts:    newLimiter(40, 30*time.Second),
 		chatFiles:    newLimiter(20, time.Minute),
 		albumPosts:   newLimiter(200, 10*time.Minute),
+		toolPosts:    newLimiter(90, time.Minute),
 		static:       static,
 		crossOrigin:  http.NewCrossOriginProtection(),
 		albumUploads: make(chan struct{}, 8), albumZips: make(chan struct{}, 3),
 	}
+	if err := a.watchAllFood(); err != nil {
+		log.Printf("open food orders: %v", err)
+	}
+	return a
 }
 
 // Shutdown ends the live connections, so that the server can stop.
@@ -190,6 +196,8 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/matches/{id}/dispute", a.player(a.playerDispute))
 	a.chatRoutes(mux)
 	a.albumRoutes(mux)
+	a.drawRoutes(mux)
+	a.foodRoutes(mux)
 
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))

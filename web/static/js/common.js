@@ -25,7 +25,7 @@ export function errorText(e) {
 
 // h builds an element. Text always goes in as text and never as HTML, so
 // nothing a person types can turn into code.
-const SVG = new Set(['svg', 'path']);
+const SVG = new Set(['svg', 'g', 'path', 'text']);
 export function h(tag, props, ...children) {
   const el = SVG.has(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -172,6 +172,8 @@ const ICONS = {
   settings: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
   screen: 'M3 5h18v11H3zM8 20h8M12 16v4',
   logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
+  wheel: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600 5.600 18.400',
+  food: 'M4 10h16l-1.500 10h-13zM8 10 7 3M12 10V3M16 10l1-7',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   plus: 'M12 5v14M5 12h14',
   album: 'M7 4h13v13H7zM4 8v12h12M7 14l4-4 3 3 2-2 4 4M16 8h.01',
@@ -197,6 +199,19 @@ export function segmented(options, value, pick, key, label) {
     h('button', { type: 'button', 'data-k': key + v, 'aria-pressed': String(v === value), onclick: () => pick(v) }, name)));
 }
 
+// ask shows a question with yes and cancel, and resolves to true or false.
+export function ask(question) {
+  return new Promise((resolve) => {
+    const d = h('dialog', { onclose: () => { d.remove(); resolve(d.returnValue === 'yes'); } },
+      h('form', { method: 'dialog', class: 'stack' }, h('p', {}, question), h('div', { class: 'row' },
+        h('button', { class: 'btn danger', value: 'yes', type: 'submit' }, t('yes')),
+        h('button', { class: 'btn', type: 'submit', autofocus: true }, t('cancel')))));
+    d.querySelector('.danger').value = 'yes';
+    document.body.append(d);
+    d.showModal();
+  });
+}
+
 // Dates and times are typed for the place of the LAN party. They are shown as
 // typed, whatever time zone the phone is in.
 const utc = (s) => new Date(s + (s.length === 10 ? 'T00:00:00Z' : ':00Z'));
@@ -208,6 +223,9 @@ export function dateRange(a, b) {
   if (!a || !b || b < a) return '';
   return fmt({ day: 'numeric', month: 'long', year: 'numeric' }).formatRange(utc(a), utc(b));
 }
+
+// clock shows a moment that the server recorded, in the time of this device.
+export const clock = (s) => new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 
 export const playerName = (p) => (p.deleted ? t('deletedPlayer') : p.name);
 export const sideName = (side) => side.map(playerName).join(' + ');

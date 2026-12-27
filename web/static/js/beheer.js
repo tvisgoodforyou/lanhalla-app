@@ -1,17 +1,21 @@
 import {
-  api, applyBrand, applyTheme, brandVars, dateRange, errorText, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
+  api, applyBrand, applyTheme, ask, brandVars, dateRange, errorText, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
   mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
 import { backupsView, fromFile } from './backups.js';
 import { albumRules, createAlbum } from './album.js';
 import { reportsView } from './meldingen.js';
+import { createFood } from './eten.js';
 import { watchURL } from './streams.js';
+import { createWheel } from './wiel.js';
 
 const app = document.getElementById('app');
 let status = null;
 let S = null; // everything the organiser may see
 const adminCodes = new Map(); // the same for other admins
 const codes = new Map(); // codes made in this window: player id -> { code, qr }
+const wheel = createWheel('/api/admin/draws');
+const food = createFood('/api/admin/food');
 const ui = { step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '' }; // step 0 is the management page
 let draft = null; // what is typed in the wizard
 
@@ -372,19 +376,6 @@ function invites() {
       S.owner && trash('del' + p.id, `${t('remove')}: ${p.name}`, () => remove(p))))));
 }
 
-// ask shows a question with yes and cancel, and resolves to true or false.
-function ask(question) {
-  return new Promise((resolve) => {
-    const d = h('dialog', { onclose: () => { d.remove(); resolve(d.returnValue === 'yes'); } },
-      h('form', { method: 'dialog', class: 'stack' }, h('p', {}, question), h('div', { class: 'row' },
-        h('button', { class: 'btn danger', value: 'yes', type: 'submit' }, t('yes')),
-        h('button', { class: 'btn', type: 'submit', autofocus: true }, t('cancel')))));
-    d.querySelector('.danger').value = 'yes';
-    document.body.append(d);
-    d.showModal();
-  });
-}
-
 // After a backup is put back its own passwords count, so the organiser logs in
 // again.
 const backupTools = {
@@ -431,7 +422,7 @@ function deleteLan() {
 const album = createAlbum({ admin: true });
 let board = null; // the parts of the management page that are redrawn separately
 
-const VIEWS = [['matches', 'matches'], ['players', 'players'], ['album', 'album'], ['show', 'navShow'], ['settings', 'settings']];
+const VIEWS = [['matches', 'matches'], ['players', 'players'], ['album', 'album'], ['wheel', 'navWheel'], ['show', 'navShow'], ['settings', 'settings']];
 
 function adminView() {
   const box = (cls = 'stack') => h('section', { class: cls });
@@ -446,6 +437,7 @@ function adminView() {
     page('matches', 'matches', add, board.reports, h('div', { class: 'cols' }, board.matches, h('div', { class: 'stack gap' }, board.ann, board.ladder))),
     page('players', 'players', null, board.players),
     page('album', 'album', null, h('div', { class: 'cols' }, album.el, board.albumRules)),
+    page('wheel', 'navWheel', null, h('div', { class: 'cols half' }, wheel.el, food.el)),
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
@@ -478,6 +470,7 @@ function drawBoard(all) {
       h('button', { 'data-k': 'logout', title: t('logout'), 'aria-label': t('logout'), onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
   mount(board.reports, reportsView(S.reports, act, ask));
   board.reports.hidden = !S.reports.length;
+  if (all) [wheel, food].forEach((x) => { x.draw(); x.refresh(); });
   mount(board.matches, matchesView());
   mount(board.ladder, ladderView());
   mount(board.albumRules, albumRules(S.album, act));
@@ -774,4 +767,7 @@ try {
 } catch (e) {
   mount(app, h('p', { class: 'notice' }, errorText(e)));
 }
-live(() => { if (status) refresh(); });
+live(() => {
+  if (status) refresh();
+  if (S?.edition) [wheel, food].forEach((x) => x.refresh());
+});

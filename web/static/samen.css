@@ -1,0 +1,46 @@
+/* Random Wheel, and ordering food and drinks. Colours and corners come from the chosen style in app.css. */
+.tools { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.content .tools section { gap: 24px; }
+.content .tools section.stack:not(.gap) { gap: 10px; }
+.stack.tight { gap: 4px; }
+.wide-btn { width: 100%; }
+.tool-error { color: var(--red); font-weight: 600; }
+.tool-error:empty, .wheel-stage:empty { display: none; }
+textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--radius-s); background: var(--card); color: var(--ink); font: inherit; resize: vertical; }
+.tools .row > .field { flex-basis: 130px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 42px; max-width: 100%; padding: 6px 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--edge); border-radius: max(var(--radius-s), min(var(--radius) * 9, 50px)); background: transparent; color: var(--sub); font-weight: 600; overflow-wrap: anywhere; text-align: left; }
+.chip .icon { width: 15px; height: 15px; }
+.chip[aria-pressed='true'] { background: color-mix(in srgb, var(--brand) 13%, var(--card)); border-color: var(--tint); color: var(--ink); }
+.tools .stepper .btn { flex: none; }
+.food-items .count { min-width: 28px; font-size: 20px; }
+.food-items .chosen .count { color: var(--tint); }
+.food-items li:not(.chosen) .count { color: var(--sub); }
+.food-total { min-width: 40px; font-size: 18px; color: var(--tint); font-variant-numeric: tabular-nums; }
+.lot { font-size: 20px; color: var(--tint); }
+
+.wheel-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.wheel-stage > .stack { width: 100%; }
+.wheel { width: 100%; max-width: 330px; overflow: visible; }
+.wheel-part path { stroke: var(--card); stroke-width: .8; }
+.wheel-part text { text-anchor: end; dominant-baseline: central; font-weight: 700; }
+.wheel-part.c0 path { fill: var(--brand); }
+.wheel-part.c0 text { fill: var(--on-brand); }
+.wheel-part.c1 path { fill: var(--accent); }
+.wheel-part.c1 text { fill: var(--on-accent); }
+.wheel-part.c2 path { fill: color-mix(in srgb, var(--brand) 16%, #fff); }
+.wheel-part.c2 text { fill: #18181b; }
+.wheel-hub { fill: var(--card); stroke: var(--edge); }
+.wheel-pointer { fill: var(--ink); stroke: var(--card); stroke-width: 1.5; }
+.wheel-result { font-size: 30px; line-height: 1.15; font-weight: 800; text-align: center; overflow-wrap: anywhere; color: var(--tint); }
+.teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.team { min-width: 0; padding: 12px 14px; border-radius: var(--radius-s); background: var(--hover); }
+.team strong { color: var(--tint); }
+
+/* On the big screen a new draw covers everything for a moment */
+.cover { position: fixed; inset: 0; z-index: 20; padding: 5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4rem; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 4.4rem; text-align: center; }
+.cover h1 { font-size: 7rem; }
+.cover .wheel { flex: 0 1 62rem; min-height: 0; max-width: none; width: auto; }
+.cover-result { min-height: 11rem; font-size: 9rem; line-height: 1.2; font-weight: 800; color: var(--tint); overflow-wrap: anywhere; }
+.cover .teams { width: 100%; max-width: 170rem; grid-template-columns: repeat(auto-fit, minmax(34rem, 1fr)); gap: 2.4rem; text-align: left; }
+.cover .team { padding: 2.4rem 3rem; border-radius: 2rem; background: var(--card); font-size: 3.8rem; line-height: 1.35; font-weight: 600; }

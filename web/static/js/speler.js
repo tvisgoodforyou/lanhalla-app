@@ -1,20 +1,26 @@
 import {
-  api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
+  api, applyBrand, applyTheme, clock, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
   playerName, resultLine, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
+import { createFood } from './eten.js';
 import { streamList } from './streams.js';
+import { createWheel } from './wiel.js';
 
 const app = document.getElementById('app');
 const ui = { tab: 'now', ladder: 0, deleting: false, error: '', online: true, code: '', unread: 0 };
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
+let shownOnline = true;
 let reconnect = () => {};
 const chat = createChat((unread) => { ui.unread = unread; drawUnread(); });
 // A photo that is open is one step for the back button of the phone.
 const album = createAlbum({ openStep: () => history.pushState({ photo: true }, ''), closeStep: () => history.back() });
+
+const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food') });
+let tools = newTools();
 
 function chooseLang(l) {
   store('lang', l);
@@ -51,11 +57,13 @@ async function refresh() {
   if (who !== chat.player) {
     chat.login(who);
     album.login(who);
+    tools = newTools(); // nothing of the previous player stays behind
     reconnect();
   } else {
     chat.refresh();
   }
   if (who && ui.tab === 'album') album.refresh();
+  if (data && tools[ui.tab]) tools[ui.tab].refresh();
   // Only draw again when something changed, so that an open menu stays open.
   const next = JSON.stringify(data || pub);
   if (next !== shown) {
@@ -101,6 +109,9 @@ function drawUnread() {
 function render() {
   // The chat draws itself, so that nothing someone is typing gets lost.
   if (data && ui.tab === 'chat' && chat.el.isConnected) return chat.online(ui.online);
+  // These too: only their lists change by themselves.
+  if (data && ui.online === shownOnline && tools[ui.tab]?.el.isConnected) return;
+  shownOnline = ui.online;
   if (!data && !pub) return mount(app, h('p', { class: 'notice' }, t('offline')));
   mount(app, data ? appView() : joinView());
   chat.online(ui.online);
@@ -130,13 +141,15 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['profile', 'tabProfile', 'profileHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['profile', 'tabProfile', 'profileHint']];
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
   ui.tab = tab;
   ui.error = '';
   ui.deleting = false;
+  tools[tab]?.open();
+  if (tab === 'album') album.refresh();
   render();
   scrollTo(0, 0);
 }
@@ -144,7 +157,6 @@ function show(tab) {
 function openMore(id) {
   history.pushState({ more: id }, '');
   show(id);
-  if (id === 'album') album.refresh();
 }
 addEventListener('popstate', () => { if (data && inMore() && !album.back()) show('more'); });
 
@@ -160,7 +172,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, profile: profileView };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, profile: profileView };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
@@ -181,6 +193,8 @@ function nowView() {
   const m = mine.find((x) => x.status !== 'planned') || mine[0];
   return [
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
+    data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
+      h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
     data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
       h('button', { class: 'album-strip', 'data-k': 'strip', 'aria-label': t('album'), onclick: () => openMore('album') }, data.album.last.map((i) =>
