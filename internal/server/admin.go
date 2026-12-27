@@ -152,6 +152,7 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 	}
 	out["owner"] = owner
 	out["discordAnnouncements"] = a.discord.now().Announcements // whoever types one should know
+	out["lights"] = a.lightsNow(owner)
 	if owner {
 		if out["admins"], err = a.store.admins(); err != nil {
 			return err

@@ -9,6 +9,8 @@ Work in progress. Version 0.12 runs one LAN party from one Windows PC: a setup w
 
 Players install nothing. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. That works without internet. Players at home can join through an encrypted web address, if the organiser sets that up: see [VAN-THUIS-UIT.txt](packaging/VAN-THUIS-UIT.txt) (Dutch and English). Every organisation can also let people log in with Google or Discord, with its own keys and without changing any code: **Settings** shows the steps.
 
+The main organiser can also let lamps react to results, under **Settings > Connections**. That works with a Philips Hue Bridge (with every lamp that joined it, also from IKEA, Innr and other Zigbee brands), an IKEA Dirigera hub (not officially supported by IKEA) and Home Assistant, which covers other brands and Matter. Lanhalla cannot talk to Matter lamps or Google Home directly.
+
 Lanhalla can post results, tournament winners and announcements in a Discord channel. That is off until the main organiser enters the link of a webhook in **Settings**, and needs internet on the server PC.
 
 Players can also turn on notifications for a locked phone there. On an iPhone, Lanhalla first has to be added to the Home Screen.

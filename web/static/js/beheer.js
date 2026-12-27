@@ -16,6 +16,7 @@ import { createFood } from './eten.js';
 import { createCosts } from './kosten.js';
 import { createEditions } from './edities.js';
 import { gamesView } from './games.js';
+import { lightsKey, lightsView } from './lichten.js';
 import { createPlace } from './kaart.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { createShame } from './shame.js';
@@ -523,7 +524,7 @@ const editions = createEditions({ get: () => S, isOn: (part) => partOn(S.org, pa
   h('div', { class: 'time' }, shortWhen(m.startsAt)), h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, m.status === 'done' ? resultLine(m) : versus(m)), h('div', { class: 'sub' }, matchInfo(m)))))) });
 
 const box = (cls = 'stack') => h('section', { class: cls });
-const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), editions: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), discord: box('panel stack'), backups: box('panel stack') });
+const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), editions: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), discord: box('panel stack'), lights: box('panel stack'), backups: box('panel stack') });
 const line = (title, hint, key, label, onclick, cls = '') => h('section', { class: 'panel row spread' },
   h('div', { class: 'grow' }, h('h2', {}, t(title)), h('div', { class: 'sub' }, t(hint))), h('button', { class: 'btn ' + cls, 'data-k': key, onclick }, t(label)));
 
@@ -536,7 +537,7 @@ const settingsGroups = () => {
       party && board.editions, party && board.games, board.parts,
       party && S.owner && line(S.editions.length > 1 ? 'deleteAll' : 'deleteLan', S.editions.length > 1 ? 'deleteAllHint' : 'deleteLanHint', 'wipe', 'remove', deleteLan, 'danger')]],
     ['access', 'groupAccess', [S.owner && board.admins, S.owner && board.outside, (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso]],
-    ['links', 'groupLinks', [S.owner && board.discord]],
+    ['links', 'groupLinks', [S.owner && board.discord, (S.owner || S.lights.on || S.lights.busy) && board.lights]],
     ['general', 'groupGeneral', [board.prefs, S.owner && board.backups,
       party && line('guide', 'guideHint', 'guide', 'guideStart', guide),
       party && S.owner && line('quit', 'quitHint', 'quit', 'quitYes', quit),
@@ -604,6 +605,7 @@ let adminsKey = '';
 let backupsKey = '';
 let ssoKey = '';
 let discordKey = '';
+let shownLights = ''; // what the panel of the light show was drawn for
 function drawBoard(all) {
   drawSettings(all);
   if (!board.side) return; // the settings in the main menu
@@ -669,12 +671,19 @@ function drawSettings(all) {
   const dk = JSON.stringify([S.discord, ui.discord.replace, getLang()]);
   if (S.owner && (all || dk !== discordKey)) mount(board.discord, discordSetup({ now: S.discord, form: ui.discord, act, redraw: () => drawBoard(false), runTest }));
   discordKey = dk;
+  drawLights(all);
   if (all) {
     mount(board.prefs, h('h2', {}, t('view')), field('lang', langSelect(getLang(), chooseLang, { id: 'p-lang' })),
       h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render), h('div', { class: 'sub' }, t('styleHint'))),
       h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
       colorPicker(S.org, render), h('div', { class: 'sub' }, t('colorsHint')));
   }
+}
+
+function drawLights(all) {
+  const key = lightsKey(S) + getLang();
+  if (all || key !== shownLights) mount(board.lights, lightsView({ S, act, redraw: () => S && board?.lights && drawLights(false) }));
+  shownLights = key;
 }
 
 const trash = (key, label, onclick) => h('button', { class: 'btn quiet square', 'data-k': key, 'aria-label': label, title: label, onclick }, icon('trash'));
