@@ -67,6 +67,11 @@ Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit 
 <td width="50%" valign="top"><img src="img/a-show.webp" width="420" alt="Scherm: Stream en scherm"><br><b>Stream en scherm</b><br>Streams van YouTube en Twitch toevoegen en kiezen wat op het groot scherm komt. Ook de links voor OBS en het groot scherm.</td>
 </tr></table>
 
+<table><tr>
+<td width="50%" valign="top"><img src="img/a-cast.webp" width="420" alt="Scherm: Spelbeeld van spelers"><br><b>Spelbeeld van spelers</b><br>Toon het spel van één speler, of van twee naast elkaar. Lanhalla wisselt vanzelf, of je zet iemand vast. Je uitzending gaat naar Twitch en YouTube tegelijk.</td>
+<td width="50%" valign="top"><img src="img/a-share.webp" width="420" alt="Scherm: Mijn spelbeeld, op de pc van de speler"><br><b>Mijn spelbeeld, op de pc van de speler</b><br>Een klein programma zonder installatie: openen, spel kiezen, starten. De speler ziet altijd dat het live is, en stopt wanneer die wil.</td>
+</tr></table>
+
 ### Instellingen, in vier groepen
 
 <table><tr>
@@ -95,11 +100,12 @@ Open het op een tv of beamer. Niemand hoeft er iets aan te doen, en wie de link 
 
 <table><tr>
 <td width="50%" valign="top"><img src="img/s-wall.webp" width="420" alt="Scherm: Streams"><br><b>Streams</b><br>Tot vier streams van YouTube en Twitch naast elkaar. Jij kiest welke.</td>
+<td width="50%" valign="top"><img src="img/s-game.webp" width="420" alt="Scherm: Spelbeeld"><br><b>Spelbeeld</b><br>Eerst de spelers van de match die bezig is, anders iedereen om de beurt.</td>
 </tr></table>
 
 ## OBS Studio
 
-Drie doorzichtige lagen voor je livestream. Je plakt elke link in OBS als browserbron.
+Drie doorzichtige lagen voor je livestream, plus het spelbeeld van je spelers. Je plakt elke link in OBS als browserbron. Enkel wie uitzendt heeft OBS nodig.
 
 <img src="img/obs.webp" width="860" alt="Voorbeeld van een spelbeeld met de drie lagen van Lanhalla">
 
@@ -163,7 +169,7 @@ Alles van een admin, plus enkel hier:
 - Spelers verwijderen en codes vernieuwen
 - Andere admins toevoegen
 - Van thuis uit, Google- en Discord-login
-- Discord-berichten en lampen koppelen
+- Discord-berichten, lampen, spelbeeld en streamsleutels
 - Lanhalla afsluiten
 
 ## Wat heb je nodig
@@ -177,10 +183,11 @@ De basis werkt meteen. De extra’s staan uit tot je ze zelf instelt.
 - Album, eten, kosten en wiel
 - Bingo, Awards en Hall of Fame
 - Groot scherm, en OBS op je netwerk
+- Spelbeeld van spelers op Windows
 
 ### Plus internet
 
-- Streams van YouTube en Twitch bekijken
+- Streams van YouTube en Twitch bekijken, of zelf uitzenden
 - Plaats zoeken op de kaart
 - Uitslagen in een Discord-kanaal, via een webhook
 - Inschrijven via een online formulier
@@ -223,4 +230,4 @@ De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eig
 
 De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.
 
-Nog in het echt te testen: iPhone, de kaart, OBS, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen en echte livestreams. Inloggen met Apple zit er niet in.
+Nog in het echt te testen: iPhone, de kaart, OBS, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.
