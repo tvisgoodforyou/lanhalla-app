@@ -44,6 +44,7 @@ type App struct {
 	crossOrigin *http.CrossOriginProtection
 	outside     outside
 	sso         *sso
+	discord     *discord
 	ssoTries    *limiter
 	// How many can upload to the album, or download all of it, at the same time.
 	albumUploads, albumZips chan struct{}
@@ -68,6 +69,7 @@ func New(store *Store, port int, version string) *App {
 		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop, quit: make(chan struct{}),
 		codeTries:    newLimiter(10, 10*time.Minute),
 		sso:          loadSSO(filepath.Join(store.dir, "sso.json")),
+		discord:      loadDiscord(filepath.Join(store.dir, "discord.json"), static),
 		ssoTries:     newLimiter(20, 10*time.Minute),
 		adminTries:   newLimiter(10, 10*time.Minute),
 		profiles:     newLimiter(20, time.Minute),
@@ -79,6 +81,7 @@ func New(store *Store, port int, version string) *App {
 		crossOrigin:  http.NewCrossOriginProtection(),
 		albumUploads: make(chan struct{}, 8), albumZips: make(chan struct{}, 3),
 	}
+	go a.runDiscord(ctx)
 	if err := a.watchAllFood(); err != nil {
 		log.Printf("open food orders: %v", err)
 	}
@@ -237,6 +240,9 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/admin/sso/{provider}", a.owner(a.saveSSO))
 	mux.HandleFunc("DELETE /api/admin/sso/{provider}", a.owner(a.deleteSSO))
 	mux.HandleFunc("POST /api/admin/sso/{provider}/test", a.owner(a.testSSO))
+	mux.HandleFunc("PUT /api/admin/discord", a.owner(a.saveDiscord))
+	mux.HandleFunc("DELETE /api/admin/discord", a.owner(a.deleteDiscord))
+	mux.HandleFunc("POST /api/admin/discord/test", a.owner(a.testDiscord))
 	mux.HandleFunc("POST /api/admin/outside/test", a.owner(a.testOutside))
 	// Every admin.
 	mux.HandleFunc("GET /api/admin/state", a.admin(a.adminState))

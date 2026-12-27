@@ -136,6 +136,7 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	out["owner"] = owner
+	out["discordAnnouncements"] = a.discord.now().Announcements // whoever types one should know
 	if owner {
 		if out["admins"], err = a.store.admins(); err != nil {
 			return err
@@ -143,6 +144,7 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		out["outside"] = a.outsideNow()
 		out["outsidePort"] = a.OutsidePort()
 		out["ssoKeys"] = a.ssoIDs()
+		out["discord"] = a.discordState()
 	} else if co, err := a.store.coAdmin(r); err != nil {
 		return err
 	} else if co != nil {
