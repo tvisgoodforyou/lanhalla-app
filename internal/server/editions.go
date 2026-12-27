@@ -45,6 +45,10 @@ var editionClosers []func(tx *sql.Tx, edition int64) error
 // history of a player show all of it.
 var honourSources []func(s *Store, edition int64) ([]honour, error)
 
+// openDebtsOf counts what is still to be paid in an edition, to warn before it
+// is deleted. Empty as long as nothing keeps costs.
+var openDebtsOf func(s *Store, edition int64) (int, error)
+
 // honour is something a player earned in an edition.
 type honour struct {
 	Player player `json:"player"`
@@ -71,6 +75,20 @@ func (s *Store) editions() ([]edition, error) {
 	return query(s, func(r *sql.Rows, e *edition) error {
 		return r.Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &e.Announcement, &e.Active)
 	}, "SELECT id, name, date_from, date_to, place, announcement, active FROM editions ORDER BY date_from DESC, id DESC")
+}
+
+// editionsForAdmin adds how many debts are open in each edition.
+func (s *Store) editionsForAdmin() ([]edition, error) {
+	list, err := s.editions()
+	if err != nil || openDebtsOf == nil {
+		return list, err
+	}
+	for i := range list {
+		if list[i].Debts, err = openDebtsOf(s, list[i].ID); err != nil {
+			return nil, err
+		}
+	}
+	return list, nil
 }
 
 // joinEdition lets a player take part in the active edition.
@@ -141,23 +159,27 @@ func (a *App) newEdition(w http.ResponseWriter, r *http.Request) error {
 		if total >= maxEditions {
 			return fail(http.StatusConflict, "too_many_items")
 		}
+		// So that a second click cannot start one more.
+		var still bool
+		if err := tx.QueryRow("SELECT EXISTS (SELECT 1 FROM editions WHERE active = 1 AND id = ?)", in.After).Scan(&still); err != nil {
+			return err
+		}
+		if !still {
+			return errChanged
+		}
 		for _, closing := range editionClosers {
 			if err := closing(tx, in.After); err != nil {
 				return err
 			}
 		}
-		// So that a second click cannot start one more.
-		res, err := tx.Exec("UPDATE editions SET active = 0 WHERE active = 1 AND id = ?", in.After)
-		if err != nil {
+		if _, err := tx.Exec("UPDATE editions SET active = 0 WHERE id = ?", in.After); err != nil {
 			return err
-		}
-		if n, _ := res.RowsAffected(); n != 1 {
-			return errChanged
 		}
 		if _, err := tx.Exec("UPDATE matches SET on_stream = 0"); err != nil {
 			return err
 		}
-		if res, err = tx.Exec("INSERT INTO editions (name, date_from, date_to, place) VALUES (?,?,?,?)", in.Name, in.From, in.To, in.Place); err != nil {
+		res, err := tx.Exec("INSERT INTO editions (name, date_from, date_to, place) VALUES (?,?,?,?)", in.Name, in.From, in.To, in.Place)
+		if err != nil {
 			return err
 		}
 		id, err := res.LastInsertId()

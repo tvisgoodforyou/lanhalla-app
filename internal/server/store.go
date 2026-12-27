@@ -218,6 +218,7 @@ type edition struct {
 	Place        string `json:"place"`
 	Announcement string `json:"announcement"`
 	Active       bool   `json:"active"`
+	Debts        int    `json:"debts,omitempty"` // for the organiser
 }
 
 type game struct {
@@ -263,14 +264,15 @@ type match struct {
 }
 
 type ladderRow struct {
-	Pos    int    `json:"pos"`
-	ID     int64  `json:"id"`
-	Name   string `json:"name"`
-	Clan   string `json:"clan,omitempty"`
-	Photo  int64  `json:"photo,omitempty"`
-	Played int    `json:"played"`
-	Won    int    `json:"won"`
-	Points int    `json:"points"`
+	Pos     int    `json:"pos"`
+	ID      int64  `json:"id"`
+	Name    string `json:"name"`
+	Clan    string `json:"clan,omitempty"`
+	Photo   int64  `json:"photo,omitempty"`
+	Deleted bool   `json:"deleted,omitempty"`
+	Played  int    `json:"played"`
+	Won     int    `json:"won"`
+	Points  int    `json:"points"`
 }
 
 func (s *Store) org() (o org, err error) {
@@ -288,6 +290,19 @@ func (s *Store) edition() (*edition, error) {
 		return nil, nil
 	}
 	return &e, err
+}
+
+func (s *Store) editionByID(id int64) (*edition, error) {
+	all, err := s.editions()
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range all {
+		if e.ID == id {
+			return &e, nil
+		}
+	}
+	return nil, errNotFound
 }
 
 func query[T any](s *Store, scan func(*sql.Rows, *T) error, q string, args ...any) ([]T, error) {

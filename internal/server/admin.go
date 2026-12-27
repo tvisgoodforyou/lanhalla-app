@@ -128,6 +128,9 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	out["players"], out["absent"] = players, absent
+	if out["editions"], err = a.store.editionsForAdmin(); err != nil {
+		return err
+	}
 	var token string
 	if err := a.store.db.QueryRow("SELECT screen_token FROM org").Scan(&token); err != nil {
 		return err

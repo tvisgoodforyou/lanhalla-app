@@ -6,6 +6,7 @@ import { aboutView } from './about.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
+import { createHall } from './hall.js';
 import { profileCard } from './profiel.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
@@ -23,6 +24,8 @@ let reconnect = () => {};
 const chat = createChat((unread) => { ui.unread = unread; drawUnread(); });
 // A photo that is open is one step for the back button of the phone.
 const album = createAlbum({ openStep: () => history.pushState({ photo: true }, ''), closeStep: () => history.back() });
+
+const hall = createHall({ matchList, openStep: () => history.pushState({ hall: true }, ''), closeStep: () => history.back() });
 
 const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food') });
 let tools = newTools();
@@ -62,12 +65,14 @@ async function refresh() {
   if (who !== chat.player) {
     chat.login(who);
     album.login(who);
+    hall.login(who);
     tools = newTools(); // nothing of the previous player stays behind
     reconnect();
   } else {
     chat.refresh();
   }
   if (who && ui.tab === 'album') album.refresh();
+  if (who && (ui.tab === 'fame' || ui.tab === 'profile')) hall.refresh();
   if (data && tools[ui.tab]) tools[ui.tab].refresh();
   // Only draw again when something changed, so that an open menu stays open.
   const next = JSON.stringify(data || pub);
@@ -155,7 +160,7 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['fame', 'fame', 'fameHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -166,6 +171,7 @@ function show(tab) {
   ui.clan = null;
   tools[tab]?.open();
   if (tab === 'album') album.refresh();
+  if (tab === 'fame' || tab === 'profile') hall.refresh();
   render();
   scrollTo(0, 0);
 }
@@ -174,15 +180,20 @@ function openMore(id) {
   history.pushState({ more: id }, '');
   show(id);
 }
-addEventListener('popstate', () => { if (data && inMore() && !album.back()) show('more'); });
+addEventListener('popstate', () => { if (data && inMore() && !album.back() && !hall.back()) show('more'); });
 
 function albumView() {
   album.draw();
   return album.el;
 }
 
+function fameView() {
+  hall.draw();
+  return hall.el;
+}
+
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', fame: 'guideFame', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
@@ -197,7 +208,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, fame: fameView, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
@@ -225,6 +236,7 @@ function nowView() {
   const mine = data.matches.filter((m) => mySide(m) && m.status !== 'done');
   const m = mine.find((x) => x.status !== 'planned') || mine[0];
   return [
+    !data.ladders[0].some((r) => r.id === data.me.id) && h('p', { class: 'notice' }, t('notTakingPart')),
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
     data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
@@ -280,9 +292,9 @@ function ladderView() {
 }
 
 function programView() {
-  if (!data.tournaments.length) return matchList();
+  if (!data.tournaments.length) return matchList(data.matches);
   const seg = segmented([['matches', t('matches')], ['tournaments', t('tournaments')]], ui.program, (v) => { ui.program = v; render(); }, 'prog', t('tabProgram'));
-  if (ui.program === 'matches') return [seg, matchList()];
+  if (ui.program === 'matches') return [seg, matchList(data.matches)];
   const tour = data.tournaments.find((x) => x.id === ui.tour) || data.tournaments[0];
   return [seg,
     data.tournaments.length > 1 && h('select', { 'aria-label': t('tournaments'), 'data-k': 'tour', value: String(tour.id), onchange: (e) => { ui.tour = Number(e.target.value); render(); } },
@@ -290,9 +302,9 @@ function programView() {
     h('section', { class: 'tour' }, h('h2', {}, tour.name), h('div', { class: 'sub' }, `${tour.game}, ${shortWhen(tour.startsAt)}`), tournamentView(tour, data.me.id))];
 }
 
-function matchList() {
-  if (!data.matches.length) return h('p', {}, t('noMatches'));
-  return [...groupByDay(data.matches)].map(([day, list]) => h('section', {}, h('h2', {}, dayOf(day)), list.map((m) =>
+function matchList(matches) {
+  if (!matches.length) return h('p', {}, t('noMatches'));
+  return [...groupByDay(matches)].map(([day, list]) => h('section', {}, h('h2', {}, dayOf(day)), list.map((m) =>
     h('div', { class: 'entry' }, h('strong', { class: 'time' }, timeOf(m.startsAt)), h('div', { class: 'grow' },
       h('strong', { class: 'wrap' }, versus(m)),
       h('div', { class: 'sub' }, m.game, m.status === 'done' ? `. ${resultLine(m)}` : m.status === 'planned' ? '' : `. ${t(m.status === 'live' ? 'stLive' : 'stReported')}`),
@@ -308,6 +320,11 @@ function groupByDay(list) {
   return out;
 }
 
+function fameHistory() {
+  hall.draw();
+  return hall.history;
+}
+
 function profileView() {
   const row = data.ladders[0].find((r) => r.id === data.me.id) || { points: 0, played: 0, won: 0 };
   const num = (n, key) => h('div', {}, h('div', { class: 'number' }, String(n)), t(key));
@@ -315,6 +332,7 @@ function profileView() {
     profileCard(data.me, ui, act),
     ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
+    fameHistory(),
     ssoLinks(data.sso, false, ssoRun),
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
     h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),
