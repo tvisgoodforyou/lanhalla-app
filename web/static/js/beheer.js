@@ -1,6 +1,6 @@
 import {
-  api, applyBrand, applyTheme, brandVars, dateRange, errorText, getLang, getTheme, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
-  mount, playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, versus, winnerSide,
+  api, applyBrand, applyTheme, brandVars, dateRange, errorText, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
+  mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
 import { watchURL } from './streams.js';
 
@@ -23,10 +23,13 @@ function chooseLang(l) {
 // ---------- server ----------
 
 async function load() {
-  status = await api('GET', '/api/admin/status');
-  S = null;
-  if (status.loggedIn) {
-    S = await api('GET', '/api/admin/state');
+  // Only replace the old state when the new one is complete: the page may be
+  // drawn again while we wait.
+  const next = await api('GET', '/api/admin/status');
+  const state = next.loggedIn ? await api('GET', '/api/admin/state') : null;
+  status = next;
+  S = state;
+  if (S) {
     applyBrand(S.org);
     if (!store('lang') && S.org.setupDone) setLang(S.org.lang);
     if (!S.addresses.includes(ui.address)) ui.address = S.addresses[0] || '';
@@ -390,8 +393,8 @@ function drawBoard(all) {
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
     h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key))))),
     h('div', { class: 'nav foot' },
-      h('a', { href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener' }, icon('screen'), h('span', {}, t('bigScreen'))),
-      h('button', { 'data-k': 'logout', onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
+      h('a', { href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener', title: t('bigScreen'), 'aria-label': t('bigScreen') }, icon('screen'), h('span', {}, t('bigScreen'))),
+      h('button', { 'data-k': 'logout', title: t('logout'), 'aria-label': t('logout'), onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
   mount(board.matches, matchesView());
   mount(board.ladder, ladderView());
   mount(board.streams, streamsView());
@@ -407,7 +410,8 @@ function drawBoard(all) {
     mount(board.ann, announcementView());
     mount(board.streamForm, streamForm());
     mount(board.prefs, h('h2', {}, t('view')), field('lang', langSelect(getLang(), chooseLang, { id: 'p-lang' })),
-      segmented([['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); render(); }, 'theme', t('view')),
+      h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render), h('div', { class: 'sub' }, t('styleHint'))),
+      h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
       h('div', { class: 'sub' }, 'Lanhalla ' + S.version));
   }
   const now = document.getElementById('ann-now');

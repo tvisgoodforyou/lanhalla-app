@@ -1,6 +1,6 @@
 import {
-  api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, getTheme, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
-  playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, timeOf, versus, winnerSide,
+  api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
+  playerName, resultLine, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { streamList } from './streams.js';
 
@@ -191,8 +191,8 @@ function profileView() {
       h('div', {}, h('h2', {}, playerName(data.me)), h('div', { class: 'sub' }, t('since', { y: data.me.since })))),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
-    h('div', { class: 'stack' }, h('strong', {}, t('view')), segmented(
-      [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); render(); }, 'theme', t('view'))),
+    h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),
+    h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
     h('button', { class: 'btn', onclick: () => act(() => api('POST', '/api/logout', {})) }, t('logout')),
     ui.deleting
       ? h('div', { class: 'stack danger-box', role: 'alert' }, h('div', {}, t('deleteMeSure')), h('div', { class: 'row even' },

@@ -116,16 +116,23 @@ export function applyBrand(org) {
 }
 
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-export const getTheme = () => store('theme') || 'auto';
-export function setTheme(v) {
+const getTheme = () => store('theme') || 'auto';
+function setTheme(v) {
   store('theme', v);
   applyTheme();
 }
+// The style is a choice of each person, kept on their own device.
+const STYLES = ['soft', 'clean', 'arena'];
+export const getStyle = () => (STYLES.includes(store('style')) ? store('style') : STYLES[0]);
 export function applyTheme() {
   const v = getTheme();
+  document.documentElement.dataset.style = getStyle();
   document.documentElement.dataset.theme = v === 'auto' ? (darkQuery.matches ? 'dark' : 'light') : v;
 }
 darkQuery.addEventListener('change', applyTheme);
+
+export const stylePicker = (after) => segmented(STYLES.map((v) => [v, t('style_' + v)]), getStyle(), (v) => { store('style', v); applyTheme(); after(); }, 'style', t('style'));
+export const themePicker = (after) => segmented([['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); after(); }, 'theme', t('brightness'));
 
 // Browsers can refuse to store anything; the app then simply forgets.
 export function store(key, value) {
