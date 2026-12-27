@@ -20,7 +20,7 @@ export function createChat(onUnread) {
   const self = { el, player: 0, login, refresh, online };
   let list = null; // chats, people and blocked players
   let open = null; // the chat on screen: { id, chat, messages, more, ... }
-  let view = 'list'; // list, new, chat or info
+  let view = 'list'; // list, new, group, chat or info
   let offline = false;
   let error = '';
   const drafts = new Map();
@@ -66,10 +66,11 @@ export function createChat(onUnread) {
     const fresh = await api('GET', '/api/chats');
     if (who !== self.player) return;
     const changed = JSON.stringify(fresh) !== JSON.stringify(list);
+    const alone = list && !list.people.length; // nothing typed yet, so it may be drawn again
     list = fresh;
     onUnread(list.chats.reduce((n, c) => n + c.unread, 0));
     if (open) await loadChat();
-    if (changed && (view === 'list' || !el.firstChild)) draw();
+    if (changed && (view === 'list' || !el.firstChild || (alone && (view === 'new' || view === 'group')))) draw();
   }
 
   async function loadChat() {
@@ -116,7 +117,7 @@ export function createChat(onUnread) {
   // ---------- moving around ----------
 
   // The back button of the phone goes one screen back instead of leaving.
-  const parent = { new: 'list', chat: 'list', info: 'chat' };
+  const parent = { new: 'list', group: 'list', chat: 'list', info: 'chat' };
   function go(to) {
     view = to;
     history.pushState({ chat: to }, '');
@@ -138,7 +139,7 @@ export function createChat(onUnread) {
     const from = view;
     open = { id, reply: null, edit: null, file: null };
     view = 'chat';
-    if (from === 'new') history.replaceState({ chat: 'chat' }, '');
+    if (from === 'new' || from === 'group') history.replaceState({ chat: 'chat' }, '');
     else history.pushState({ chat: 'chat' }, '');
     error = '';
     draw();
@@ -167,7 +168,7 @@ export function createChat(onUnread) {
   function draw() {
     setOpen();
     if (!list) return;
-    const screen = { list: listView, new: newView, chat: chatView, info: infoView }[view];
+    const screen = { list: listView, new: newView, group: groupView, chat: chatView, info: infoView }[view];
     mount(el, screen(), h('p', { class: 'notice chat-offline', role: 'status', hidden: !offline }, t('offline')));
     if (view === 'chat') drawMessages(true);
   }
@@ -178,7 +179,8 @@ export function createChat(onUnread) {
 
   function listView() {
     return h('div', { class: 'chat-list' }, errorBox(),
-      h('button', { class: 'btn primary', 'data-k': 'new', onclick: () => go('new') }, t('chatNew')),
+      h('div', { class: 'stack' }, h('button', { class: 'btn primary', 'data-k': 'new', onclick: () => go('new') }, t('chatNew')),
+        h('button', { class: 'btn', 'data-k': 'group', onclick: () => go('group') }, icon('players'), t('chatNewGroup'))),
       list.chats.length ? h('ul', { class: 'chat-rows' }, list.chats.map((c) => h('li', {},
         h('button', { class: 'chat-row', 'data-k': 'chat' + c.id, onclick: () => openChat(c.id) }, letter(title(c)),
           h('span', { class: 'grow' }, h('strong', { class: 'chat-cut' }, title(c)), h('span', { class: 'chat-cut sub' }, c.last ? lastLine(c) : '')),
@@ -197,21 +199,31 @@ export function createChat(onUnread) {
       h('input', { type: 'checkbox', onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); } }), p.name)));
   }
 
+  const reachable = () => list.people.filter((p) => !isBlocked(p.id));
+
   function newView() {
-    const picked = new Set();
-    const people = list.people.filter((p) => !isBlocked(p.id));
-    const name = h('input', { id: 'group-name', maxlength: '40', required: true, autocomplete: 'off' });
+    const people = reachable();
     return [head(h('h2', {}, t('chatNew'))), h('div', { class: 'chat-page' }, errorBox(),
       people.length ? h('ul', { class: 'chat-rows' }, people.map((p) => h('li', {}, h('button', {
         class: 'chat-row', onclick: () => act(async () => openChat((await api('POST', '/api/chats/direct', { player: p.id })).id)),
-      }, letter(p.name), h('strong', { class: 'grow chat-cut' }, p.name))))) : h('p', { class: 'sub' }, t('chatNobody')),
-      people.length > 0 && h('form', { class: 'stack chat-box', onsubmit: (e) => {
-        e.preventDefault();
-        act(async () => openChat((await api('POST', '/api/chats/group', { name: name.value, players: [...picked] })).id));
-      } }, h('h2', {}, t('chatNewGroup')), h('label', { for: 'group-name' }, t('chatGroupName')), name,
-      peopleChecks(people, picked), h('button', { class: 'btn primary' }, t('chatMakeGroup'))),
+      }, letter(p.name), h('strong', { class: 'grow chat-cut' }, p.name))))) : h('p', { class: 'notice' }, t('chatNobody')),
       list.blocked.length > 0 && h('section', { class: 'stack' }, h('h2', {}, t('chatBlocked')), list.blocked.map((id) =>
         h('div', { class: 'row spread' }, nameOf(id), h('button', { class: 'btn small-btn', onclick: () => block(id, false) }, t('chatUnblock'))))))];
+  }
+
+  function groupView() {
+    const picked = new Set();
+    const people = reachable();
+    const name = h('input', { id: 'group-name', maxlength: '40', required: true, autocomplete: 'off' });
+    const checks = peopleChecks(people, picked);
+    const everyone = () => checks.querySelectorAll('input').forEach((x) => { if (!x.checked) x.click(); });
+    return [head(h('h2', {}, t('chatNewGroup'))), h('div', { class: 'chat-page' }, errorBox(), people.length
+      ? h('form', { class: 'stack', onsubmit: (e) => {
+        e.preventDefault();
+        act(async () => openChat((await api('POST', '/api/chats/group', { name: name.value, players: [...picked] })).id));
+      } }, h('p', { class: 'sub' }, t('chatGroupHint')), h('label', { for: 'group-name' }, t('chatGroupName')), name, checks,
+      h('button', { type: 'button', class: 'btn', onclick: everyone }, t('chatEveryone')), h('button', { class: 'btn primary' }, t('chatMakeGroup')))
+      : h('p', { class: 'notice' }, t('chatNobody')))];
   }
 
   async function block(id, on) {
