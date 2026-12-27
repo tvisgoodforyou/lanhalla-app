@@ -42,6 +42,7 @@ jobs:
         timeout-minutes: 2
         run: |
           dist/lanhalla/lanhalla.exe -no-browser -data "$RUNNER_TEMP/data met spatie" &
+          SERVER=$!
           for i in 1 2 3 4 5 6 7 8 9 10; do curl -sf http://127.0.0.1:8420/api/public && break; sleep 1; done
           curl -sf http://localhost:8420/api/admin/status | grep '"passwordSet":false'
           J='Content-Type: application/json'
@@ -65,7 +66,7 @@ jobs:
           curl -s --max-time 1 "${PAGE}open" || true # a page that opens and closes
           wait $PROGRAM # it stops by itself when its page is closed
           curl -sf -b "$RUNNER_TEMP/c" -H "$J" -d '{}' http://localhost:8420/api/admin/quit
-          wait $! # fails when the program does not stop, or stops with an error
+          wait $SERVER # fails when the program does not stop, or stops with an error
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: lanhalla-windows
