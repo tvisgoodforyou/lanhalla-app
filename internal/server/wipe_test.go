@@ -44,6 +44,17 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	tank.call(200, "POST", "/api/draws", m{"kind": "pick", "title": "GEHEIMwiel", "players": ids, "options": []string{}, "teams": 0})
 	tank.call(200, "POST", "/api/food", m{"title": "GEHEIMfriet", "minutes": 30, "menu": []string{"GEHEIMsaus"}})
 	tank.call(200, "PUT", "/api/food/1/line", m{"item": "GEHEIMsnack", "qty": 2})
+	noor.call(200, "POST", "/api/shame", m{"about": ids[1], "text": "GEHEIMblunder"})
+	tank.call(200, "PUT", "/api/shame/1/laugh", m{"on": true})
+	tank.call(200, "PUT", "/api/shame/off", m{"on": true})
+	for _, a := range []m{{"preset": "mvp", "title": ""}, {"preset": "", "title": "GEHEIMaward"}} {
+		admin.call(200, "POST", "/api/admin/awards", a)
+	}
+	admin.call(200, "PUT", "/api/admin/awards/state", m{"state": "voting"})
+	noor.call(200, "PUT", "/api/awards/1/vote", m{"player": ids[1]})
+	if _, err := s.db.Exec("INSERT INTO award_winners (award_id, player_id) VALUES (2, ?)", ids[0]); err != nil { // votes and winners are never there together
+		t.Fatal(err)
+	}
 	token := admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string)
 
 	// Every table must hold something first, or this test proves nothing.

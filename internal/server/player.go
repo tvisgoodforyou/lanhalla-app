@@ -135,6 +135,11 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 	if out["album"], err = a.store.albumSummary(); err != nil {
 		return err
 	}
+	if e := out["edition"].(*edition); e != nil {
+		if out["awards"], err = a.store.awardNews(e.ID, p.ID); err != nil {
+			return err
+		}
+	}
 	return writeJSON(w, http.StatusOK, out)
 }
 
@@ -162,6 +167,9 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 	delete(out, "streams") // the links are for players, not for a screen
 	if e := out["edition"].(*edition); e != nil {
 		if out["draw"], err = a.store.screenDraw(e.ID); err != nil {
+			return err
+		}
+		if out["award"], err = a.store.screenAward(e.ID); err != nil {
 			return err
 		}
 	}
@@ -211,6 +219,9 @@ func (s *Store) deletePlayer(id int64) error {
 			}
 		}
 		if err := deleteToolsOf(tx, id); err != nil {
+			return err
+		}
+		if err := deleteAwardsOf(tx, id); err != nil {
 			return err
 		}
 		if err := leaveTournaments(tx, id); err != nil {
