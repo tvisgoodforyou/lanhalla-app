@@ -109,11 +109,15 @@ func (a *App) party() (map[string]any, []match, error) {
 		if streams, err = a.store.streams(e.ID, false); err != nil {
 			return nil, nil, err
 		}
-		if food, err = a.store.openFoodRounds(e.ID); err != nil {
-			return nil, nil, err
+		if !o.off("food") {
+			if food, err = a.store.openFoodRounds(e.ID); err != nil {
+				return nil, nil, err
+			}
 		}
-		if tournaments, err = a.store.tournaments(e.ID); err != nil {
-			return nil, nil, err
+		if !o.off("tournaments") {
+			if tournaments, err = a.store.tournaments(e.ID); err != nil {
+				return nil, nil, err
+			}
 		}
 	}
 	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0)}
@@ -124,11 +128,23 @@ func (a *App) party() (map[string]any, []match, error) {
 }
 
 func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
-	out, _, err := a.party()
+	out, matches, err := a.party()
 	if err != nil {
 		return err
 	}
 	out["me"] = p
+	e := out["edition"].(*edition)
+	o := out["org"].(org)
+	if e != nil && !o.off("bingo") {
+		if out["bingo"], err = a.store.bingoNow(e.ID, p.ID); err != nil {
+			return err
+		}
+	}
+	if !o.off("eggs") {
+		if out["eggs"], err = a.eggs(p, e, matches); err != nil {
+			return err
+		}
+	}
 	if out["sso"], err = a.linked(r, "player_id", p.ID); err != nil {
 		return err
 	}
@@ -160,8 +176,14 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	delete(out, "streams") // the links are for players, not for a screen
-	if e := out["edition"].(*edition); e != nil {
+	e, o := out["edition"].(*edition), out["org"].(org)
+	if e != nil && !o.off("wheel") {
 		if out["draw"], err = a.store.screenDraw(e.ID); err != nil {
+			return err
+		}
+	}
+	if e != nil && !o.off("bingo") {
+		if out["bingo"], err = a.store.screenBingo(e.ID); err != nil {
 			return err
 		}
 	}
@@ -179,7 +201,8 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 }
 
 // deletePlayer erases the name, the clan tag, the photo, the code, the sessions,
-// the chat messages, the album items and the food orders. Finished matches stay,
+// the chat messages, the album items, the food orders, the bingo card and the
+// achievements. Finished matches stay,
 // without the name, so that the scores of others remain right. Matches that are
 // not finished cannot be played any more and disappear, except in a tournament:
 // there the opponent wins.
@@ -214,6 +237,12 @@ func (s *Store) deletePlayer(id int64) error {
 			return err
 		}
 		if _, err := tx.Exec("DELETE FROM edition_players WHERE player_id = ?", id); err != nil {
+			return err
+		}
+		if err := deleteBingoOf(tx, id); err != nil {
+			return err
+		}
+		if err := deleteEggsOf(tx, id); err != nil {
 			return err
 		}
 		if err := leaveTournaments(tx, id); err != nil {
