@@ -137,7 +137,9 @@ func TestCoAdminRights(t *testing.T) {
 	for _, c := range []*client{co, here} {
 		for _, r := range [][2]string{{"DELETE", "/api/admin/party"}, {"DELETE", "/api/admin/players/1"}, {"POST", "/api/admin/players/1/code"},
 			{"POST", "/api/admin/admins"}, {"POST", "/api/admin/admins/1/code"}, {"DELETE", "/api/admin/admins/1"},
-			{"PUT", "/api/admin/outside"}, {"POST", "/api/admin/outside/test"}} {
+			{"PUT", "/api/admin/outside"}, {"POST", "/api/admin/outside/test"}, {"GET", "/api/admin/backups"}, {"POST", "/api/admin/backups"},
+			{"PUT", "/api/admin/backup-folder"}, {"PUT", "/api/admin/backup-upload"}, {"POST", "/api/admin/backup-upload/restore"},
+			{"GET", "/api/admin/backups/x"}, {"POST", "/api/admin/backups/x/restore"}} {
 			if got := c.call(403, r[0], r[1], m{"name": "Winter"})["error"]; got != "only_owner" {
 				t.Errorf("%s %s: %v", r[0], r[1], got)
 			}
@@ -251,5 +253,27 @@ func TestOutsideDoor(t *testing.T) {
 	}
 	if b, err := os.ReadFile(a.outsideFile()); err != nil || !strings.Contains(string(b), `"on":false`) {
 		t.Errorf("saved %s, %v", b, err)
+	}
+}
+
+// A backup must not carry a login of another admin, and putting one back ends
+// the logins of now.
+func TestBackupEndsCoAdminLogins(t *testing.T) {
+	a, h, admin, _, _ := openParty(t)
+	co := atHome(t, h, "203.0.113.5")
+	coAdmin(t, admin, co, "Mede")
+	co.call(200, "GET", "/api/admin/state", nil)
+	name, err := a.backups.make()
+	if err != nil {
+		t.Fatal(err)
+	}
+	admin.call(200, "POST", "/api/admin/backups/"+name+"/restore", m{})
+	co.call(401, "GET", "/api/admin/state", nil)
+	var admins, logins int
+	if err := a.store.db.QueryRow("SELECT (SELECT COUNT(*) FROM admins), (SELECT COUNT(*) FROM admin_sessions)").Scan(&admins, &logins); err != nil {
+		t.Fatal(err)
+	}
+	if admins != 1 || logins != 0 {
+		t.Errorf("%d admins and %d logins after putting back", admins, logins)
 	}
 }

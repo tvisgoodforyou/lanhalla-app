@@ -20,8 +20,16 @@ func (a *App) deleteParty(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	a.backups.mu.Lock()
+	defer a.backups.mu.Unlock()
 	if err := a.store.wipe(name); err != nil {
 		return err
+	}
+	// From here on the party is gone, so problems only leave a warning.
+	a.backups.setProblem("")
+	if err := a.backups.forget(); err != nil {
+		log.Printf("deleting old backups: %v", err)
+		a.backups.setProblem("backup_left")
 	}
 	return a.done(w)
 }
@@ -75,7 +83,7 @@ func (s *Store) wipe(name string) error {
 			log.Printf("cleaning up after deleting a LAN party: %v", err)
 		}
 	}
-	return nil
+	return s.clearFiles(nil)
 }
 
 func tableNames(tx *sql.Tx) ([]string, error) {

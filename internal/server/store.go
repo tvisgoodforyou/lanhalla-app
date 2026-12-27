@@ -11,10 +11,11 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-// Store keeps everything in one SQLite file on the organiser's PC.
+// Store keeps everything in one SQLite file on the organiser's PC, with big
+// files in a folder next to it.
 type Store struct {
-	db  *sql.DB
-	dir string // the folder of that file
+	db        *sql.DB
+	path, dir string
 }
 
 // Each entry upgrades the database by one version. Never change an entry that
@@ -101,17 +102,12 @@ func OpenStore(path string) (*Store, error) {
 		return nil, err
 	}
 	q := url.Values{"_pragma": {"foreign_keys(1)", "journal_mode(WAL)", "synchronous(FULL)", "busy_timeout(5000)", "secure_delete(1)"}}
-	p := filepath.ToSlash(abs)
-	if p[0] != '/' {
-		p = "/" + p // file:///C:/...
-	}
-	u := url.URL{Scheme: "file", Path: p, RawQuery: q.Encode()}
-	db, err := sql.Open("sqlite", u.String())
+	db, err := sql.Open("sqlite", dbURL(abs, q.Encode()))
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	s := &Store{db: db, dir: filepath.Dir(abs)}
+	s := &Store{db: db, path: abs, dir: filepath.Dir(abs)}
 	if err := s.migrate(); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("database: %w", err)
