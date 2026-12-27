@@ -8,6 +8,8 @@ LANHALLA
 5. Klaar? Klik in het beheer op Instellingen, "Lanhalla afsluiten", of sluit
    het zwarte venster. Enkel de browser sluiten stopt Lanhalla niet.
 
+Alle mogelijkheden in beeld? Open index.html in de map in-beeld.
+
 Kan een telefoon niet verbinden?
 - De telefoon moet op dezelfde wifi zitten als deze pc, geen gastnetwerk.
 - Zet het netwerk van deze pc in Windows op "Prive".
@@ -92,6 +94,8 @@ Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
 4. Keep the black window open during the LAN party.
 5. Done? In the management page, open Settings and click "Stop Lanhalla", or
    close the black window. Closing only the browser does not stop Lanhalla.
+
+Everything in pictures (in Dutch)? Open index.html in the folder in-beeld.
 
 Letting people sign up in advance
 Go to Players > Signing up in advance. You approve everyone.
