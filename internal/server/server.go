@@ -31,6 +31,7 @@ type App struct {
 	hub         *hub
 	moments     *moments
 	lights      *lights
+	cast        *cast
 	backups     *backups
 	stop        context.CancelFunc
 	quit        chan struct{}
@@ -112,6 +113,8 @@ func New(store *Store, port int, version string) *App {
 	a.background.Go(func() { a.moments.run(ctx, a.hub.server) })
 	a.background.Go(func() { a.lights.run(ctx) })
 	a.background.Go(func() { a.runDiscord(ctx) })
+	a.cast = loadCast(a.castFile(), port+10, a.hub.changed)
+	go a.runCast(ctx)
 	return a
 }
 
@@ -124,6 +127,10 @@ func (a *App) Shutdown() {
 	select { // puts the lamps back when a light show is on
 	case <-done:
 	case <-time.After(6 * time.Second):
+	}
+	select { // stops MediaMTX when the game view is on
+	case <-a.cast.done:
+	case <-time.After(5 * time.Second):
 	}
 	a.outside.mu.Lock()
 	defer a.outside.mu.Unlock()
@@ -261,6 +268,7 @@ func (a *App) Handler() http.Handler {
 	a.pushRoutes(mux)
 	a.lightRoutes(mux)
 	a.signupRoutes(mux)
+	a.castRoutes(mux)
 
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))
@@ -352,7 +360,7 @@ func (a *App) Handler() http.Handler {
 		a.serveFile(w, r, "beheer.html", http.StatusOK)
 	})
 	mux.HandleFunc("GET /scherm", a.page("scherm.html"))
-	for _, view := range []string{"ladder", "match", "straks"} {
+	for _, view := range []string{"ladder", "match", "straks", "spel"} {
 		mux.HandleFunc("GET /obs/"+view, a.page("obs.html"))
 	}
 	mux.HandleFunc("GET /static/{file...}", func(w http.ResponseWriter, r *http.Request) {

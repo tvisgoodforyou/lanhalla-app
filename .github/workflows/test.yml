@@ -22,14 +22,21 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      - name: MediaMTX, for the game view
+        run: |
+          curl -sSfL -o mediamtx.zip https://github.com/bluenviron/mediamtx/releases/download/v1.23.0/mediamtx_v1.23.0_windows_amd64.zip
+          echo "4bd2a2d5347c9644faa1479aacfb6bd7d376870f4b27a60de829ac8d3c5a1534  mediamtx.zip" | sha256sum -c -
+          mkdir -p dist/lanhalla/spelbeeld
+          unzip -q -j mediamtx.zip mediamtx.exe LICENSE -d dist/lanhalla/spelbeeld
+          mv dist/lanhalla/spelbeeld/LICENSE dist/lanhalla/spelbeeld/LICENSE-MediaMTX.txt
       - name: Test
-        run: go vet ./... && go test ./...
+        run: LANHALLA_MEDIAMTX="$PWD/dist/lanhalla/spelbeeld/mediamtx.exe" sh -c 'go vet ./... && go test ./...'
       - name: Known vulnerabilities
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - name: Build
         run: |
-          mkdir -p dist/lanhalla
           go build -trimpath -ldflags "-s -w -X main.version=1.0.0" -o dist/lanhalla/lanhalla.exe .
+          go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/lanhalla/spelbeeld/spelbeeld.exe ./cmd/spelbeeld
           cp -r packaging/. docs/in-beeld dist/lanhalla/
       - name: Start and stop the program
         timeout-minutes: 2
@@ -39,6 +46,21 @@ jobs:
           curl -sf http://localhost:8420/api/admin/status | grep '"passwordSet":false'
           J='Content-Type: application/json'
           curl -sf -c "$RUNNER_TEMP/c" -H "$J" -d '{"password":"only for this test"}' http://localhost:8420/api/admin/password
+          admin() { curl -sf -b "$RUNNER_TEMP/c" -H "$J" "$@"; }
+          # A player downloads the program for the game view and opens it.
+          admin -X PUT -d '{"on":true}' http://localhost:8420/api/admin/cast
+          for i in 1 2 3 4 5 6 7 8 9 10; do admin http://localhost:8420/api/admin/state | grep -q '"running":true' && break; sleep 1; done
+          admin http://localhost:8420/api/admin/state | grep -q '"running":true'
+          CODE=$(admin -d '{"name":"Test"}' http://localhost:8420/api/admin/players | sed 's/.*"code":"\([^"]*\)".*/\1/')
+          curl -sf -c "$RUNNER_TEMP/p" -H "$J" -d "{\"code\":\"$CODE\"}" http://127.0.0.1:8420/api/login > /dev/null
+          curl -sf -b "$RUNNER_TEMP/p" -o "$RUNNER_TEMP/spelbeeld.exe" http://127.0.0.1:8420/api/cast/program
+          LANHALLA_NO_BROWSER=1 "$RUNNER_TEMP/spelbeeld.exe" > "$RUNNER_TEMP/out.txt" &
+          PROGRAM=$!
+          sleep 3
+          PAGE=$(sed -n 's/^Lanhalla spelbeeld: //p' "$RUNNER_TEMP/out.txt" | tr -d '\r')
+          curl -sf "${PAGE}ticket" | grep '"name":"Test"'
+          curl -s --max-time 1 "${PAGE}open" || true # a page that opens and closes
+          wait $PROGRAM # it stops by itself when its page is closed
           curl -sf -b "$RUNNER_TEMP/c" -H "$J" -d '{}' http://localhost:8420/api/admin/quit
           wait $! # fails when the program does not stop, or stops with an error
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

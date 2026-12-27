@@ -145,6 +145,7 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 	if out["push"], err = a.pushInfo(r); err != nil {
 		return err
 	}
+	out["cast"] = a.castMe(r, p.ID)
 	if out["album"], err = a.store.albumSummary(); err != nil {
 		return err
 	}
@@ -187,6 +188,9 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 	e, o := out["edition"].(*edition), out["org"].(org)
 	if e != nil {
 		e.Pin = nil // for players too
+		if out["cast"], err = a.castScreen(e.ID); err != nil {
+			return err
+		}
 	}
 	if e != nil && !o.off("awards") {
 		if out["award"], err = a.store.screenAward(e.ID); err != nil {

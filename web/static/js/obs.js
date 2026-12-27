@@ -1,7 +1,8 @@
-// Pages for OBS Studio: /obs/ladder, /obs/match and /obs/straks. They have no
-// background, so the game stays visible. When the connection drops they keep
-// what they show: an error does not belong in a stream.
+// Pages for OBS Studio: /obs/ladder, /obs/match, /obs/straks, and /obs/spel with
+// the game view. They have no background, so the game stays visible. When the
+// connection drops they keep what they show: an error does not belong in a stream.
 import { api, applyBrand, errorText, h, hasScore, live, loadTexts, logo, mount, playerName, setLang, sideName, t, timeOf, versus } from './common.js';
+import { createGameView } from './spelbeeld.js';
 
 const app = document.getElementById('app');
 const view = location.pathname.split('/').pop();
@@ -17,6 +18,8 @@ function streamMatch(matches) {
   return matches.find(playing) || (picked && picked.status === 'done' ? picked : null);
 }
 
+const game = view === 'spel' && createGameView({ token, sound: true });
+
 const views = {
   ladder({ ladders }) {
     const rows = ladders[0].slice(0, 5);
@@ -31,6 +34,10 @@ const views = {
     const middle = hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : over ? '' : t('vs');
     return h('div', { class: 'obs-match' }, h('div', { class: 'obs-duel' }, side(m.a, 'a'), middle && h('div', { class: 'obs-score' }, middle), side(m.b, 'b')),
       over && h('div', { class: 'obs-winner cut' }, t('wins', { x: sideName(m.winner === 'a' ? m.a : m.b) })));
+  },
+  spel({ cast }) {
+    game.show(cast.shown);
+    return null;
   },
   straks({ org, edition, matches }) {
     const next = matches.find((m) => m.status === 'planned');

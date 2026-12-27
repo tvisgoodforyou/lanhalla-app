@@ -14,7 +14,8 @@ Stand van versie 1.0.0.
 
 Probeer dit zelf even uit voor je erop rekent:
 
-SPELBEELD_HIER
+- Het spelbeeld van spelers: een venster delen op een echte Windows-pc, met echte spellen en hun anti-cheat. Probeer elk spel uit voor de lanparty.
+- Uitzenden via OBS naar Twitch en YouTube tegelijk
 - iPhone en iPad
 - OBS Studio
 - Van thuis uit, via een echte tunnel van Cloudflare

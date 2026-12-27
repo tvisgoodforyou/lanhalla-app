@@ -6,7 +6,7 @@ The first full release. Your data from an earlier test version stays: stop Lanha
 
 New since the last test version:
 
-SPELBEELD_HIER
+- **The game view of players**: players share the window of their game with a small program that needs no installation. Lanhalla shows one player, or two next to each other, on the big screen and in OBS, and switches by itself. One broadcast from OBS can go to Twitch and YouTube at the same time.
 - **Signing up in advance**: through a link with approval and a waiting list, or with a list from an online form.
 - **Streams on Twitch**, next to YouTube, and several at once. Up to four together on the big screen.
 - **Light show with Google Home**: the page explains how lamps from Google Home can join in.
