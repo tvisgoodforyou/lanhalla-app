@@ -109,11 +109,15 @@ func (a *App) party() (map[string]any, []match, error) {
 		if streams, err = a.store.streams(e.ID, false); err != nil {
 			return nil, nil, err
 		}
-		if food, err = a.store.openFoodRounds(e.ID); err != nil {
-			return nil, nil, err
+		if !o.off("food") {
+			if food, err = a.store.openFoodRounds(e.ID); err != nil {
+				return nil, nil, err
+			}
 		}
-		if tournaments, err = a.store.tournaments(e.ID); err != nil {
-			return nil, nil, err
+		if !o.off("tournaments") {
+			if tournaments, err = a.store.tournaments(e.ID); err != nil {
+				return nil, nil, err
+			}
 		}
 	}
 	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0)}
@@ -160,7 +164,7 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	delete(out, "streams") // the links are for players, not for a screen
-	if e := out["edition"].(*edition); e != nil {
+	if e := out["edition"].(*edition); e != nil && !out["org"].(org).off("wheel") {
 		if out["draw"], err = a.store.screenDraw(e.ID); err != nil {
 			return err
 		}
