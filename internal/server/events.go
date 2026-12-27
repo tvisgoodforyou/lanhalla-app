@@ -19,6 +19,7 @@ const (
 type hub struct {
 	mu     sync.Mutex
 	subs   map[*listener]bool
+	server chan struct{} // for the server itself: see moments.go
 	closed chan struct{}
 	once   sync.Once
 }
@@ -32,12 +33,13 @@ type listener struct {
 }
 
 func newHub() *hub {
-	return &hub{subs: map[*listener]bool{}, closed: make(chan struct{})}
+	return &hub{subs: map[*listener]bool{}, server: make(chan struct{}, 1), closed: make(chan struct{})}
 }
 
 func (h *hub) changed() {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	poke(h.server)
 	for l := range h.subs {
 		poke(l.changed)
 	}

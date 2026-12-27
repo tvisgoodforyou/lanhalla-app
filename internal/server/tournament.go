@@ -133,14 +133,23 @@ type tournamentView struct {
 	tourPlan
 }
 
-func (s *Store) tournaments(edition int64) ([]tournamentView, error) {
-	ts, err := loadTournaments(s.db, "t.edition_id = ?", edition)
+func (s *Store) tournaments(edition int64) (out []tournamentView, err error) {
+	err = s.tx(func(tx *sql.Tx) error {
+		out, err = loadTournamentViews(tx, edition)
+		return err
+	})
+	return
+}
+
+// loadTournamentViews needs a transaction, for teams that fit with the matches.
+func loadTournamentViews(tx *sql.Tx, edition int64) ([]tournamentView, error) {
+	ts, err := loadTournaments(tx, "t.edition_id = ?", edition)
 	if err != nil {
 		return nil, err
 	}
 	out := make([]tournamentView, len(ts))
 	for i, t := range ts {
-		ms, err := loadTourMatches(s.db, t.ID)
+		ms, err := loadTourMatches(tx, t.ID)
 		if err != nil {
 			return nil, err
 		}

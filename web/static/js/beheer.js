@@ -5,6 +5,7 @@ import {
 import { aboutView } from './about.js';
 import { createAwards } from './awards.js';
 import { backupsView, fromFile } from './backups.js';
+import { discordForm, discordSetup } from './discord.js';
 import { albumRules, createAlbum } from './album.js';
 import { matchLabel } from './toernooi.js';
 import { createTournaments } from './toernooi-beheer.js';
@@ -38,7 +39,7 @@ const food = createFood('/api/admin/food', { canSplit: () => partOn(S.org, 'cost
 const bingo = createBingoAdmin('/api/admin/bingo', () => S.org.lang);
 const awards = createAwards('/api/admin/awards');
 const shame = createShame('/api/admin/shame');
-const ui = { group: 'lan', extra: 'wheel', home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' } }; // step 0 is the management page, or the main menu when there is no LAN party
+const ui = { group: 'lan', extra: 'wheel', home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' }, discord: discordForm() }; // step 0 is the management page, or the main menu when there is no LAN party
 let draft = null; // what is typed in the wizard
 
 function chooseLang(l) {
@@ -522,7 +523,7 @@ const editions = createEditions({ get: () => S, isOn: (part) => partOn(S.org, pa
   h('div', { class: 'time' }, shortWhen(m.startsAt)), h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, m.status === 'done' ? resultLine(m) : versus(m)), h('div', { class: 'sub' }, matchInfo(m)))))) });
 
 const box = (cls = 'stack') => h('section', { class: cls });
-const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), editions: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
+const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), editions: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), discord: box('panel stack'), backups: box('panel stack') });
 const line = (title, hint, key, label, onclick, cls = '') => h('section', { class: 'panel row spread' },
   h('div', { class: 'grow' }, h('h2', {}, t(title)), h('div', { class: 'sub' }, t(hint))), h('button', { class: 'btn ' + cls, 'data-k': key, onclick }, t(label)));
 
@@ -535,6 +536,7 @@ const settingsGroups = () => {
       party && board.editions, party && board.games, board.parts,
       party && S.owner && line(S.editions.length > 1 ? 'deleteAll' : 'deleteLan', S.editions.length > 1 ? 'deleteAllHint' : 'deleteLanHint', 'wipe', 'remove', deleteLan, 'danger')]],
     ['access', 'groupAccess', [S.owner && board.admins, S.owner && board.outside, (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso]],
+    ['links', 'groupLinks', [S.owner && board.discord]],
     ['general', 'groupGeneral', [board.prefs, S.owner && board.backups,
       party && line('guide', 'guideHint', 'guide', 'guideStart', guide),
       party && S.owner && line('quit', 'quitHint', 'quit', 'quitYes', quit),
@@ -601,6 +603,7 @@ let playersKey = '';
 let adminsKey = '';
 let backupsKey = '';
 let ssoKey = '';
+let discordKey = '';
 function drawBoard(all) {
   drawSettings(all);
   if (!board.side) return; // the settings in the main menu
@@ -640,6 +643,8 @@ function drawBoard(all) {
   }
   const now = document.getElementById('ann-now');
   if (now) now.textContent = S.edition.announcement ? t('shownNow', { x: S.edition.announcement }) : t('annHint');
+  const discord = document.getElementById('ann-discord');
+  if (discord) discord.hidden = !S.discordAnnouncements;
 }
 
 function drawSettings(all) {
@@ -661,6 +666,9 @@ function drawSettings(all) {
   const sk = JSON.stringify([S.ssoKeys, S.sso, S.outside, ui.ssoForm.name, ui.sso, ui.copied, getLang()]);
   if (all || sk !== ssoKey) mount(board.sso, S.owner ? ssoOwnerView() : [ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)), ssoLinks(S.sso || {}, true, ssoRun)]);
   ssoKey = sk;
+  const dk = JSON.stringify([S.discord, ui.discord.replace, getLang()]);
+  if (S.owner && (all || dk !== discordKey)) mount(board.discord, discordSetup({ now: S.discord, form: ui.discord, act, redraw: () => drawBoard(false), runTest }));
+  discordKey = dk;
   if (all) {
     mount(board.prefs, h('h2', {}, t('view')), field('lang', langSelect(getLang(), chooseLang, { id: 'p-lang' })),
       h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render), h('div', { class: 'sub' }, t('styleHint'))),
@@ -854,6 +862,7 @@ function announcementView() {
   return [h('h2', {}, h('label', { for: 'ann' }, t('announcement'))),
     h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send(input.value); } }, input,
       h('div', { class: 'row' }, h('button', { class: 'btn primary' }, t('sendAll')), h('button', { class: 'btn', type: 'button', onclick: () => send('') }, t('clear')))),
+    h('p', { class: 'notice', id: 'ann-discord', hidden: true }, t('discordAnnNow')),
     h('div', { class: 'sub wrap', id: 'ann-now', role: 'status' }, '')];
 }
 

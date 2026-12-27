@@ -29,6 +29,7 @@ type App struct {
 	port        int
 	version     string
 	hub         *hub
+	moments     *moments
 	backups     *backups
 	stop        context.CancelFunc
 	quit        chan struct{}
@@ -45,6 +46,7 @@ type App struct {
 	crossOrigin *http.CrossOriginProtection
 	outside     outside
 	sso         *sso
+	discord     *discord
 	ssoTries    *limiter
 	push        *pusher
 	texts       map[string][]string
@@ -73,6 +75,7 @@ func New(store *Store, port int, version string) *App {
 		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop, quit: make(chan struct{}),
 		codeTries:    newLimiter(10, 10*time.Minute),
 		sso:          loadSSO(filepath.Join(store.dir, "sso.json")),
+		discord:      loadDiscord(filepath.Join(store.dir, "discord.json"), static),
 		ssoTries:     newLimiter(20, 10*time.Minute),
 		adminTries:   newLimiter(10, 10*time.Minute),
 		profiles:     newLimiter(20, time.Minute),
@@ -93,6 +96,11 @@ func New(store *Store, port int, version string) *App {
 	if err := a.watchAllStatuses(); err != nil {
 		log.Printf("statuses: %v", err)
 	}
+	a.moments = &moments{store: store}
+	a.moments.on(a.postMoment)
+	a.moments.pause()() // what happened before now is old news
+	go a.moments.run(ctx, a.hub.server)
+	go a.runDiscord(ctx)
 	return a
 }
 
@@ -259,6 +267,9 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/admin/sso/{provider}", a.owner(a.saveSSO))
 	mux.HandleFunc("DELETE /api/admin/sso/{provider}", a.owner(a.deleteSSO))
 	mux.HandleFunc("POST /api/admin/sso/{provider}/test", a.owner(a.testSSO))
+	mux.HandleFunc("PUT /api/admin/discord", a.owner(a.saveDiscord))
+	mux.HandleFunc("DELETE /api/admin/discord", a.owner(a.deleteDiscord))
+	mux.HandleFunc("POST /api/admin/discord/test", a.owner(a.testDiscord))
 	mux.HandleFunc("POST /api/admin/outside/test", a.owner(a.testOutside))
 	// Every admin.
 	mux.HandleFunc("GET /api/admin/state", a.admin(a.adminState))
