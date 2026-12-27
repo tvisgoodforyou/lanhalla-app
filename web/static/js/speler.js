@@ -3,6 +3,7 @@ import {
   playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { aboutView } from './about.js';
+import { mapLink } from './kaart.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
@@ -243,6 +244,8 @@ function nowView() {
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
       h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
+    data.edition.pin && h('section', {}, h('h2', {}, t('location')), data.edition.place && h('p', { class: 'wrap' }, data.edition.place),
+      h('a', { class: 'btn', 'data-k': 'where', href: mapLink(data.edition.pin), target: '_blank', rel: 'noopener noreferrer' }, icon('pin'), t('mapLink'))),
     partOn(data.org, 'album') && data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
       h('button', { class: 'album-strip', 'data-k': 'strip', 'aria-label': t('album'), onclick: () => openMore('album') }, data.album.last.map((i) =>
         h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),

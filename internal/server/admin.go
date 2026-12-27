@@ -210,6 +210,7 @@ func (a *App) saveEdition(w http.ResponseWriter, r *http.Request) error {
 		From  string `json:"from"`
 		To    string `json:"to"`
 		Place string `json:"place"`
+		Pin   *pin   `json:"pin"`
 	}
 	if err := readJSON(w, r, &in); err != nil {
 		return err
@@ -218,9 +219,16 @@ func (a *App) saveEdition(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	place, err := cleanText(in.Place, 80, false)
+	place, err := cleanText(in.Place, maxPlace, false)
 	if err != nil {
 		return err
+	}
+	var lat, lon any
+	if in.Pin != nil {
+		if err := in.Pin.clean(); err != nil {
+			return err
+		}
+		lat, lon = in.Pin.Lat, in.Pin.Lon
 	}
 	from, err1 := time.Parse(time.DateOnly, in.From)
 	to, err2 := time.Parse(time.DateOnly, in.To)
@@ -228,12 +236,12 @@ func (a *App) saveEdition(w http.ResponseWriter, r *http.Request) error {
 		return bad("bad_dates")
 	}
 	err = a.store.tx(func(tx *sql.Tx) error {
-		res, err := tx.Exec("UPDATE editions SET name = ?, date_from = ?, date_to = ?, place = ? WHERE active = 1", name, in.From, in.To, place)
+		res, err := tx.Exec("UPDATE editions SET name = ?, date_from = ?, date_to = ?, place = ?, lat = ?, lon = ? WHERE active = 1", name, in.From, in.To, place, lat, lon)
 		if err != nil {
 			return err
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
-			_, err = tx.Exec("INSERT INTO editions (name, date_from, date_to, place) VALUES (?,?,?,?)", name, in.From, in.To, place)
+			_, err = tx.Exec("INSERT INTO editions (name, date_from, date_to, place, lat, lon) VALUES (?,?,?,?,?,?)", name, in.From, in.To, place, lat, lon)
 		}
 		return err
 	})

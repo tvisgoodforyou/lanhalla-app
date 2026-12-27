@@ -95,7 +95,7 @@ CREATE TABLE streams (
   video_id TEXT NOT NULL,
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
-`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables, gameHidden, partsOff, statusColumns, buddyTables}
+`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables, gameHidden, partsOff, pinColumns, statusColumns, buddyTables}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
@@ -218,6 +218,7 @@ type edition struct {
 	From         string `json:"from"`
 	To           string `json:"to"`
 	Place        string `json:"place"`
+	Pin          *pin   `json:"pin"` // where on the map; nil when nobody chose a spot
 	Announcement string `json:"announcement"`
 }
 
@@ -285,10 +286,14 @@ func (s *Store) org() (o org, err error) {
 // edition returns the active edition, or nil when there is none yet.
 func (s *Store) edition() (*edition, error) {
 	var e edition
-	err := s.db.QueryRow("SELECT id, name, date_from, date_to, place, announcement FROM editions WHERE active = 1").
-		Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &e.Announcement)
+	var lat, lon sql.NullFloat64
+	err := s.db.QueryRow("SELECT id, name, date_from, date_to, place, lat, lon, announcement FROM editions WHERE active = 1").
+		Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &lat, &lon, &e.Announcement)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
+	}
+	if lat.Valid && lon.Valid {
+		e.Pin = &pin{lat.Float64, lon.Float64}
 	}
 	return &e, err
 }

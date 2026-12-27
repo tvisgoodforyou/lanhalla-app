@@ -19,7 +19,7 @@ func (a *App) public(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if e != nil {
-		e.Announcement = "" // for players only
+		e.Announcement, e.Pin = "", nil // for players only
 		if isOutside(r) {
 			// Do not tell the whole internet who is away from home, and when.
 			e.Place, e.From, e.To = "", "", ""
@@ -167,7 +167,11 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	delete(out, "streams") // the links are for players, not for a screen
-	if e := out["edition"].(*edition); e != nil && !out["org"].(org).off("wheel") {
+	e := out["edition"].(*edition)
+	if e != nil {
+		e.Pin = nil // for players too
+	}
+	if e != nil && !out["org"].(org).off("wheel") {
 		if out["draw"], err = a.store.screenDraw(e.ID); err != nil {
 			return err
 		}
