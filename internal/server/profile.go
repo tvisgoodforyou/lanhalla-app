@@ -126,14 +126,14 @@ func (a *App) adminPhoto(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-// clearProfile lets the organiser take away a photo and clan tag that do not
-// belong at the party.
+// clearProfile lets the organiser take away a photo, clan tag and status that do
+// not belong at the party.
 func (a *App) clearProfile(w http.ResponseWriter, r *http.Request) error {
 	id, err := pathID(r)
 	if err != nil {
 		return err
 	}
-	res, err := a.store.db.Exec("UPDATE players SET clan = '', photo = NULL, photo_version = 0 WHERE id = ? AND deleted = 0", id)
+	res, err := a.store.db.Exec("UPDATE players SET clan = '', photo = NULL, photo_version = 0, status = '', status_note = '', status_until = '' WHERE id = ? AND deleted = 0", id)
 	if err != nil {
 		return err
 	}
