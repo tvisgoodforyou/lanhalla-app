@@ -136,6 +136,9 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 	if out["sso"], err = a.linked(r, "player_id", p.ID); err != nil {
 		return err
 	}
+	if out["push"], err = a.pushInfo(r); err != nil {
+		return err
+	}
 	if out["album"], err = a.store.albumSummary(); err != nil {
 		return err
 	}
@@ -317,13 +320,19 @@ func (a *App) playerReport(w http.ResponseWriter, r *http.Request, p *player) er
 	if in.Winner != "a" && in.Winner != "b" {
 		return bad("bad_request")
 	}
-	return a.ownMatch(w, r, p, func(tx *sql.Tx, id int64, side, status, _ string) error {
+	var match int64
+	err := a.ownMatch(w, r, p, func(tx *sql.Tx, id int64, side, status, _ string) error {
 		if status != "live" {
 			return errChanged
 		}
+		match = id
 		_, err := tx.Exec("UPDATE matches SET status = 'reported', winner = ?, reported_by = ? WHERE id = ?", in.Winner, side, id)
 		return err
 	})
+	if err == nil {
+		a.pushReported(match)
+	}
+	return err
 }
 
 // playerWithdraw lets the reporting side take back its report.

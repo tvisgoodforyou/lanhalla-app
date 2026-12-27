@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"database/sql"
 	"fmt"
 	"io"
@@ -76,7 +77,11 @@ func (a *App) chatList(w http.ResponseWriter, r *http.Request, p *player) error 
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"me": person{p.ID, p.Name, p.Clan, p.Photo}, "chats": chats, "people": people, "blocked": blocked, "statuses": statuses, "buddies": buddies})
+	secure := "" // where recording a voice message works, for someone who is not there
+	if !isOutside(r) {
+		secure = a.outsideURL()
+	}
+	return writeJSON(w, http.StatusOK, map[string]any{"me": person{p.ID, p.Name, p.Clan, p.Photo}, "chats": chats, "people": people, "blocked": blocked, "secure": secure, "statuses": statuses, "buddies": buddies})
 }
 
 func lastID(c chat) int64 {
@@ -259,6 +264,7 @@ func (a *App) chatSend(w http.ResponseWriter, r *http.Request, p *player) error 
 	if err != nil {
 		return err
 	}
+	a.pushChat(id)
 	return a.chatDone(w, id)
 }
 
@@ -578,8 +584,8 @@ func (a *App) fileUpload(w http.ResponseWriter, r *http.Request, p *player) erro
 		if n := int64(len(f.data)); mine+n > maxPlayerFiles || all+n > maxAllFiles {
 			return fail(http.StatusConflict, "chat_full")
 		}
-		res, err := tx.Exec("INSERT INTO files (player_id, hash, type, width, height, size, data, created) VALUES (?,?,?,?,?,?,?,?)",
-			p.ID, f.hash, f.typ, f.width, f.height, len(f.data), f.data, time.Now().Unix())
+		res, err := tx.Exec("INSERT INTO files (player_id, hash, type, width, height, seconds, size, data, created) VALUES (?,?,?,?,?,?,?,?,?)",
+			p.ID, f.hash, f.typ, f.width, f.height, f.seconds, len(f.data), f.data, time.Now().Unix())
 		if err != nil {
 			return err
 		}
@@ -589,7 +595,7 @@ func (a *App) fileUpload(w http.ResponseWriter, r *http.Request, p *player) erro
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusOK, chatFile{ID: id, Width: f.width, Height: f.height, Gif: f.typ == "image/gif"})
+	return writeJSON(w, http.StatusOK, chatFile{ID: id, Width: f.width, Height: f.height, Gif: f.typ == "image/gif", Seconds: f.seconds})
 }
 
 // visibleFiles finds pictures in the chats of a player, or their own uploads.
@@ -618,17 +624,17 @@ func (a *App) fileShow(w http.ResponseWriter, r *http.Request, p *player) error 
 	// The browser may keep it for a while, but only for the same login.
 	w.Header().Set("Cache-Control", "private, max-age=3600")
 	w.Header().Set("Vary", "Cookie")
-	return a.sendFile(w, id, f.typ)
+	return a.sendFile(w, r, id, f.typ)
 }
 
-func (a *App) sendFile(w http.ResponseWriter, id int64, typ string) error {
+func (a *App) sendFile(w http.ResponseWriter, r *http.Request, id int64, typ string) error {
 	var data []byte
 	if err := a.store.db.QueryRow("SELECT data FROM files WHERE id = ?", id).Scan(&data); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", typ)
-	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
-	w.Write(data) // a phone that goes away is not a fault of the server
+	// An iPhone asks for sound in parts.
+	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
 	return nil
 }
 
@@ -653,14 +659,15 @@ type report struct {
 	AuthorID int64  `json:"authorId"`
 	Text     string `json:"text"`
 	File     bool   `json:"file"`
+	Voice    bool   `json:"voice"`
 	Created  string `json:"created"`
 	Gone     bool   `json:"gone"` // the message itself is already deleted
 }
 
 func (a *App) reports(w http.ResponseWriter, r *http.Request) error {
 	rs, err := query(a.store, func(r *sql.Rows, x *report) error {
-		return r.Scan(&x.ID, &x.Reporter, &x.Author, &x.AuthorID, &x.Text, &x.File, &x.Created, &x.Gone)
-	}, `SELECT r.id, a.name, b.name, b.id, r.text, r.file_id IS NOT NULL, r.created, COALESCE(m.deleted, 1)
+		return r.Scan(&x.ID, &x.Reporter, &x.Author, &x.AuthorID, &x.Text, &x.File, &x.Voice, &x.Created, &x.Gone)
+	}, `SELECT r.id, a.name, b.name, b.id, r.text, r.file_id IS NOT NULL, EXISTS (SELECT 1 FROM files f WHERE f.id = r.file_id AND f.seconds > 0), r.created, COALESCE(m.deleted, 1)
 		FROM reports r JOIN players a ON a.id = r.reporter_id JOIN players b ON b.id = r.author_id LEFT JOIN messages m ON m.id = r.message_id ORDER BY r.id DESC LIMIT 200`)
 	if err != nil {
 		return err
@@ -682,7 +689,7 @@ func (a *App) reportFile(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	return a.sendFile(w, file, typ)
+	return a.sendFile(w, r, file, typ)
 }
 
 func (a *App) reportClose(w http.ResponseWriter, r *http.Request) error {

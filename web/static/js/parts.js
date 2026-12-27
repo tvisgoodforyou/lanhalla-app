@@ -2,7 +2,7 @@
 import { api, h, icon, t } from './common.js';
 
 // [name, title, one line of help]
-const PARTS = [['tournaments', 'tournaments', 'partTournaments'], ['chat', 'tabChat', 'partChat'], ['buddies', 'buddies', 'partBuddies'], ['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint'], ['bingo', 'bingo', 'bingoHint'], ['eggs', 'eggs', 'partEggs'], ['awards', 'tabAwards', 'partAwards'], ['shame', 'shame', 'partShame']];
+const PARTS = [['tournaments', 'tournaments', 'partTournaments'], ['chat', 'tabChat', 'partChat'], ['buddies', 'buddies', 'partBuddies'], ['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['fame', 'fame', 'fameHint'], ['bingo', 'bingo', 'bingoHint'], ['eggs', 'eggs', 'partEggs'], ['awards', 'tabAwards', 'partAwards'], ['shame', 'shame', 'partShame'], ['push', 'push', 'partPush']];
 // A page with more than one part is there as long as one of them is on.
 const PAGES = { honours: ['awards', 'shame'] };
 

@@ -46,6 +46,9 @@ type App struct {
 	outside     outside
 	sso         *sso
 	ssoTries    *limiter
+	push        *pusher
+	texts       map[string][]string
+	textsOnce   sync.Once
 	maps        *maps
 	// How many can upload to the album, or download all of it, at the same time.
 	albumUploads, albumZips chan struct{}
@@ -85,6 +88,8 @@ func New(store *Store, port int, version string) *App {
 	if err := a.watchAllFood(); err != nil {
 		log.Printf("open food orders: %v", err)
 	}
+	a.push = newPusher(ctx, a.pushFile())
+	go a.watchMatches(ctx)
 	if err := a.watchAllStatuses(); err != nil {
 		log.Printf("statuses: %v", err)
 	}
@@ -225,6 +230,7 @@ func (a *App) Handler() http.Handler {
 	a.eggRoutes(mux)
 	a.awardRoutes(mux)
 	a.shameRoutes(mux)
+	a.pushRoutes(mux)
 
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))
@@ -297,7 +303,13 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/tournaments/{id}/teams/{team}/withdraw", a.admin(a.withdrawTeam))
 
 	mux.HandleFunc("/api/", a.wrap(func(http.ResponseWriter, *http.Request) error { return errNotFound }))
-	mux.HandleFunc("GET /{$}", a.page("index.html"))
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		if isOutside(r) { // browsers allow voice messages only over https
+			w.Header().Set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()")
+		}
+		a.serveFile(w, r, "index.html", http.StatusOK)
+	})
+	a.pushPages(mux)
 	mux.HandleFunc("GET /beheer", func(w http.ResponseWriter, r *http.Request) {
 		if !fromThisPC(r) && !isOutside(r) {
 			a.serveFile(w, r, "not-here.html", http.StatusForbidden)
@@ -328,6 +340,7 @@ func (a *App) page(name string) http.HandlerFunc {
 var contentTypes = map[string]string{
 	".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
 	".json": "application/json", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8",
+	".png": "image/png", ".webmanifest": "application/manifest+json",
 }
 
 func (a *App) serveFile(w http.ResponseWriter, r *http.Request, name string, status int) {
@@ -357,7 +370,7 @@ func (a *App) guard(next http.Handler) http.Handler {
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "+
-			"img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+			"img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		if isOutside(r) {
 			if a.guardOutside(w, r) {
 				next.ServeHTTP(w, r)

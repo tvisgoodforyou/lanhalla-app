@@ -10,7 +10,8 @@ export function reportsView(reports, act, ask) {
   return [h('h2', {}, t('chatReports')), reports.map((r) => h('div', { class: 'panel stack' },
     h('div', { class: 'sub' }, t('chatReportLine', { x: name(r.reporter), y: name(r.author) }), ' · ', when(r.created)),
     r.text && h('p', { class: 'wrap chat-report-text' }, r.text),
-    r.file && (opened.has(r.id)
+    r.voice && h('audio', { controls: true, preload: 'none', src: url(r) + '/file', 'aria-label': t('voice') }),
+    r.file && !r.voice && (opened.has(r.id)
       ? h('img', { class: 'chat-report-img', src: url(r) + '/file', alt: t('chatPhoto') })
       : h('button', { class: 'btn small-btn', 'data-k': 'img' + r.id, onclick: (e) => {
         opened.add(r.id);

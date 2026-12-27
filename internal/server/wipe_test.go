@@ -73,6 +73,10 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	if _, err := s.db.Exec("INSERT INTO sso_links (provider, subject, player_id, admin_id) VALUES ('google','GEHEIMaccount',?,NULL), ('google','x',NULL,1)", ids[0]); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := s.db.Exec(`INSERT INTO push_devices (session, endpoint, key, auth, lang, direct, groups, matches, news)
+		SELECT token_hash, 'GEHEIMadres', x'01', x'01', 'nl', 1, 1, 1, 1 FROM sessions WHERE player_id = ? LIMIT 1`, ids[0]); err != nil {
+		t.Fatal(err)
+	}
 	var tables []string
 	if err := s.tx(func(tx *sql.Tx) (err error) { tables, err = tableNames(tx); return }); err != nil {
 		t.Fatal(err)
