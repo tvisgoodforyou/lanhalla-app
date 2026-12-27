@@ -38,7 +38,7 @@ func newApp(t *testing.T) (*App, http.Handler) {
 	if err == nil {
 		t.Fatal("a missing folder should be an error")
 	}
-	s, err = OpenStore(filepath.Join(t.TempDir(), "test #1?.db"))
+	s, err = OpenStore(filepath.Join(t.TempDir(), "test #1 100%25é.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
