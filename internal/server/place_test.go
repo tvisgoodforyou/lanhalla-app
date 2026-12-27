@@ -67,6 +67,8 @@ func TestMapSearch(t *testing.T) {
 	f.body = `[{"lat":"51.05","lon":"3.72","name":"","display_name":"5, Veldstraat, Gent, België","place_rank":30,
 		"address":{"road":"Veldstraat","house_number":"5","postcode":"9000","city":"Gent","country_code":"be"}},
 		{"lat":"51.05","lon":"3.72","name":"Gent","display_name":"Gent, België","place_rank":16,"address":{"city":"Gent","postcode":"9000"}},
+		{"lat":"51.05","lon":"3.72","name":"Zaal","display_name":"Zaal, 1, Korenmarkt, Gent","place_rank":30,"address":{"locality":"Korenmarkt","house_number":"1","postcode":"9000","city":"Gent"}},
+		{"lat":"51.06","lon":"3.73","name":"Gent","display_name":"Gent, België","place_rank":14,"address":{"city":"Gent"}},
 		{"lat":"x","lon":"3.72","name":"kapot"},
 		{"lat":"1","lon":"2","name":"a\u202eb\u0007` + strings.Repeat("é", 100) + `","display_name":"x"}]`
 	ask := m{"text": "Veldstraat 5 & Gent", "lang": "nl"}
@@ -75,11 +77,11 @@ func TestMapSearch(t *testing.T) {
 		t.Fatal("a player could search")
 	}
 	places := admin.call(200, "POST", "/api/admin/map/search", ask)["places"].([]any)
-	if len(places) != 3 || places[0].(m)["name"] != "Veldstraat 5, 9000 Gent" || places[1].(m)["name"] != "Gent" {
+	if len(places) != 4 || places[0].(m)["name"] != "Veldstraat 5, 9000 Gent" || places[1].(m)["name"] != "Gent" || places[2].(m)["name"] != "Zaal, Korenmarkt 1, 9000 Gent" {
 		t.Fatalf("got %v", places)
 	}
 	// Whatever comes in must be accepted when it is saved.
-	if n := places[2].(m)["name"].(string); n == "" {
+	if n := places[3].(m)["name"].(string); n == "" {
 		t.Error("no name")
 	} else if _, err := cleanText(n, maxPlace, true); err != nil {
 		t.Errorf("%q: %v", n, err)

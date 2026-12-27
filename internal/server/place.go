@@ -351,8 +351,11 @@ func (m *maps) ask(ctx context.Context, what, lang string, q url.Values) ([]foun
 		return nil, fail(http.StatusBadGateway, "map_offline")
 	}
 	out := []found{}
+	seen := map[string]bool{}
 	for _, p := range list {
-		if f, ok := p.found(); ok && len(out) < 5 {
+		// A town is often in the list twice, once as a spot and once as an area.
+		if f, ok := p.found(); ok && len(out) < 5 && !seen[f.Full] {
+			seen[f.Full] = true
 			out = append(out, f)
 		}
 	}
@@ -384,6 +387,9 @@ func (p osmPlace) found() (found, bool) {
 		return ""
 	}
 	road, nr := first("road", "pedestrian", "footway", "square"), first("house_number")
+	if road == "" && nr != "" { // a square can be written down like this
+		road = first("place", "locality")
+	}
 	street := road
 	if road != "" && nr != "" {
 		street = road + " " + nr
