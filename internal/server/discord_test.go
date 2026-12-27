@@ -61,6 +61,9 @@ func discordParty(t *testing.T, statuses ...int) (a *App, admin *client, ids []i
 	a, h := newApp(t)
 	t.Cleanup(func() { a.Shutdown(); srv.Close(); discordAPI, discordWaits = api, waits; log.SetOutput(out) })
 	admin, ids, codes = setUp(t, h)
+	if err := a.moments.check(); err != nil { // the party is known from here on
+		t.Fatal(err)
+	}
 	return
 }
 

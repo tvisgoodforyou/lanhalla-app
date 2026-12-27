@@ -197,7 +197,7 @@ func (a *App) testDiscord(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	text := "👋 " + d.text(o.Lang, "discordHello", "x", "**"+plain(o.Name)+"**")
+	text := "👋 " + d.text(o.Lang, "discordHello", "x", "**"+noMarkup(o.Name)+"**")
 	if err := d.post(r.Context(), s, text); err != nil {
 		var e errDiscord
 		if errors.As(err, &e) {
@@ -229,8 +229,8 @@ func (d *discord) text(lang, key string, blanks ...string) string {
 
 var markdown = regexp.MustCompile("[\\\\*_~|`<>@#:/\\[\\]()]")
 
-// plain makes typed text harmless: no mentions, links or layout.
-func plain(s string) string { return markdown.ReplaceAllString(s, `\$0`) }
+// noMarkup makes typed text harmless: no mentions, links or layout.
+func noMarkup(s string) string { return markdown.ReplaceAllString(s, `\$0`) }
 
 // side names a team the way the pages do.
 func (d *discord) side(lang string, ps []player) string {
@@ -257,7 +257,7 @@ func (d *discord) side(lang string, ps []player) string {
 	if shared {
 		all = "[" + ps[0].Clan + "] " + all
 	}
-	return plain(all)
+	return noMarkup(all)
 }
 
 func (d *discord) resultText(lang string, m *match) string {
@@ -265,7 +265,7 @@ func (d *discord) resultText(lang string, m *match) string {
 	if m.Winner == "b" {
 		win, lose = lose, win
 	}
-	head := "🎮 **" + plain(m.Game) + "**"
+	head := "🎮 **" + noMarkup(m.Game) + "**"
 	if m.TournamentID != 0 {
 		var part string
 		switch {
@@ -282,7 +282,7 @@ func (d *discord) resultText(lang string, m *match) string {
 		default:
 			part = d.text(lang, "tourLast", "n", strconv.Itoa(m.Round))
 		}
-		head += " · " + plain(m.Tournament) + ", " + part
+		head += " · " + noMarkup(m.Tournament) + ", " + part
 	}
 	key := "winsFrom"
 	if m.ScoreA+m.ScoreB > 0 {
@@ -309,9 +309,9 @@ func (a *App) postMoment(m moment) {
 	case m.Kind == "result" && s.Results && !m.Match.Walkover:
 		text = d.resultText(o.Lang, m.Match)
 	case m.Kind == "champion" && s.Champions:
-		text = "🏆 **" + plain(m.Tournament) + "**\n" + d.text(o.Lang, "tourChampion", "x", "**"+d.side(o.Lang, m.Winners)+"**")
+		text = "🏆 **" + noMarkup(m.Tournament) + "**\n" + d.text(o.Lang, "tourChampion", "x", "**"+d.side(o.Lang, m.Winners)+"**")
 	case m.Kind == "announcement" && s.Announcements:
-		text = "📢 " + plain(m.Text)
+		text = "📢 " + noMarkup(m.Text)
 	default:
 		return
 	}
