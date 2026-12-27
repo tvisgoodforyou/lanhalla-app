@@ -123,22 +123,40 @@ function joinView() {
       : h('p', { class: 'push' }, t('notReady')));
 }
 
-const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['profile', 'tabProfile']];
+const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
+// Pages behind the last tab. Five tabs is all that fits on a phone, so new
+// parts of the app get a line here.
+const MORE = [['profile', 'tabProfile', 'moreProfile']];
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, profile: profileView };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, profile: profileView };
+  const behind = MORE.find((x) => x[0] === ui.tab);
   return h('div', { class: 'phone' },
-    h('header', { class: 'bar' }, logo(data.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t(TABS.find((x) => x[0] === ui.tab)[1])))),
+    h('header', { class: 'bar' },
+      behind ? h('button', { class: 'bar-back', 'data-k': 'back', 'aria-label': t('chatBack'), onclick: () => go('more') }, icon('back')) : logo(data.org),
+      h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t((behind || TABS.find((x) => x[0] === ui.tab))[1])))),
     h('main', { class: 'content' },
       !ui.online && h('p', { class: 'notice', role: 'status' }, t('offline')),
       ui.error && h('p', { class: 'error', role: 'alert' }, ui.error),
       views[ui.tab]()),
     h('nav', { class: 'tabs', 'aria-label': t('menu') }, TABS.map(([id, key]) =>
       h('button', {
-        'data-k': 'tab' + id, 'aria-current': ui.tab === id ? 'page' : undefined,
-        onclick: () => { ui.tab = id; ui.error = ''; ui.deleting = false; render(); scrollTo(0, 0); },
+        'data-k': 'tab' + id, 'aria-current': ui.tab === id || (behind && id === 'more') ? 'page' : undefined,
+        onclick: () => go(id),
       }, icon(id), h('span', {}, t(key)), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatUnread'), role: 'status', hidden: true })))));
 }
+
+function go(tab) {
+  ui.tab = tab;
+  ui.error = '';
+  ui.deleting = false;
+  render();
+  scrollTo(0, 0);
+}
+
+const moreView = () => h('ul', { class: 'more' }, MORE.map(([id, title, sub]) => h('li', {},
+  h('button', { 'data-k': 'more' + id, onclick: () => go(id) }, h('span', { class: 'more-icon' }, icon(id)),
+    h('span', { class: 'grow' }, h('strong', {}, t(title)), h('span', { class: 'sub' }, t(sub)))))));
 
 const mySide = (m) => (m.a.some((p) => p.id === data.me.id) ? 'a' : m.b.some((p) => p.id === data.me.id) ? 'b' : '');
 
