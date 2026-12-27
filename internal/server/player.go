@@ -149,7 +149,7 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 	return a.done(w)
 }
 
-// deletePlayer erases the name, the code and the sessions. Finished matches
+// deletePlayer erases the name, the code, the sessions and the chat messages. Finished matches
 // stay, without the name, so that the scores of others remain right. Matches
 // that are not finished cannot be played any more and disappear.
 func (s *Store) deletePlayer(id int64) error {
@@ -162,6 +162,9 @@ func (s *Store) deletePlayer(id int64) error {
 			return errNotFound
 		}
 		if _, err := tx.Exec("DELETE FROM sessions WHERE player_id = ?", id); err != nil {
+			return err
+		}
+		if err := deleteChatsOf(tx, id); err != nil {
 			return err
 		}
 		_, err = tx.Exec("DELETE FROM matches WHERE status <> 'done' AND id IN (SELECT match_id FROM match_players WHERE player_id = ?)", id)

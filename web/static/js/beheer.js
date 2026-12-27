@@ -2,6 +2,7 @@ import {
   api, applyBrand, applyTheme, brandVars, dateRange, errorText, getLang, getTheme, h, langLabel, LANGS, langSelect, live, loadTexts, logo,
   mount, playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, versus, winnerSide,
 } from './common.js';
+import { reportsView } from './meldingen.js';
 import { watchURL } from './streams.js';
 
 const app = document.getElementById('app');
@@ -27,6 +28,7 @@ async function load() {
   S = null;
   if (status.loggedIn) {
     S = await api('GET', '/api/admin/state');
+    S.reports = (await api('GET', '/api/admin/reports')).reports;
     applyBrand(S.org);
     if (!store('lang') && S.org.setupDone) setLang(S.org.lang);
     if (!S.addresses.includes(ui.address)) ui.address = S.addresses[0] || '';
@@ -356,10 +358,10 @@ let board = null; // the parts of the management page that are redrawn separatel
 function adminView() {
   board = {
     head: h('header', { class: 'bar wide-bar' }), matches: h('section', { class: 'stack gap' }), form: h('section', { class: 'panel stack' }),
-    ladder: h('section'), ann: h('section', { class: 'stack' }), players: h('section', { class: 'stack' }), streams: h('section', { class: 'stack' }), streamForm: h('section', { class: 'stack' }), obs: h('section', { class: 'stack' }), screen: h('section', { class: 'stack' }), prefs: h('section', { class: 'stack' }),
+    ladder: h('section'), ann: h('section', { class: 'stack' }), players: h('section', { class: 'stack' }), streams: h('section', { class: 'stack' }), streamForm: h('section', { class: 'stack' }), obs: h('section', { class: 'stack' }), screen: h('section', { class: 'stack' }), prefs: h('section', { class: 'stack' }), reports: h('section', { class: 'stack' }),
   };
   const page = h('div', { class: 'manage' }, board.head, errorBox(), h('main', { class: 'columns' },
-    h('div', { class: 'col big-col' }, board.matches, board.form, board.ladder),
+    h('div', { class: 'col big-col' }, board.reports, board.matches, board.form, board.ladder),
     h('div', { class: 'col' }, board.ann, h('div', { class: 'stack gap' }, board.streams, board.streamForm), board.obs, board.screen, board.players, board.prefs)));
   drawBoard(true);
   return page;
@@ -374,6 +376,8 @@ function drawBoard(all) {
     h('a', { class: 'btn accent', href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener' }, t('openScreen')),
     h('button', { class: 'btn on-brand', 'data-k': 'settings', onclick: () => { openWizard(1); setError(''); render(); } }, t('settings')),
     h('button', { class: 'btn on-brand', 'data-k': 'logout', onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, t('logout')));
+  mount(board.reports, reportsView(S.reports, act, ask));
+  board.reports.style.setProperty('display', S.reports.length ? '' : 'none');
   mount(board.matches, matchesView());
   mount(board.ladder, ladderView());
   mount(board.streams, streamsView());

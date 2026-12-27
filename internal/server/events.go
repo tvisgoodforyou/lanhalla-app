@@ -3,6 +3,7 @@ package server
 import (
 	"net/http"
 	"net/netip"
+	"slices"
 	"sync"
 	"time"
 )
@@ -16,57 +17,88 @@ const (
 // itself: each page asks for its own data again, with its own rights.
 type hub struct {
 	mu     sync.Mutex
-	subs   map[chan struct{}]netip.Addr
+	subs   map[*listener]bool
 	closed chan struct{}
 	once   sync.Once
 }
 
+// listener is one open page. player is 0 for a page without a login.
+type listener struct {
+	ip            netip.Addr
+	player        int64
+	changed, chat chan struct{}
+}
+
 func newHub() *hub {
-	return &hub{subs: map[chan struct{}]netip.Addr{}, closed: make(chan struct{})}
+	return &hub{subs: map[*listener]bool{}, closed: make(chan struct{})}
 }
 
 func (h *hub) changed() {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	for c := range h.subs {
-		select {
-		case c <- struct{}{}:
-		default:
+	for l := range h.subs {
+		poke(l.changed)
+	}
+}
+
+// chatChanged tells only the given players that there is something new in a
+// chat, so that nobody else can see that they are talking.
+func (h *hub) chatChanged(players []int64) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for l := range h.subs {
+		if l.player != 0 && slices.Contains(players, l.player) {
+			poke(l.chat)
 		}
 	}
 }
 
-func (h *hub) join(ip netip.Addr) chan struct{} {
+func poke(c chan struct{}) {
+	select {
+	case c <- struct{}{}:
+	default: // the page already has a refresh waiting
+	}
+}
+
+func (h *hub) join(ip netip.Addr, player int64) *listener {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	n := 0
-	for _, a := range h.subs {
-		if a == ip {
+	for l := range h.subs {
+		if l.ip == ip {
 			n++
 		}
 	}
 	if len(h.subs) >= maxListeners || n >= maxListenersPerIP {
 		return nil
 	}
-	c := make(chan struct{}, 1)
-	h.subs[c] = ip
-	return c
+	l := &listener{ip, player, make(chan struct{}, 1), make(chan struct{}, 1)}
+	h.subs[l] = true
+	return l
 }
 
-func (h *hub) leave(c chan struct{}) {
+func (h *hub) leave(l *listener) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	delete(h.subs, c)
+	delete(h.subs, l)
 }
 
 func (h *hub) close() { h.once.Do(func() { close(h.closed) }) }
 
 func (a *App) events(w http.ResponseWriter, r *http.Request) error {
-	c := a.hub.join(remoteIP(r))
-	if c == nil {
+	p, err := a.store.sessionPlayer(r)
+	if err != nil {
+		return err
+	}
+	var id int64
+	if p != nil {
+		id = p.ID
+	}
+	l := a.hub.join(remoteIP(r), id)
+	if l == nil {
 		return fail(http.StatusServiceUnavailable, "busy")
 	}
-	defer a.hub.leave(c)
+	defer a.hub.leave(l)
 	w.Header().Set("Content-Type", "text/event-stream")
 	rc := http.NewResponseController(w)
 	send := func(s string) bool {
@@ -88,8 +120,10 @@ func (a *App) events(w http.ResponseWriter, r *http.Request) error {
 			return nil
 		case <-a.hub.closed:
 			return nil
-		case <-c:
+		case <-l.changed:
 			msg = "data: changed\n\n"
+		case <-l.chat:
+			msg = "event: chat\ndata: changed\n\n"
 		case <-beat.C:
 		}
 		if !send(msg) {

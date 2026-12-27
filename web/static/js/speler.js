@@ -2,13 +2,16 @@ import {
   api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, getTheme, h, langSelect, live, loadTexts, logo, mount,
   playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, timeOf, versus, winnerSide,
 } from './common.js';
+import { createChat } from './chat.js';
 import { streamList } from './streams.js';
 
 const app = document.getElementById('app');
-const ui = { tab: 'now', ladder: 0, deleting: false, error: '', online: true, code: '' };
+const ui = { tab: 'now', ladder: 0, deleting: false, error: '', online: true, code: '', unread: 0 };
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
+let reconnect = () => {};
+const chat = createChat((unread) => { ui.unread = unread; drawUnread(); });
 
 function chooseLang(l) {
   store('lang', l);
@@ -41,6 +44,13 @@ async function refresh() {
     }
   }
   ui.online = true;
+  const who = data ? data.me.id : 0;
+  if (who !== chat.player) {
+    chat.login(who);
+    reconnect();
+  } else {
+    chat.refresh();
+  }
   // Only draw again when something changed, so that an open menu stays open.
   const next = JSON.stringify(data || pub);
   if (next !== shown) {
@@ -73,9 +83,23 @@ async function login(code) {
   await refresh();
 }
 
+function drawUnread() {
+  const badge = document.getElementById('unread');
+  if (badge) {
+    badge.textContent = ui.unread > 99 ? '99+' : String(ui.unread);
+    badge.hidden = !ui.unread;
+  }
+  document.title = document.title.replace(/^\(\d+\) /, '');
+  if (ui.unread) document.title = `(${ui.unread}) ${document.title}`;
+}
+
 function render() {
+  // The chat draws itself, so that nothing someone is typing gets lost.
+  if (data && ui.tab === 'chat' && chat.el.isConnected) return chat.online(ui.online);
   if (!data && !pub) return mount(app, h('p', { class: 'notice' }, t('offline')));
   mount(app, data ? appView() : joinView());
+  chat.online(ui.online);
+  drawUnread();
 }
 
 function joinView() {
@@ -99,10 +123,10 @@ function joinView() {
       : h('p', { class: 'push' }, t('notReady')));
 }
 
-const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['profile', 'tabProfile']];
+const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['profile', 'tabProfile']];
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, profile: profileView };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, profile: profileView };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, h('div', { class: 'grow' }, h('div', {}, data.edition.name), h('h1', {}, t(TABS.find((x) => x[0] === ui.tab)[1]))), logo(data.org)),
     h('main', { class: 'content' },
@@ -113,7 +137,7 @@ function appView() {
       h('button', {
         'data-k': 'tab' + id, 'aria-current': ui.tab === id ? 'page' : undefined,
         onclick: () => { ui.tab = id; ui.error = ''; ui.deleting = false; render(); scrollTo(0, 0); },
-      }, t(key)))));
+      }, t(key), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatUnread'), role: 'status', hidden: true })))));
 }
 
 const mySide = (m) => (m.a.some((p) => p.id === data.me.id) ? 'a' : m.b.some((p) => p.id === data.me.id) ? 'b' : '');
@@ -213,9 +237,9 @@ if (code) {
 } else {
   await refresh();
 }
-live(refresh, (on) => {
+reconnect = live(refresh, (on) => {
   if (ui.online !== on) {
     ui.online = on;
     render();
   }
-});
+}, () => chat.refresh());

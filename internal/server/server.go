@@ -28,6 +28,8 @@ type App struct {
 	hub         *hub
 	codeTries   *limiter
 	adminTries  *limiter
+	chatPosts   *limiter
+	chatFiles   *limiter
 	static      fs.FS
 	crossOrigin *http.CrossOriginProtection
 }
@@ -42,6 +44,8 @@ func New(store *Store, port int, version string) *App {
 		store: store, port: port, version: version, hub: newHub(),
 		codeTries:   newLimiter(10, 10*time.Minute),
 		adminTries:  newLimiter(10, 10*time.Minute),
+		chatPosts:   newLimiter(40, 30*time.Second),
+		chatFiles:   newLimiter(20, time.Minute),
 		static:      static,
 		crossOrigin: http.NewCrossOriginProtection(),
 	}
@@ -158,6 +162,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/matches/{id}/withdraw", a.player(a.playerWithdraw))
 	mux.HandleFunc("POST /api/matches/{id}/confirm", a.player(a.playerConfirm))
 	mux.HandleFunc("POST /api/matches/{id}/dispute", a.player(a.playerDispute))
+	a.chatRoutes(mux)
 
 	// Only on the server PC itself.
 	mux.HandleFunc("GET /api/admin/status", a.local(a.adminStatus))

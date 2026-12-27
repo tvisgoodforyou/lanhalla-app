@@ -72,16 +72,25 @@ export async function api(method, url, body, headers = {}) {
   return data;
 }
 
-// live calls refresh whenever something changed on the server.
-export function live(refresh, onState = () => {}) {
+// live calls refresh whenever something changed on the server, and onChat when
+// there is news in a chat of this player. The server looks at the login when
+// the connection starts, so call the returned function after logging in or out.
+export function live(refresh, onState = () => {}, onChat = () => {}) {
   let timer = 0;
-  const es = new EventSource('/api/events');
-  es.onopen = () => onState(true);
-  es.onerror = () => onState(false);
-  es.onmessage = () => {
-    clearTimeout(timer);
-    timer = setTimeout(refresh, 60);
+  let es = null;
+  const connect = () => {
+    es?.close();
+    es = new EventSource('/api/events');
+    es.onopen = () => onState(true);
+    es.onerror = () => onState(false);
+    es.onmessage = () => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 60);
+    };
+    es.addEventListener('chat', onChat);
   };
+  connect();
+  return connect;
 }
 
 // Style: the organisation picks the colours, we keep the text readable.
