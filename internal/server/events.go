@@ -11,6 +11,7 @@ import (
 const (
 	maxListeners      = 300
 	maxListenersPerIP = 30
+	maxStrangers      = 50 // from the internet, without a login
 )
 
 // hub tells open pages that something changed. It never sends the change
@@ -26,6 +27,7 @@ type hub struct {
 type listener struct {
 	ip            netip.Addr
 	player        int64
+	stranger      bool
 	changed, chat chan struct{}
 }
 
@@ -60,19 +62,25 @@ func poke(c chan struct{}) {
 	}
 }
 
-func (h *hub) join(ip netip.Addr, player int64) *listener {
+func (h *hub) join(ip netip.Addr, player int64, stranger bool) *listener {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	n := 0
+	n, strangers := 0, 0
 	for l := range h.subs {
 		if l.ip == ip {
 			n++
 		}
+		if l.stranger {
+			strangers++
+		}
+	}
+	if stranger && strangers >= maxStrangers {
+		return nil // so that strangers cannot take the place of players
 	}
 	if len(h.subs) >= maxListeners || n >= maxListenersPerIP {
 		return nil
 	}
-	l := &listener{ip, player, make(chan struct{}, 1), make(chan struct{}, 1)}
+	l := &listener{ip, player, stranger, make(chan struct{}, 1), make(chan struct{}, 1)}
 	h.subs[l] = true
 	return l
 }
@@ -94,7 +102,15 @@ func (a *App) events(w http.ResponseWriter, r *http.Request) error {
 	if p != nil {
 		id = p.ID
 	}
-	l := a.hub.join(remoteIP(r), id)
+	known := p != nil
+	if !known {
+		co, err := a.store.coAdmin(r)
+		if err != nil {
+			return err
+		}
+		known = co != nil
+	}
+	l := a.hub.join(clientIP(r), id, isOutside(r) && !known)
 	if l == nil {
 		return fail(http.StatusServiceUnavailable, "busy")
 	}

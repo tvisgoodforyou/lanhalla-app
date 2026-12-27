@@ -7,7 +7,7 @@ Nog niet gebouwd. De fase ligt nog niet vast.
 - Nieuwe edities, en scores over alle edities heen
 - Back-ups maken en terugzetten, en bijwerken
 - Banner, en functies aan- of uitzetten
-- Inloggen met Discord en Google, en een eigen webadres met https
+- Inloggen met Discord en Google
 - Games waarbij iedereen samen speelt of de snelste tijd telt
 
 ## Fase nog te bepalen

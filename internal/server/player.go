@@ -20,6 +20,10 @@ func (a *App) public(w http.ResponseWriter, r *http.Request) error {
 	}
 	if e != nil {
 		e.Announcement = "" // for players only
+		if isOutside(r) {
+			// Do not tell the whole internet who is away from home, and when.
+			e.Place, e.From, e.To = "", "", ""
+		}
 	}
 	streams := []stream{}
 	if e != nil {
@@ -51,7 +55,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) error {
 	if err := readJSON(w, r, &in); err != nil {
 		return err
 	}
-	ip := remoteIP(r).String()
+	ip := clientIP(r).String()
 	if !a.codeTries.take(ip) {
 		return fail(http.StatusTooManyRequests, "too_many")
 	}
@@ -67,7 +71,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) error {
 		return fail(http.StatusUnauthorized, "bad_code")
 	}
 	a.codeTries.ok(ip)
-	if err := a.store.startSession(w, "player", id); err != nil {
+	if err := a.store.startSession(w, r, "player", id); err != nil {
 		return err
 	}
 	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})

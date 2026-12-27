@@ -32,6 +32,8 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	noor.call(200, "PUT", fmt.Sprintf("/api/messages/%v/reaction", id), m{"emoji": "👍"})
 	noor.call(200, "POST", fmt.Sprintf("/api/messages/%v/report", id), m{})
 	noor.call(200, "PUT", fmt.Sprintf("/api/blocks/%d", ids[1]), m{"on": true})
+	mate := at(t, h, pcAddr, pcHost)
+	mate.call(200, "POST", "/api/admin/code", m{"code": admin.call(200, "POST", "/api/admin/admins", m{"name": "Mede"})["code"]})
 	token := admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string)
 
 	// Every table must hold something first, or this test proves nothing.
@@ -66,7 +68,8 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	admin.call(200, "DELETE", "/api/admin/party", m{"name": " winter "})
 	for _, table := range tables {
 		want := 0
-		if table == "org" || table == "sessions" { // the organisation and the organiser
+		switch table {
+		case "org", "sessions", "admins", "admin_sessions": // the organisation, the organiser and the other admin
 			want = 1
 		}
 		if n := count(table); n != want {

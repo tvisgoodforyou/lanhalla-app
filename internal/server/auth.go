@@ -116,7 +116,7 @@ func normalizeCode(s string) string {
 	return sb.String()
 }
 
-func (s *Store) startSession(w http.ResponseWriter, kind string, playerID int64) error {
+func (s *Store) startSession(w http.ResponseWriter, r *http.Request, kind string, playerID int64) error {
 	token := rand.Text() + rand.Text()
 	name, life := adminCookie, adminSession
 	var pid any
@@ -131,13 +131,23 @@ func (s *Store) startSession(w http.ResponseWriter, kind string, playerID int64)
 		hashSecret(token), kind, pid, now.Add(life).Unix()); err != nil {
 		return err
 	}
-	http.SetCookie(w, &http.Cookie{Name: name, Value: token, Path: "/", MaxAge: int(life.Seconds()),
-		HttpOnly: true, SameSite: http.SameSiteStrictMode})
+	setCookie(w, r, name, token, life)
 	return nil
 }
 
+// setCookie sets a login cookie; a negative life removes it. A cookie from the
+// https address never travels over an unprotected connection.
+func setCookie(w http.ResponseWriter, r *http.Request, name, value string, life time.Duration) {
+	age := int(life.Seconds())
+	if life < 0 {
+		age = -1
+	}
+	http.SetCookie(w, &http.Cookie{Name: name, Value: value, Path: "/", MaxAge: age,
+		HttpOnly: true, SameSite: http.SameSiteStrictMode, Secure: isOutside(r)})
+}
+
 func (s *Store) endSession(w http.ResponseWriter, r *http.Request, name string) error {
-	http.SetCookie(w, &http.Cookie{Name: name, Path: "/", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteStrictMode})
+	setCookie(w, r, name, "", -1)
 	c, err := r.Cookie(name)
 	if err != nil {
 		return nil

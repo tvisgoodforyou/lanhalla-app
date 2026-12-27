@@ -30,6 +30,9 @@ func hostOnly(hostport string) string {
 // Checking the host name as well stops websites that point their own domain at
 // this PC (DNS rebinding).
 func fromThisPC(r *http.Request) bool {
+	if isOutside(r) || fromTunnel(r) {
+		return false // the tunnel program runs on this PC, its visitors do not
+	}
 	h := hostOnly(r.Host)
 	return remoteIP(r).IsLoopback() && (h == "localhost" || h == "127.0.0.1")
 }

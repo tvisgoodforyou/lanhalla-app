@@ -8,8 +8,9 @@ import { watchURL } from './streams.js';
 const app = document.getElementById('app');
 let status = null;
 let S = null; // everything the organiser may see
+const adminCodes = new Map(); // the same for other admins
 const codes = new Map(); // codes made in this window: player id -> { code, qr }
-const ui = { step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true }; // step 0 is the management page
+const ui = { step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '' }; // step 0 is the management page
 let draft = null; // what is typed in the wizard
 
 const COMBOS = [['#1f3fd1', '#ffd23f'], ['#b8202c', '#16181d'], ['#0b6b4f', '#ff9f43'], ['#6b2a86', '#5fe0d0'], ['#16181d', '#ff7ab0']];
@@ -34,7 +35,8 @@ async function load() {
   if (S) {
     applyBrand(S.org);
     if (!store('lang') && S.org.setupDone) setLang(S.org.lang);
-    if (!S.addresses.includes(ui.address)) ui.address = S.addresses[0] || '';
+    if (!status.here) ui.obsHere = false;
+    if (!places().includes(ui.address)) ui.address = (status.here ? places()[0] : S.outsideURL) || '';
     if (!S.org.setupDone && ui.step === 0) openWizard(1);
   }
 }
@@ -80,7 +82,28 @@ const errorBox = () => h('p', { class: 'error', role: 'alert' }, ui.error);
 
 // ---------- password ----------
 
+// codeView is the login of the other admins.
+function codeView() {
+  const input = h('input', {
+    id: 'admin-code', class: 'big', value: ui.adminCode, required: true, maxlength: '40', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+    oninput: (e) => { ui.adminCode = e.target.value; },
+  });
+  return h('main', { class: 'join' },
+    h('div', { class: 'row spread top' }, logo({}), langSelect(getLang(), chooseLang)),
+    h('div', {}, 'Lanhalla'),
+    h('h1', {}, t('admin')),
+    h('form', { class: 'stack', onsubmit: async (e) => {
+      e.preventDefault();
+      if (await act(() => api('POST', '/api/admin/code', { code: ui.adminCode }))) ui.adminCode = '';
+    } },
+    h('label', { for: 'admin-code' }, t('adminCode')), input,
+    h('button', { class: 'btn primary big' }, t('login')),
+    errorBox()),
+    status.here && h('button', { class: 'btn quiet', onclick: () => { ui.byCode = false; setError(''); render(); } }, t('withPassword')));
+}
+
 function passwordView() {
+  if (!status.here || (ui.byCode && status.passwordSet)) return codeView();
   const first = !status.passwordSet;
   const one = h('input', { id: 'pw', type: 'password', required: true, minlength: first ? '10' : undefined, maxlength: '200', autocomplete: first ? 'new-password' : 'current-password' });
   const two = h('input', { id: 'pw2', type: 'password', required: true, maxlength: '200', autocomplete: 'new-password' });
@@ -99,7 +122,8 @@ function passwordView() {
       first && [h('label', { for: 'pw2' }, t('passwordAgain')), two],
       h('button', { class: 'btn primary big' }, first ? t('next') : t('login')),
       errorBox()),
-    !first && h('p', { class: 'small' }, t('forgot')));
+    !first && h('p', { class: 'small' }, t('forgot')),
+    !first && h('button', { class: 'btn quiet', onclick: () => { ui.byCode = true; setError(''); render(); } }, t('withCode')));
 }
 
 // ---------- wizard ----------
@@ -279,7 +303,10 @@ function preview() {
 
 // ---------- players and invites ----------
 
-const base = () => `http://${ui.address}:${S.port}/`;
+// places lists the addresses for players: on this network, and from home.
+const places = () => [...S.addresses, S.outsideURL].filter(Boolean);
+const placeURL = (a) => (a.startsWith('https://') ? a + '/' : `http://${a}:${S.port}/`);
+const base = () => placeURL(ui.address);
 
 async function makeCode(result) {
   codes.set(result.id, { code: result.code, address: '', qr: null });
@@ -297,12 +324,12 @@ async function drawCodes() {
 }
 
 function addressPicker() {
-  if (!S.addresses.length) return h('p', { class: 'notice' }, t('noNetwork'));
-  if (S.addresses.length === 1) return h('p', { class: 'sub' }, `${t('address')}: `, h('strong', {}, base()));
+  if (!places().length) return h('p', { class: 'notice' }, t('noNetwork'));
+  if (places().length === 1) return h('p', { class: 'sub' }, `${t('address')}: `, h('strong', {}, base()));
   return field('address', h('select', {
     id: 'f-address', 'data-k': 'f-address', value: ui.address,
     onchange: async (e) => { ui.address = e.target.value; await act(drawCodes); render(); },
-  }, S.addresses.map((a) => h('option', { value: a }, `http://${a}:${S.port}/`))));
+  }, places().map((a) => h('option', { value: a }, a === S.outsideURL ? t('alsoHome', { x: placeURL(a) }) : placeURL(a)))));
 }
 
 function invites() {
@@ -331,13 +358,13 @@ function invites() {
         const c = codes.get(p.id);
         return h('div', { class: 'invite' }, h('strong', {}, p.name),
           c.qr && h('svg', { class: 'qr', viewBox: `-3 -3 ${c.qr.size + 6} ${c.qr.size + 6}`, role: 'img', 'aria-label': t('qrFor', { x: p.name }) }, h('path', { d: c.qr.path })),
-          h('div', { class: 'code' }, c.code), S.addresses.length > 0 && h('div', { class: 'small' }, base()));
+          h('div', { class: 'code' }, c.code), places().length > 0 && h('div', { class: 'small' }, base()));
       })),
       h('button', { class: 'btn', onclick: () => print() }, t('print'))],
     S.players.length === 0 ? h('p', { class: 'sub' }, t('noPlayers')) : h('ul', { class: 'plain-list panel' }, S.players.map((p) => h('li', {},
       h('span', { class: 'grow' }, p.name),
-      h('button', { class: 'btn small-btn', 'data-k': 'renew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
-      trash('del' + p.id, `${t('remove')}: ${p.name}`, () => remove(p))))));
+      S.owner && h('button', { class: 'btn small-btn', 'data-k': 'renew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
+      S.owner && trash('del' + p.id, `${t('remove')}: ${p.name}`, () => remove(p))))));
 }
 
 // ask shows a question with yes and cancel, and resolves to true or false.
@@ -390,7 +417,7 @@ function adminView() {
   const box = (cls = 'stack') => h('section', { class: cls });
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
-    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), reports: box('stack chat-reports'),
+    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), reports: box('stack chat-reports'),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
     h('header', { class: 'head' }, h('h1', {}, t(title)), action), content);
@@ -401,7 +428,7 @@ function adminView() {
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
-      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), board.prefs, h('section', { class: 'panel row spread' },
+      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), S.owner && [board.admins, board.outside], board.prefs, S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
       h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove')))))), board.form);
   drawBoard(true);
@@ -420,6 +447,7 @@ function showView(id) {
 // change, so a refresh never wipes out what someone is typing.
 let formKey = '';
 let playersKey = '';
+let adminsKey = '';
 function drawBoard(all) {
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
     h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length))))),
@@ -436,9 +464,15 @@ function drawBoard(all) {
   const fk = JSON.stringify([S.games, S.players, getLang()]);
   if (all || fk !== formKey) mount(board.form, matchForm());
   formKey = fk;
-  const pk = JSON.stringify([S.players, S.addresses, ui.address, [...codes], getLang()]);
+  const pk = JSON.stringify([S.players, places(), ui.address, [...codes], getLang()]);
   if (all || pk !== playersKey) mount(board.players, addressPicker(), invites());
   playersKey = pk;
+  const ak = JSON.stringify([S.owner, S.admins, S.outside, [...adminCodes], getLang()]);
+  if (S.owner && (all || ak !== adminsKey)) {
+    mount(board.admins, adminsView());
+    mount(board.outside, outsideView());
+  }
+  adminsKey = ak;
   if (all) {
     mount(board.ann, announcementView());
     mount(board.streamForm, streamForm());
@@ -551,6 +585,73 @@ function ladderView() {
     h('tbody', {}, rows.map((r) => h('tr', {}, h('td', {}, String(r.pos)), h('th', { scope: 'row' }, r.name), h('td', { class: 'num' }, String(r.played)), h('td', { class: 'num' }, String(r.won)), h('td', { class: 'num' }, h('strong', {}, String(r.points)))))))) : h('p', { class: 'sub' }, t('noPlayers'))];
 }
 
+// ---------- other admins, and joining from home ----------
+
+const fold = (e) => e.replace(/^https:\/\//i, '').replace(/\/$/, '');
+
+function adminsView() {
+  const name = h('input', { id: 'f-admin', 'data-k': 'f-admin', maxlength: '24', required: true, autocomplete: 'off' });
+  const keep = async (r) => {
+    const link = S.outsideURL && `${S.outsideURL}/beheer#code=${r.code}`;
+    adminCodes.set(r.id, { code: r.code, qr: link ? await api('POST', '/api/admin/qr', { text: link }) : null });
+  };
+  const add = async (e) => {
+    e.preventDefault();
+    await act(async () => keep(await api('POST', '/api/admin/admins', { name: name.value })));
+  };
+  const renew = async (p) => {
+    if (await ask(t('newCodeSure', { x: p.name }))) act(async () => keep(await api('POST', `/api/admin/admins/${p.id}/code`, {})));
+  };
+  const remove = async (p) => {
+    if (!(await ask(t('removeAdminSure', { x: p.name })))) return;
+    adminCodes.delete(p.id);
+    act(() => api('DELETE', `/api/admin/admins/${p.id}`));
+  };
+  return [h('h2', {}, t('admins')), h('div', { class: 'sub' }, t('adminsHint')),
+    !S.outsideURL && h('p', { class: 'notice' }, t('adminsHere')),
+    S.admins.length > 0 && h('ul', { class: 'plain-list' }, S.admins.map((p) => {
+      const c = adminCodes.get(p.id);
+      return h('li', {}, h('span', { class: 'grow' }, p.name),
+        h('button', { class: 'btn small-btn', 'data-k': 'arenew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
+        trash('adel' + p.id, `${t('remove')}: ${p.name}`, () => remove(p)),
+        c && h('div', { class: 'admin-code' }, h('p', { class: 'notice' }, t('adminCodeOnce', { x: p.name })),
+          h('div', { class: 'invite' }, h('strong', {}, p.name),
+            c.qr && h('svg', { class: 'qr', viewBox: `-3 -3 ${c.qr.size + 6} ${c.qr.size + 6}`, role: 'img', 'aria-label': t('qrFor', { x: p.name }) }, h('path', { d: c.qr.path })),
+            h('div', { class: 'code' }, c.code), h('div', { class: 'small' }, S.outsideURL ? `${S.outsideURL}/beheer` : `http://localhost:${S.port}/beheer`))));
+    })),
+    h('form', { class: 'row end', onsubmit: add }, field('adminName', name), h('button', { class: 'btn' }, t('add')))];
+}
+
+function outsideView() {
+  const { on, host } = S.outside;
+  const input = h('input', {
+    id: 'f-host', 'data-k': 'f-host', maxlength: '260', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: 'lan.example.com', disabled: on,
+    value: on ? host : ui.outside || host, oninput: (e) => { ui.outside = e.target.value; },
+  });
+  const result = h('div', { class: 'sub', role: 'status' });
+  const save = (next) => act(() => api('PUT', '/api/admin/outside', { on: next, host: fold(input.value.trim()) }));
+  const test = async (e) => {
+    const button = e.target;
+    setError('');
+    button.disabled = true;
+    result.textContent = t('outsideTesting');
+    try {
+      await api('POST', '/api/admin/outside/test', {});
+      result.textContent = t('outsideOk');
+    } catch (err) {
+      result.textContent = errorText(err);
+    }
+    button.disabled = false;
+  };
+  return [h('div', { class: 'row spread' }, h('h2', {}, t('outside')), h('span', { class: 'tag ' + (on ? 'live' : '') }, t(on ? 'outsideOn' : 'outsideOff'))),
+    h('div', { class: 'sub' }, t('outsideHint')),
+    h('div', { class: 'sub wrap' }, t('outsideStep', { x: `http://127.0.0.1:${S.outsidePort}` })),
+    h('div', { class: 'sub' }, t('outsideReads')),
+    h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); save(!on); } }, field('outsideHost', input),
+      h('div', { class: 'row' }, h('button', { class: 'btn' + (on ? '' : ' primary'), 'data-k': 'outside' }, t(on ? 'turnOff' : 'turnOn')),
+        on && h('button', { class: 'btn', type: 'button', 'data-k': 'otest', onclick: test }, t('outsideTest'))), result)];
+}
+
 function announcementView() {
   const input = h('input', { id: 'ann', maxlength: '120', autocomplete: 'off' });
   const send = async (text) => { if (await act(() => api('PUT', '/api/admin/announcement', { text }))) input.value = ''; };
@@ -585,8 +686,8 @@ function streamForm() {
 function obsView() {
   const root = ui.obsHere ? `http://localhost:${S.port}/` : base();
   return [h('h2', {}, t('obsTitle')), h('div', { class: 'sub' }, t('obsHow')),
-    h('strong', {}, t('obsWhere')),
-    segmented([[true, t('obsHere')], [false, t('obsOther')]], ui.obsHere, (v) => { ui.obsHere = v; mount(board.obs, obsView()); }, 'obs', t('obsWhere')),
+    status.here && h('strong', {}, t('obsWhere')),
+    status.here && segmented([[true, t('obsHere')], [false, t('obsOther')]], ui.obsHere, (v) => { ui.obsHere = v; mount(board.obs, obsView()); }, 'obs', t('obsWhere')),
     h('ul', { class: 'plain-list' }, [['ladder', 'obsLadder'], ['match', 'obsMatch'], ['straks', 'obsNext']].map(([view, key]) =>
       h('li', {}, h('span', { class: 'grow' }, t(key)), copyButton(`${root}obs/${view}#${S.screenToken}`, t(key), !ui.obsHere && !ui.address))))];
 }
@@ -629,6 +730,13 @@ function update() {
 applyTheme();
 await loadTexts();
 setLang(store('lang') || (navigator.language || '').slice(0, 2));
+const given = new URLSearchParams(location.hash.slice(1)).get('code');
+if (given) {
+  // Out of the address bar at once, so that it is not in the history.
+  history.replaceState(null, '', '/beheer');
+  ui.adminCode = given;
+  ui.byCode = true;
+}
 try {
   await load();
   render();

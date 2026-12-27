@@ -81,13 +81,10 @@ func run() error {
 	}
 
 	app := server.New(store, *port, version)
-	srv := &http.Server{
-		Handler:           app.Handler(),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       90 * time.Second,
-		MaxHeaderBytes:    16 << 10,
+	srv := server.NewHTTPServer(app.Handler())
+	if err := app.OpenOutside(); err != nil {
+		// The party itself goes on; the management page shows that this is off.
+		fmt.Println("Van thuis uit meedoen lukt nu niet. / Joining from home does not work now:", err)
 	}
 
 	fmt.Println("Lanhalla", version)

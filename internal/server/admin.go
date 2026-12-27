@@ -25,15 +25,24 @@ func (s *Store) adminHash() (h string, err error) {
 }
 
 func (a *App) adminStatus(w http.ResponseWriter, r *http.Request) error {
-	h, err := a.store.adminHash()
+	owner, err := a.isOwner(r)
 	if err != nil {
 		return err
 	}
-	ok, err := a.store.isAdmin(r)
+	co, err := a.store.coAdmin(r)
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusOK, map[string]bool{"passwordSet": h != "", "loggedIn": ok})
+	here := fromThisPC(r)
+	out := map[string]bool{"here": here, "loggedIn": owner || co != nil}
+	if here { // nobody else needs to know
+		h, err := a.store.adminHash()
+		if err != nil {
+			return err
+		}
+		out["passwordSet"] = h != ""
+	}
+	return writeJSON(w, http.StatusOK, out)
 }
 
 type passwordInput struct {
@@ -61,7 +70,7 @@ func (a *App) adminFirstPassword(w http.ResponseWriter, r *http.Request) error {
 	if n, _ := res.RowsAffected(); n != 1 {
 		return fail(http.StatusConflict, "password_set")
 	}
-	if err := a.store.startSession(w, "admin", 0); err != nil {
+	if err := a.store.startSession(w, r, "admin", 0); err != nil {
 		return err
 	}
 	return a.done(w)
@@ -83,7 +92,10 @@ func (a *App) adminLogin(w http.ResponseWriter, r *http.Request) error {
 		return fail(http.StatusUnauthorized, "bad_password")
 	}
 	a.adminTries.ok("admin")
-	if err := a.store.startSession(w, "admin", 0); err != nil {
+	if err := a.endCoAdmin(w, r); err != nil {
+		return err
+	}
+	if err := a.store.startSession(w, r, "admin", 0); err != nil {
 		return err
 	}
 	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -91,6 +103,9 @@ func (a *App) adminLogin(w http.ResponseWriter, r *http.Request) error {
 
 func (a *App) adminLogout(w http.ResponseWriter, r *http.Request) error {
 	if err := a.store.endSession(w, r, adminCookie); err != nil {
+		return err
+	}
+	if err := a.endCoAdmin(w, r); err != nil {
 		return err
 	}
 	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -112,6 +127,19 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 	out["addresses"] = LANAddresses()
 	out["port"] = a.port
 	out["version"] = a.version
+	out["outsideURL"] = a.outsideURL()
+	owner, err := a.isOwner(r)
+	if err != nil {
+		return err
+	}
+	out["owner"] = owner
+	if owner {
+		if out["admins"], err = a.store.admins(); err != nil {
+			return err
+		}
+		out["outside"] = a.outsideNow()
+		out["outsidePort"] = a.OutsidePort()
+	}
 	return writeJSON(w, http.StatusOK, out)
 }
 

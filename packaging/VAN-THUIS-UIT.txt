@@ -1,0 +1,96 @@
+LANHALLA - VAN THUIS UIT MEEDOEN
+
+Hiermee kunnen spelers thuis de app gebruiken, en kunnen andere admins
+beheren vanaf hun eigen gsm of pc. Het staat uit tot je het zelf aanzet.
+
+Goed om te weten
+- Dit is voor de app: chat, matchen, ladder en streams. De games zelf
+  lopen hier niet over.
+- Je opent geen poort in je router.
+- Cloudflare geeft het verkeer door en kan het technisch gezien lezen.
+- Iedereen kan het webadres openen en ziet dan de naam en het logo van je
+  lanparty, en streams die je openbaar zette. De rest vraagt een code.
+
+Wat je nodig hebt
+- Een eigen domeinnaam. In de voorbeelden: example.com.
+- Een gratis account op https://dash.cloudflare.com
+
+STAP 1. Je domein naar Cloudflare (eenmalig)
+Let op: hierna beheert Cloudflare de instellingen (DNS) van je domein.
+Ontbreekt daar iets, dan stopt je e-mail of website op dat domein.
+1. Maak bij je huidige aanbieder een schermafdruk van alle DNS-records.
+2. Kies in Cloudflare: Domains > Onboard a domain, en het gratis plan.
+3. Vergelijk de lijst van Cloudflare met je schermafdruk. Voeg toe wat
+   ontbreekt. Gebruik je e-mail op dit domein, kijk dan zeker na:
+   alle MX-records en alle TXT-records (SPF, DKIM, DMARC, verificatie).
+4. Staat DNSSEC aan bij je huidige aanbieder? Zet dat daar eerst uit.
+5. Vervang bij je aanbieder de nameservers door de twee van Cloudflare.
+   Wacht tot het domein "Active" is. Dat kan tot 24 uur duren.
+Werkt er iets niet? Zet bij je aanbieder de oude nameservers terug.
+
+STAP 2. De tunnel (eenmalig, op de pc waarop Lanhalla draait)
+1. Kies in Cloudflare: Networking > Tunnels > Create Tunnel.
+2. Kies Windows en volg de uitleg daar om cloudflared te installeren.
+   Het commando bevat een geheime sleutel. Deel die met niemand.
+3. Kies bij de tunnel: Add route > Published application.
+   Hostname:     lan, met je eigen domein erachter
+   Service URL:  http://127.0.0.1:8421
+   Neem precies deze poort, 8421 en niet 8420.
+
+STAP 3. Aanzetten in Lanhalla
+1. Ga in het beheer naar Instellingen > Van thuis uit.
+2. Vul het webadres in, bijvoorbeeld lan.example.com, en klik Aanzetten.
+3. Klik op Verbinding testen.
+4. Kies bij Spelers dit webadres voor de QR-codes van wie thuis zit.
+
+Na de lanparty: klik op Uitzetten. Dan is er van buitenaf niets meer
+bereikbaar.
+
+---
+
+LANHALLA - JOINING FROM HOME
+
+Players at home can use the app this way, and other admins can manage from
+their own phone or PC. It is off until you turn it on.
+
+Good to know
+- This is for the app: chat, matches, ladder and streams. The games
+  themselves do not use it.
+- You do not open a port in your router.
+- Cloudflare passes the traffic on and could technically read it.
+- Anyone can open the web address and then sees the name and logo of your
+  LAN party, and streams that you made public. The rest needs a code.
+
+You need your own domain name and a free account on
+https://dash.cloudflare.com
+
+STEP 1. Your domain to Cloudflare (once)
+Careful: Cloudflare then manages the settings (DNS) of your domain. If
+something is missing there, e-mail or a website on that domain stops.
+1. Take a screenshot of all DNS records at your current provider.
+2. In Cloudflare: Domains > Onboard a domain, and pick the free plan.
+3. Compare the list of Cloudflare with your screenshot and add what is
+   missing. With e-mail on this domain, check all MX records and all TXT
+   records (SPF, DKIM, DMARC, verification).
+4. Is DNSSEC on at your current provider? Turn it off there first.
+5. Replace the nameservers at your provider with the two of Cloudflare.
+   Wait until the domain is "Active". This can take up to 24 hours.
+Something broken? Put the old nameservers back at your provider.
+
+STEP 2. The tunnel (once, on the PC that runs Lanhalla)
+1. In Cloudflare: Networking > Tunnels > Create Tunnel.
+2. Pick Windows and follow the steps there to install cloudflared.
+   The command holds a secret key. Do not share it.
+3. At the tunnel: Add route > Published application.
+   Hostname:     lan, followed by your own domain
+   Service URL:  http://127.0.0.1:8421
+   Use exactly this port, 8421 and not 8420.
+
+STEP 3. Turn it on in Lanhalla
+1. On the management page, go to Settings > From home.
+2. Enter the web address, such as lan.example.com, and press Turn on.
+3. Press Test connection.
+4. Under Players, pick this address for the QR codes of people at home.
+
+After the LAN party: press Turn off. Nothing can be reached from outside
+any more.

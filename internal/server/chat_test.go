@@ -364,7 +364,7 @@ func TestChatNewsOnlyForMembers(t *testing.T) {
 	c := newChat(noor, "direct", m{"player": 2})
 	ls := map[int64]*listener{}
 	for id := range int64(4) {
-		ls[id] = a.hub.join(netip.Addr{}, id)
+		ls[id] = a.hub.join(netip.Addr{}, id, false)
 	}
 	send(noor, 200, c, "hoi")
 	for id, l := range ls {

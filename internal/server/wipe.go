@@ -27,8 +27,8 @@ func (a *App) deleteParty(w http.ResponseWriter, r *http.Request) error {
 }
 
 // wipe empties every table, also ones that are added later. What stays is the
-// organisation itself: its name, logo and colours, the password, and the
-// organiser's own login.
+// organisation itself: its name, logo and colours, the password, the
+// other admins, and the logins of the organiser and those admins.
 func (s *Store) wipe(name string) error {
 	err := s.tx(func(tx *sql.Tx) error {
 		var current string
@@ -53,6 +53,8 @@ func (s *Store) wipe(name string) error {
 		for _, table := range tables {
 			q := `DELETE FROM "` + table + `"`
 			switch table {
+			case "admins", "admin_sessions":
+				continue
 			case "org":
 				q = "UPDATE org SET setup_done = 0, screen_token = ''"
 			case "sessions":

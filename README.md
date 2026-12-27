@@ -5,9 +5,9 @@ Easy to use tool for organizing lanparties with many options like streaming, lad
 
 ## Status
 
-Work in progress. Version 0.5 runs one LAN party from one Windows PC: a setup wizard with your own logo and colours, invite codes with a QR code, 1 on 1 and team matches, a live ladder, announcements, a chat (one-to-one and in groups, with photos, gifs, emoji, reactions and replies), a big screen, links for OBS Studio and streams on YouTube. In Dutch, English, French, German and Spanish, with a night mode. Everyone picks one of three styles on their own device: Soft (the default), Clean or Arena.
+Work in progress. Version 0.6 runs one LAN party from one Windows PC: a setup wizard with your own logo and colours, invite codes with a QR code, 1 on 1 and team matches, a live ladder, announcements, a chat (one-to-one and in groups, with photos, gifs, emoji, reactions and replies), several admins, joining from home, a big screen, links for OBS Studio and streams on YouTube. In Dutch, English, French, German and Spanish, with a night mode. Everyone picks one of three styles on their own device: Soft (the default), Clean or Arena.
 
-Players install nothing. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. It works without internet.
+Players install nothing. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. That works without internet. Players at home can join through an encrypted web address, if the organiser sets that up: see [VAN-THUIS-UIT.txt](packaging/VAN-THUIS-UIT.txt) (Dutch and English).
 
 Ideas for later that are not built yet, such as notifications, are in [docs/wensen.md](docs/wensen.md) (Dutch).
 

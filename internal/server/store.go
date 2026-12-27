@@ -12,7 +12,10 @@ import (
 )
 
 // Store keeps everything in one SQLite file on the organiser's PC.
-type Store struct{ db *sql.DB }
+type Store struct {
+	db  *sql.DB
+	dir string // the folder of that file
+}
 
 // Each entry upgrades the database by one version. Never change an entry that
 // has been released; add a new one.
@@ -89,7 +92,7 @@ CREATE TABLE streams (
   video_id TEXT NOT NULL,
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
-`, chatTables}
+`, chatTables, adminTables}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
@@ -108,7 +111,7 @@ func OpenStore(path string) (*Store, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	s := &Store{db}
+	s := &Store{db: db, dir: filepath.Dir(abs)}
 	if err := s.migrate(); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("database: %w", err)

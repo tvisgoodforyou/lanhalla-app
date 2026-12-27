@@ -159,6 +159,8 @@ tbody th { overflow-wrap: anywhere; font-weight: 600; }
 .num { text-align: right; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
 .invite { padding: 16px; border: 1px solid #c9c9cf; border-radius: var(--radius); background: #fff; color: #18181b; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; overflow-wrap: anywhere; break-inside: avoid; }
+.admin-code { flex-basis: 100%; display: grid; gap: 10px; }
+.admin-code .invite { justify-self: start; min-width: 220px; }
 .qr { width: 100%; max-width: 170px; shape-rendering: crispEdges; }
 .code { font-weight: 700; font-size: 16px; white-space: nowrap; }
 dialog { width: min(560px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / .3); }

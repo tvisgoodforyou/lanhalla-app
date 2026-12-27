@@ -6,7 +6,9 @@ Please do not open a public issue for a security problem. Use **Security > Repor
 
 ## What is protected
 
-- **Management** only works on the server PC itself, through `localhost`, and asks for a password. There is no default password. It is stored as an Argon2id hash.
+- **Management** has one main organiser, who works on the server PC itself, through `localhost`, with a password. There is no default password. It is stored as an Argon2id hash and is never accepted from anywhere else.
+- **Other admins** log in with their own code of 60 random bits, stored as a hash. They can do that on the server PC or through the `https` address, never over `http` on the local network. Only the main organiser can delete the LAN party, delete players, make a new code for a player (with which you could read that player's chats), and manage admins and the access from outside. Removing an admin ends their access at once. Admins stay when a LAN party is deleted.
+- **Access from outside** is off until the main organiser turns it on. It opens no port in the router: a tunnel program delivers visitors on a separate port that only the server PC itself can reach. Everything on that port counts as outside, whatever the request claims, and must use `https` and the organiser's own address. The normal port refuses requests from a tunnel. Guesses are counted per visitor. Someone without a code sees only the name, logo and public streams of the party, not where or when it is.
 - **Players** log in with a personal code of 60 random bits. Codes and sessions are stored as hashes. A code can be replaced, which logs that player out everywhere.
 - **Guessing** is blocked for 10 minutes after 10 wrong attempts, per device for players.
 - **Rights** are checked on the server for every action. Players can only touch their own matches and can never confirm their own result.
@@ -24,7 +26,9 @@ Please do not open a public issue for a security problem. Use **Security > Repor
 
 ## What is not protected yet
 
-- The connection on the local network is `http`, not `https`. Someone who can listen in on the same network could copy a player's session. They could then read and send that player's chat messages, and could also read messages as they pass by. They could not manage the LAN party with it. Use a Wi-Fi network with a password, and do not open the port in your router.
+- With access from outside, the tunnel service (Cloudflare) decrypts the traffic and could technically read it, including chat messages and codes.
+- A mistake in the settings of your tunnel or domain is outside the control of Lanhalla. Turn access from outside off when you do not need it.
+- The connection on the local network is `http`, not `https`. Someone who can listen in on the same network could copy a player's session. They could then read and send that player's chat messages, and could also read messages as they pass by. They could not manage the LAN party with it. Use a Wi-Fi network with a password, and do not open the port in your router. Players can also use the `https` address on the local network, when that is on.
 - `lanhalla.exe` has no digital signature yet, so Windows shows a warning.
 - The database and your own copies of it are not encrypted. Anyone who can log in to the server PC with your account can read them, including all chat messages, and can reset the password. The app tells players this. An organiser could also make a new code for a player and log in with it.
 - Nobody outside the project has reviewed the code yet.

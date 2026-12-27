@@ -32,6 +32,7 @@ type App struct {
 	chatFiles   *limiter
 	static      fs.FS
 	crossOrigin *http.CrossOriginProtection
+	outside     outside
 }
 
 // New makes the application on top of an open store.
@@ -52,7 +53,14 @@ func New(store *Store, port int, version string) *App {
 }
 
 // Shutdown ends the live connections, so that the server can stop.
-func (a *App) Shutdown() { a.hub.close() }
+func (a *App) Shutdown() {
+	a.hub.close()
+	a.outside.mu.Lock()
+	defer a.outside.mu.Unlock()
+	if a.outside.srv != nil {
+		a.outside.srv.Close()
+	}
+}
 
 // apiError is an error the page may show. The code is translated in the browser.
 type apiError struct {
@@ -164,18 +172,28 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/matches/{id}/dispute", a.player(a.playerDispute))
 	a.chatRoutes(mux)
 
+	// The management page: on the server PC, or through the https address.
+	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))
+	mux.HandleFunc("POST /api/admin/code", a.protected(a.coAdminLogin))
+	mux.HandleFunc("POST /api/admin/logout", a.protected(a.adminLogout))
 	// Only on the server PC itself.
-	mux.HandleFunc("GET /api/admin/status", a.local(a.adminStatus))
 	mux.HandleFunc("POST /api/admin/password", a.local(a.adminFirstPassword))
 	mux.HandleFunc("POST /api/admin/login", a.local(a.adminLogin))
-	mux.HandleFunc("POST /api/admin/logout", a.local(a.adminLogout))
-	// Only on the server PC, with the organiser password.
+	// Only the main organiser: on the server PC, with the password.
+	mux.HandleFunc("DELETE /api/admin/party", a.owner(a.deleteParty))
+	mux.HandleFunc("POST /api/admin/players/{id}/code", a.owner(a.renewCode))
+	mux.HandleFunc("DELETE /api/admin/players/{id}", a.owner(a.removePlayer))
+	mux.HandleFunc("POST /api/admin/admins", a.owner(a.addAdmin))
+	mux.HandleFunc("POST /api/admin/admins/{id}/code", a.owner(a.renewAdminCode))
+	mux.HandleFunc("DELETE /api/admin/admins/{id}", a.owner(a.removeAdmin))
+	mux.HandleFunc("PUT /api/admin/outside", a.owner(a.saveOutside))
+	mux.HandleFunc("POST /api/admin/outside/test", a.owner(a.testOutside))
+	// Every admin.
 	mux.HandleFunc("GET /api/admin/state", a.admin(a.adminState))
 	mux.HandleFunc("PUT /api/admin/org", a.admin(a.saveOrg))
 	mux.HandleFunc("PUT /api/admin/logo", a.admin(a.saveLogo))
 	mux.HandleFunc("DELETE /api/admin/logo", a.admin(a.deleteLogo))
 	mux.HandleFunc("PUT /api/admin/edition", a.admin(a.saveEdition))
-	mux.HandleFunc("DELETE /api/admin/party", a.admin(a.deleteParty))
 	mux.HandleFunc("PUT /api/admin/games", a.admin(a.saveGames))
 	mux.HandleFunc("POST /api/admin/setup-done", a.admin(a.setupDone))
 	mux.HandleFunc("PUT /api/admin/announcement", a.admin(a.saveAnnouncement))
@@ -185,8 +203,6 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/admin/streams/{id}", a.admin(a.deleteStream))
 	mux.HandleFunc("POST /api/admin/qr", a.admin(a.qr))
 	mux.HandleFunc("POST /api/admin/players", a.admin(a.addPlayer))
-	mux.HandleFunc("POST /api/admin/players/{id}/code", a.admin(a.renewCode))
-	mux.HandleFunc("DELETE /api/admin/players/{id}", a.admin(a.removePlayer))
 	mux.HandleFunc("POST /api/admin/matches", a.admin(a.addMatch))
 	mux.HandleFunc("DELETE /api/admin/matches/{id}", a.admin(a.deleteMatch))
 	mux.HandleFunc("POST /api/admin/matches/{id}/start", a.admin(a.adminStart))
@@ -198,7 +214,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("/api/", a.wrap(func(http.ResponseWriter, *http.Request) error { return errNotFound }))
 	mux.HandleFunc("GET /{$}", a.page("index.html"))
 	mux.HandleFunc("GET /beheer", func(w http.ResponseWriter, r *http.Request) {
-		if !fromThisPC(r) {
+		if !fromThisPC(r) && !isOutside(r) {
 			a.serveFile(w, r, "not-here.html", http.StatusForbidden)
 			return
 		}
@@ -257,7 +273,13 @@ func (a *App) guard(next http.Handler) http.Handler {
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "+
 			"img-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
-		if !isLocalNetwork(remoteIP(r)) || !allowedHost(r) {
+		if isOutside(r) {
+			if a.guardOutside(w, r) {
+				next.ServeHTTP(w, r)
+			}
+			return
+		}
+		if fromTunnel(r) || !isLocalNetwork(remoteIP(r)) || !allowedHost(r) {
 			http.Error(w, "Lanhalla: only on the local network", http.StatusForbidden)
 			return
 		}
@@ -275,15 +297,53 @@ func (a *App) local(h handler) http.HandlerFunc {
 	})
 }
 
-// admin asks for the server PC and an organiser session.
+// protected lets a request through that nobody on the way can read: from the
+// server PC itself, or through the https address.
+func (a *App) protected(h handler) http.HandlerFunc {
+	return a.wrap(func(w http.ResponseWriter, r *http.Request) error {
+		if !fromThisPC(r) && !isOutside(r) {
+			return fail(http.StatusForbidden, "only_this_pc")
+		}
+		return h(w, r)
+	})
+}
+
+// owner is for the main organiser: the server PC and the password.
+func (a *App) owner(h handler) http.HandlerFunc {
+	return a.protected(func(w http.ResponseWriter, r *http.Request) error {
+		ok, err := a.isOwner(r)
+		if err != nil {
+			return err
+		}
+		if ok {
+			return h(w, r)
+		}
+		co, err := a.store.coAdmin(r)
+		if err != nil {
+			return err
+		}
+		if co != nil {
+			return fail(http.StatusForbidden, "only_owner")
+		}
+		return fail(http.StatusUnauthorized, "login")
+	})
+}
+
+// admin is for the main organiser and for admins with their own code.
 func (a *App) admin(h handler) http.HandlerFunc {
-	return a.local(func(w http.ResponseWriter, r *http.Request) error {
-		ok, err := a.store.isAdmin(r)
+	return a.protected(func(w http.ResponseWriter, r *http.Request) error {
+		ok, err := a.isOwner(r)
 		if err != nil {
 			return err
 		}
 		if !ok {
-			return fail(http.StatusUnauthorized, "login")
+			co, err := a.store.coAdmin(r)
+			if err != nil {
+				return err
+			}
+			if co == nil {
+				return fail(http.StatusUnauthorized, "login")
+			}
 		}
 		return h(w, r)
 	})
