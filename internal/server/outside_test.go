@@ -13,12 +13,6 @@ import (
 
 const homeHost = "lan.example.com"
 
-// allowOutside tests joining from home, although it is not offered yet.
-func allowOutside(t *testing.T) {
-	outsideReady = true
-	t.Cleanup(func() { outsideReady = false })
-}
-
 // viaTunnel makes every request count as one that came in on the tunnel's port.
 func viaTunnel(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -34,7 +28,6 @@ func atHome(t *testing.T, h http.Handler, ip string) *client {
 }
 
 func openParty(t *testing.T) (a *App, h http.Handler, admin *client, ids []int, codes []string) {
-	allowOutside(t)
 	a, h = newApp(t)
 	admin, ids, codes = setUp(t, h)
 	a.outside.set = outsideSettings{On: true, Host: homeHost}
@@ -215,7 +208,6 @@ func TestHostNames(t *testing.T) {
 
 // The real door: open, reachable on this PC only, closed again, and remembered.
 func TestOutsideDoor(t *testing.T) {
-	allowOutside(t)
 	a, h := newApp(t)
 	free := httptest.NewServer(nil)
 	port := free.Listener.Addr().String()
@@ -284,34 +276,4 @@ func TestBackupEndsCoAdminLogins(t *testing.T) {
 	if admins != 1 || logins != 0 {
 		t.Errorf("%d admins and %d logins after putting back", admins, logins)
 	}
-}
-
-// Joining from home is not offered yet: nothing may open the door or show it.
-func TestOutsideCannotBeTurnedOn(t *testing.T) {
-	a, h := newApp(t)
-	admin, _, _ := setUp(t, h)
-	admin.call(404, "PUT", "/api/admin/outside", m{"on": true, "host": homeHost})
-	admin.call(404, "POST", "/api/admin/outside/test", m{})
-	if s := admin.call(200, "GET", "/api/admin/state", nil); s["outside"] != nil || s["outsideURL"] != "" {
-		t.Errorf("the page still shows it: %v %v", s["outside"], s["outsideURL"])
-	}
-	// Someone who turned it on in an earlier version.
-	if err := os.WriteFile(a.outsideFile(), []byte(`{"on":true,"host":"`+homeHost+`"}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := a.OpenOutside(); err != nil || a.outside.srv != nil {
-		t.Errorf("the old settings opened the door: %v", err)
-	}
-	if err := a.applyOutside(outsideSettings{On: true, Host: homeHost}); err == nil || a.outside.srv != nil {
-		t.Error("the door opened")
-	}
-	atHome(t, h, "203.0.113.5").call(403, "GET", "/api/public", nil)
-
-	// Other admins can log in on the server PC, and nowhere else.
-	code := admin.call(200, "POST", "/api/admin/admins", m{"name": "Mede"})["code"]
-	at(t, h, lanAddr, lanHost).call(403, "POST", "/api/admin/code", m{"code": code})
-	here := at(t, h, pcAddr, pcHost)
-	here.call(200, "POST", "/api/admin/code", m{"code": code})
-	here.call(200, "GET", "/api/admin/state", nil)
-	here.call(403, "GET", "/api/admin/backups", nil)
 }

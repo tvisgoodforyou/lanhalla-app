@@ -452,7 +452,7 @@ function adminView() {
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
       h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
-      h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && [board.admins, S.outside && board.outside], board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
+      h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && [board.admins, board.outside], board.prefs, S.owner && board.backups, S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
       h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove')))))), board.form, board.tour.form);
   drawBoard(true);
@@ -522,7 +522,7 @@ function drawBoard(all) {
   const ak = JSON.stringify([S.owner, S.admins, S.outside, [...adminCodes], getLang()]);
   if (S.owner && (all || ak !== adminsKey)) {
     mount(board.admins, adminsView());
-    if (S.outside) mount(board.outside, outsideView());
+    mount(board.outside, outsideView());
   }
   adminsKey = ak;
   if (all) {

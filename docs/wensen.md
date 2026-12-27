@@ -12,7 +12,6 @@ Nog niet gebouwd. De fase ligt nog niet vast.
 
 ## Fase nog te bepalen
 
-- Meedoen van thuis uit, en andere admins op hun eigen gsm of pc. Is gebouwd maar uitgeschakeld (`outsideReady` in `internal/server/outside.go`); nog te testen met een echte tunnel. Uitleg: [van-thuis-uit.txt](van-thuis-uit.txt)
 - Meldingen op een vergrendelde gsm (vraagt een eigen webadres met https)
 - Chat: gifs zoeken op internet (KLIPY of GIPHY: vraagt per organisatie een sleutel, en die dienst ziet IP-adres en zoekwoorden van spelers)
 - Chat: spraakberichten (vraagt een eigen webadres met https)
