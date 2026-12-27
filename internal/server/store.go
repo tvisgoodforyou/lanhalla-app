@@ -93,7 +93,7 @@ CREATE TABLE streams (
   video_id TEXT NOT NULL,
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
-`, chatTables, albumTables}
+`, chatTables, tournamentTables, albumTables}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
@@ -212,6 +212,14 @@ type match struct {
 	OnStream   bool     `json:"onStream"`
 	A          []player `json:"a"`
 	B          []player `json:"b"`
+
+	// Only for a match in a tournament.
+	TournamentID int64  `json:"tournamentId"`
+	Tournament   string `json:"tournament"`
+	Stage        string `json:"stage"` // "group", "ko" or "third"
+	Group        int    `json:"group"`
+	Round        int    `json:"round"`    // in the knock-out: how many teams are left
+	Walkover     bool   `json:"walkover"` // won because the other side stopped
 }
 
 type ladderRow struct {
@@ -285,10 +293,12 @@ func (s *Store) matches(edition int64) ([]match, error) {
 	ms, err := query(s, func(r *sql.Rows, m *match) error {
 		m.A, m.B = []player{}, []player{}
 		return r.Scan(&m.ID, &m.GameID, &m.Game, &m.Mode, &m.BestOf, &m.StartsAt, &m.Status,
-			&m.ScoreA, &m.ScoreB, &m.Winner, &m.ReportedBy, &m.FinishedAt, &m.OnStream)
+			&m.ScoreA, &m.ScoreB, &m.Winner, &m.ReportedBy, &m.FinishedAt, &m.OnStream,
+			&m.TournamentID, &m.Tournament, &m.Stage, &m.Group, &m.Round, &m.Walkover)
 	}, `SELECT m.id, m.game_id, g.name, g.mode, m.best_of, m.starts_at, m.status, m.score_a, m.score_b,
-		m.winner, m.reported_by, m.finished_at, m.on_stream
-		FROM matches m JOIN games g ON g.id = m.game_id WHERE m.edition_id = ? ORDER BY m.starts_at, m.id`, edition)
+		m.winner, m.reported_by, m.finished_at, m.on_stream,
+		COALESCE(t.id, 0), COALESCE(t.name, ''), m.stage, m.group_no, m.round, m.walkover
+		FROM matches m JOIN games g ON g.id = m.game_id LEFT JOIN tournaments t ON t.id = m.tournament_id WHERE m.edition_id = ? ORDER BY m.starts_at, m.id`, edition)
 	if err != nil {
 		return nil, err
 	}

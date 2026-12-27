@@ -4,6 +4,8 @@ import {
 } from './common.js';
 import { backupsView, fromFile } from './backups.js';
 import { albumRules, createAlbum } from './album.js';
+import { matchLabel } from './toernooi.js';
+import { createTournaments } from './toernooi-beheer.js';
 import { reportsView } from './meldingen.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { watchURL } from './streams.js';
@@ -405,19 +407,21 @@ function deleteLan() {
 const album = createAlbum({ admin: true });
 let board = null; // the parts of the management page that are redrawn separately
 
-const VIEWS = [['matches', 'matches'], ['players', 'players'], ['album', 'album'], ['show', 'navShow'], ['settings', 'settings']];
+const VIEWS = [['matches', 'matches'], ['tournaments', 'tournaments'], ['players', 'players'], ['album', 'album'], ['show', 'navShow'], ['settings', 'settings']];
 
 function adminView() {
   const box = (cls = 'stack') => h('section', { class: cls });
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
     players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), backups: box('panel stack'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
+    tour: createTournaments({ get: () => S, act, ask, errorBox, clearError: () => setError(''), firstTime }),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
     h('header', { class: 'head' }, h('h1', {}, t(title)), action), content);
   const add = h('button', { class: 'btn primary', 'data-k': 'new', onclick: () => { setError(''); board.form.showModal(); } }, icon('plus'), t('newMatch'));
   const root = h('div', { class: 'manage' }, board.side, h('main', { class: 'main' }, errorBox(),
     page('matches', 'matches', add, board.reports, h('div', { class: 'cols' }, board.matches, h('div', { class: 'stack gap' }, board.ann, board.ladder))),
+    page('tournaments', 'tournaments', h('button', { class: 'btn primary', 'data-k': 'newtour', onclick: () => board.tour.open() }, icon('plus'), t('tourNew')), board.tour.list),
     page('players', 'players', null, board.players),
     page('album', 'album', null, h('div', { class: 'cols' }, album.el, board.albumRules)),
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
@@ -427,7 +431,7 @@ function adminView() {
       h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
       h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), board.prefs, board.backups, h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
-      h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove')))))), board.form);
+      h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove')))))), board.form, board.tour.form);
   drawBoard(true);
   return root;
 }
@@ -470,6 +474,7 @@ function drawBoard(all) {
   mount(board.reports, reportsView(S.reports, act, ask));
   board.reports.hidden = !S.reports.length;
   mount(board.matches, matchesView());
+  board.tour.draw();
   mount(board.ladder, ladderView());
   mount(board.albumRules, albumRules(S.album, act));
   if (ui.view === 'album') album.refresh();
@@ -515,8 +520,9 @@ function matchesView() {
 }
 
 const matchURL = (m) => `/api/admin/matches/${m.id}`;
-const removeMatch = (m) => trash('mdel' + m.id, `${t('remove')}: ${versus(m)}`, async () => { if (await ask(t('removeMatchSure'))) act(() => api('DELETE', matchURL(m))); });
-const matchInfo = (m) => `${m.game}, ${t('bestOf', { n: m.bestOf })}`;
+// A match in a tournament belongs to its schedule and cannot be removed alone.
+const removeMatch = (m) => !m.tournamentId && trash('mdel' + m.id, `${t('remove')}: ${versus(m)}`, async () => { if (await ask(t('removeMatchSure'))) act(() => api('DELETE', matchURL(m))); });
+const matchInfo = (m) => [m.game, t('bestOf', { n: m.bestOf }), matchLabel(m)].filter(Boolean).join(', ');
 
 function plannedMatch(m) {
   return h('article', {}, h('div', { class: 'time' }, shortWhen(m.startsAt)), h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, versus(m)), h('div', { class: 'sub' }, matchInfo(m))),
@@ -526,7 +532,7 @@ function plannedMatch(m) {
 function doneMatch(m) {
   return h('article', {}, h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, resultLine(m)), h('div', { class: 'sub' }, matchInfo(m))),
     m.onStream && obsPick(m),
-    h('button', { class: 'btn small-btn', 'data-k': 'mre' + m.id, onclick: () => act(() => api('POST', matchURL(m) + '/reopen', {})) }, t('reopen')), removeMatch(m));
+    !m.walkover && h('button', { class: 'btn small-btn', 'data-k': 'mre' + m.id, onclick: () => act(() => api('POST', matchURL(m) + '/reopen', {})) }, t('reopen')), removeMatch(m));
 }
 
 function liveMatch(m) {
@@ -555,15 +561,20 @@ function obsPick(m) {
   }, t(m.onStream ? 'inObs' : 'showInObs'));
 }
 
-function matchForm() {
-  if (!S.games.length || S.players.length < 2) return h('form', { method: 'dialog', class: 'stack gap' }, h('h2', {}, t('newMatch')), h('p', {}, S.games.length ? t('qInvite') : t('qGames')), h('button', { class: 'btn' }, t('close')));
-  const game = h('select', { id: 'm-game', onchange: () => drawSides() }, S.games.map((g) => h('option', { value: String(g.id) }, `${g.name} (${t(g.mode)})`)));
-  const best = h('select', { id: 'm-best', value: '3' }, [1, 3, 5, 7].map((n) => h('option', { value: String(n) }, t('bestOf', { n }))));
+// firstTime is a sensible time for something new: now, or else the first evening.
+function firstTime() {
   const d = new Date();
   const soon = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const isoToday = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const day = isoToday >= S.edition.from && isoToday <= S.edition.to ? isoToday : S.edition.from;
-  const when = h('input', { id: 'm-when', type: 'datetime-local', required: true, value: `${day}T${day === isoToday ? soon : '20:00'}` });
+  return `${day}T${day === isoToday ? soon : '20:00'}`;
+}
+
+function matchForm() {
+  if (!S.games.length || S.players.length < 2) return h('form', { method: 'dialog', class: 'stack gap' }, h('h2', {}, t('newMatch')), h('p', {}, S.games.length ? t('qInvite') : t('qGames')), h('button', { class: 'btn' }, t('close')));
+  const game = h('select', { id: 'm-game', onchange: () => drawSides() }, S.games.map((g) => h('option', { value: String(g.id) }, `${g.name} (${t(g.mode)})`)));
+  const best = h('select', { id: 'm-best', value: '3' }, [1, 3, 5, 7].map((n) => h('option', { value: String(n) }, t('bestOf', { n }))));
+  const when = h('input', { id: 'm-when', type: 'datetime-local', required: true, value: firstTime() });
   const sides = h('div', { class: 'row even top-align' });
   const pick = (key, side) => {
     const team = S.games.find((g) => String(g.id) === game.value).mode === 'team';
