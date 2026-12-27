@@ -177,7 +177,9 @@ export function createAlbum({ admin = false, openStep = () => {}, closeStep = nu
 
   function back() {
     if (!viewer) return false;
-    viewer.d.close();
+    const { d } = viewer;
+    viewer = null; // now, so that a quick second press goes one step further
+    d.close();
     return true;
   }
 

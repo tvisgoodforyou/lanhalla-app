@@ -31,7 +31,9 @@ async function refresh() {
 // they are being played, and then the knock-out.
 function pages() {
   const out = [{ title: t('tabLadder'), view: ladderRows }];
-  for (const tour of data.tournaments.filter((x) => !x.finished)) {
+  // Without clan tags: the columns are narrow, and the names must fit.
+  const tours = data.tournaments.map((x) => ({ ...x, teams: x.teams.map((team) => ({ ...team, players: team.players.map((p) => ({ ...p, clan: '' })) })) }));
+  for (const tour of tours.filter((x) => !x.finished)) {
     if (tour.groups.some((g) => !g.done)) {
       const fit = tour.groups.some((g) => g.rows.length > 5) ? 2 : 4;
       for (let i = 0; i < tour.groups.length; i += fit) {
@@ -40,7 +42,7 @@ function pages() {
     } else out.push({ title: tour.name, view: () => bracket(tour, 0, 8) });
   }
   // The last tournament that ended stays, with its winner.
-  const over = data.tournaments.find((x) => x.finished);
+  const over = tours.find((x) => x.finished);
   if (over && out.length === 1) out.push({ title: over.name, view: () => [champion(over), bracket(over, 0, 8)] });
   return out;
 }

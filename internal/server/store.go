@@ -93,7 +93,7 @@ CREATE TABLE streams (
   video_id TEXT NOT NULL,
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
-`, chatTables, adminTables, albumTables, drawTables + foodTables, tournamentTables, profileColumns}
+`, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
