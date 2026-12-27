@@ -248,6 +248,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/admin/org", a.admin(a.saveOrg))
 	mux.HandleFunc("PUT /api/admin/logo", a.admin(a.saveLogo))
 	mux.HandleFunc("DELETE /api/admin/logo", a.admin(a.deleteLogo))
+	mux.HandleFunc("PUT /api/admin/parts", a.admin(a.saveParts))
 	mux.HandleFunc("PUT /api/admin/edition", a.admin(a.saveEdition))
 	mux.HandleFunc("GET /api/admin/backups", a.owner(a.backupList))
 	mux.HandleFunc("POST /api/admin/backups", a.owner(a.backupMake))
@@ -303,7 +304,7 @@ func (a *App) Handler() http.Handler {
 		a.serveFile(w, r, name, http.StatusOK)
 	})
 
-	return a.guard(a.crossOrigin.Handler(mux))
+	return a.guard(a.crossOrigin.Handler(a.partGate(mux)))
 }
 
 func (a *App) page(name string) http.HandlerFunc {

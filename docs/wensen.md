@@ -6,7 +6,7 @@ Nog niet gebouwd. De fase ligt nog niet vast.
 
 - Nieuwe edities, en scores over alle edities heen
 - Bijwerken vanuit de app zelf
-- Banner, en functies aan- of uitzetten
+- Banner
 - Games waarbij iedereen samen speelt of de snelste tijd telt
 
 ## Fase nog te bepalen

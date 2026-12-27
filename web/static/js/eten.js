@@ -5,8 +5,8 @@ import { api, ask, clock, errorText, h, icon, mount, segmented, t } from './comm
 const MAX = 20; // of one thing
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-// onSplit opens the page with the costs, for one order.
-export function createFood(url, onSplit) {
+// split opens the page with the costs, for one order.
+export function createFood(url, { canSplit, split }) {
   const organiser = url.includes('/admin/');
   const start = h('div', {});
   const list = h('div', { class: 'stack gap' });
@@ -158,8 +158,8 @@ export function createFood(url, onSplit) {
       r.lines.length > 0 && segmented([['item', t('foodByItem')], ['person', t('foodByPerson')]], by, (v) => { by = v; drawList(); }, 'f-by' + r.id, t('view')),
       together(r));
     const took = organiser || r.mine || r.lines.some((l) => l.playerId === data.me && l.qty > 0);
-    mount(c.cost, r.split ? h('span', { class: 'sub' }, t('costFoodDone')) : h('button', { class: 'btn', 'data-k': 'f-cost' + r.id, onclick: () => onSplit(r) }, icon('costs'), t('costFood')));
-    c.cost.hidden = !onSplit || r.open || !r.lines.length || !took;
+    mount(c.cost, r.split ? h('span', { class: 'sub' }, t('costFoodDone')) : h('button', { class: 'btn', 'data-k': 'f-cost' + r.id, onclick: () => split(r) }, icon('costs'), t('costFood')));
+    c.cost.hidden = !canSplit() || r.open || !r.lines.length || !took;
     c.foot.hidden = !r.mine;
     if (!r.mine) return;
     mount(c.foot, h('button', { class: 'btn', 'data-k': 'f-open' + r.id, onclick: () => send(() => api('PUT', `${url}/${r.id}/open`, { open: !r.open })) }, t(r.open ? 'foodClose' : 'foodReopen')), h('span', { class: 'grow' }),

@@ -19,7 +19,7 @@ export function createCosts(url) {
   const debts = h('section', { class: 'card stack' });
   const start = h('div', {});
   const list = h('div', { class: 'stack gap' });
-  const el = h('div', { class: 'tools' }, organiser && h('h2', {}), problems, debts, start, list);
+  const el = h('div', { class: 'tools' }, problems, debts, start, list);
   let data = null;
   let busy = false;
   let error = '';
@@ -132,8 +132,8 @@ export function createCosts(url) {
     const people = data.people.filter((p) => p.here || f.on.has(p.id) || p.id === f.payer);
     const chosen = () => people.filter((p) => f.on.has(p.id));
     const label = (p) => (p.deleted ? t('deletedPlayer') : p.name);
-    const title = h('input', { id: 'c-title', maxlength: '60', required: true, autocomplete: 'off', value: f.title, oninput: (e) => { f.title = e.target.value; } });
-    const amount = h('input', { id: 'c-amount', inputmode: 'decimal', maxlength: '8', required: true, autocomplete: 'off', placeholder: typed(0), value: f.amount, oninput: (e) => { f.amount = e.target.value; count(); } });
+    const title = h('input', { id: 'c-title', 'data-k': 'c-title', maxlength: '60', required: true, autocomplete: 'off', value: f.title, oninput: (e) => { f.title = e.target.value; } });
+    const amount = h('input', { id: 'c-amount', 'data-k': 'c-amount', inputmode: 'decimal', maxlength: '8', required: true, autocomplete: 'off', placeholder: typed(0), value: f.amount, oninput: (e) => { f.amount = e.target.value; count(); } });
     const sum = h('p', { class: 'sub', role: 'status' });
     const problem = h('p', { class: 'tool-error', role: 'alert' });
     const rest = h('button', { class: 'btn', type: 'button', 'data-k': 'c-rest', onclick: spread }, t('costSpread'));
@@ -162,7 +162,7 @@ export function createCosts(url) {
     const all = here().every((p) => f.on.has(p.id));
     const stop = () => { form = null; drawForm(); };
     const own = (p) => {
-      const input = h('input', { id: 'c-own' + p.id, class: 'cash', inputmode: 'decimal', maxlength: '8', autocomplete: 'off', placeholder: typed(0), value: f.own.get(p.id) || '', oninput: (e) => { f.own.set(p.id, e.target.value); count(); } });
+      const input = h('input', { id: 'c-own' + p.id, 'data-k': 'c-own' + p.id, class: 'cash', inputmode: 'decimal', maxlength: '8', autocomplete: 'off', placeholder: typed(0), value: f.own.get(p.id) || '', oninput: (e) => { f.own.set(p.id, e.target.value); count(); } });
       inputs.set(p.id, input);
       return h('li', { class: 'own-share' }, h('div', { class: 'grow' }, h('label', { class: 'wrap', for: input.id }, label(p)), f.notes.has(p.id) && h('div', { class: 'sub wrap' }, f.notes.get(p.id).join(', '))), input);
     };
@@ -182,7 +182,7 @@ export function createCosts(url) {
       h('div', { class: 'stack field' }, h('label', { for: 'c-title' }, t('costTitle')), title),
       h('div', { class: 'stack field' }, h('label', { for: 'c-amount' }, `${t('costAmount')} (${data.currency})`), amount),
       organiser && h('div', { class: 'stack field' }, h('label', { for: 'c-payer' }, t('costPayer')),
-        h('select', { id: 'c-payer', required: true, value: f.payer ? String(f.payer) : '', onchange: (e) => { f.payer = Number(e.target.value); } }, h('option', { value: '' }, t('costPick')), people.map((p) => h('option', { value: String(p.id) }, label(p))))),
+        h('select', { id: 'c-payer', 'data-k': 'c-payer', required: true, value: f.payer ? String(f.payer) : '', onchange: (e) => { f.payer = Number(e.target.value); } }, h('option', { value: '' }, t('costPick')), people.map((p) => h('option', { value: String(p.id) }, label(p))))),
       h('div', { class: 'stack' }, h('div', { class: 'row spread' }, h('strong', {}, t('costFor')), h('button', { class: 'btn small-btn', type: 'button', 'data-k': 'c-all', onclick: () => choose(all ? [] : here().map((p) => p.id)) }, t(all ? 'costNobody' : 'costAll'))),
         h('div', { class: 'chips' }, people.map((p) => h('button', {
           type: 'button', class: 'chip', 'data-k': 'c-on' + p.id, 'aria-pressed': String(f.on.has(p.id)),
@@ -218,7 +218,6 @@ export function createCosts(url) {
   function drawLists() {
     mount(problems, error && h('p', { class: 'tool-error card', role: 'alert' }, error));
     problems.hidden = !error;
-    if (organiser) el.firstChild.textContent = t('costs');
     drawDebts();
     mount(list,
       data.costs.length > 0 && h('section', { class: 'card stack' }, h('h2', {}, t('costList')), h('ul', { class: 'plain-list' }, data.costs.map(costCard))),
