@@ -208,7 +208,7 @@ function appView() {
     h('nav', { class: 'tabs', 'aria-label': t('menu') }, TABS.map(([id, key]) =>
       h('button', {
         'data-k': 'tab' + id, 'aria-current': ui.tab === id || (id === 'more' && inMore()) ? 'page' : undefined, onclick: () => show(id),
-      }, icon(id), h('span', {}, t(key)), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatUnread'), role: 'status', hidden: true })))));
+      }, icon(id), h('span', {}, t(key)), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatNews'), role: 'status', hidden: true })))));
 }
 
 function showTournament(id) {

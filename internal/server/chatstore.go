@@ -414,8 +414,8 @@ func eraseMessage(tx *sql.Tx, id int64) error {
 	return cleanFiles(tx)
 }
 
-// deleteChatsOf erases everything a player said, and their one-to-one chats. A
-// report stays until the organiser has handled it.
+// deleteChatsOf erases everything a player said, their one-to-one chats and
+// their buddies. A report stays until the organiser has handled it.
 func deleteChatsOf(tx *sql.Tx, id int64) error {
 	rows, err := tx.Query("SELECT c.id FROM chats c JOIN chat_members m ON m.chat_id = c.id WHERE m.player_id = ? AND c.kind = 'group'", id)
 	if err != nil {
@@ -443,6 +443,7 @@ func deleteChatsOf(tx *sql.Tx, id int64) error {
 		"DELETE FROM messages WHERE player_id = ?1 OR about_id = ?1",
 		"DELETE FROM reactions WHERE player_id = ?1",
 		"DELETE FROM blocks WHERE player_id = ?1 OR blocked_id = ?1",
+		"DELETE FROM buddies WHERE player_id = ?1 OR buddy_id = ?1",
 		"UPDATE files SET player_id = NULL, sent = 1 WHERE player_id = ?1",
 	} {
 		if _, err := tx.Exec(q, id); err != nil {
