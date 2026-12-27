@@ -1,13 +1,14 @@
 import {
   api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
-  playerName, resultLine, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
+  playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { streamList } from './streams.js';
+import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
 const app = document.getElementById('app');
-const ui = { tab: 'now', ladder: 0, deleting: false, error: '', online: true, code: '', unread: 0 };
+const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', unread: 0 };
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
@@ -174,6 +175,14 @@ function appView() {
       }, icon(id), h('span', {}, t(key)), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatUnread'), role: 'status', hidden: true })))));
 }
 
+function showTournament(id) {
+  ui.tab = 'program';
+  ui.program = 'tournaments';
+  ui.tour = id;
+  render();
+  scrollTo(0, 0);
+}
+
 const mySide = (m) => (m.a.some((p) => p.id === data.me.id) ? 'a' : m.b.some((p) => p.id === data.me.id) ? 'b' : '');
 
 function nowView() {
@@ -181,6 +190,9 @@ function nowView() {
   const m = mine.find((x) => x.status !== 'planned') || mine[0];
   return [
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
+    data.tournaments.filter((x) => !x.finished).map((x) => h('section', {}, h('h2', {}, x.name),
+      champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
+      h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
     data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
       h('button', { class: 'album-strip', 'data-k': 'strip', 'aria-label': t('album'), onclick: () => openMore('album') }, data.album.last.map((i) =>
@@ -212,6 +224,7 @@ function matchCard(m) {
     h('div', { class: 'faceoff' }, h('span', { class: 'wrap' }, sideName(m.a)),
       h('span', { class: 'mid' }, hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : t('vs')), h('span', { class: 'wrap' }, sideName(m.b))),
     h('div', { class: 'meta' }, `${m.game}, ${t(m.mode)}, ${t('bestOf', { n: m.bestOf })}`),
+    m.tournamentId > 0 && h('div', { class: 'meta' }, matchLabel(m)),
     h('div', { class: 'stack' }, action));
 }
 
@@ -228,11 +241,23 @@ function ladderView() {
 }
 
 function programView() {
+  if (!data.tournaments.length) return matchList();
+  const seg = segmented([['matches', t('matches')], ['tournaments', t('tournaments')]], ui.program, (v) => { ui.program = v; render(); }, 'prog', t('tabProgram'));
+  if (ui.program === 'matches') return [seg, matchList()];
+  const tour = data.tournaments.find((x) => x.id === ui.tour) || data.tournaments[0];
+  return [seg,
+    data.tournaments.length > 1 && h('select', { 'aria-label': t('tournaments'), 'data-k': 'tour', value: String(tour.id), onchange: (e) => { ui.tour = Number(e.target.value); render(); } },
+      data.tournaments.map((x) => h('option', { value: String(x.id) }, x.name))),
+    h('section', { class: 'tour' }, h('h2', {}, tour.name), h('div', { class: 'sub' }, `${tour.game}, ${shortWhen(tour.startsAt)}`), tournamentView(tour, data.me.id))];
+}
+
+function matchList() {
   if (!data.matches.length) return h('p', {}, t('noMatches'));
   return [...groupByDay(data.matches)].map(([day, list]) => h('section', {}, h('h2', {}, dayOf(day)), list.map((m) =>
     h('div', { class: 'entry' }, h('strong', { class: 'time' }, timeOf(m.startsAt)), h('div', { class: 'grow' },
       h('strong', { class: 'wrap' }, versus(m)),
-      h('div', { class: 'sub' }, m.game, m.status === 'done' ? `. ${resultLine(m)}` : m.status === 'planned' ? '' : `. ${t(m.status === 'live' ? 'stLive' : 'stReported')}`))))));
+      h('div', { class: 'sub' }, m.game, m.status === 'done' ? `. ${resultLine(m)}` : m.status === 'planned' ? '' : `. ${t(m.status === 'live' ? 'stLive' : 'stReported')}`),
+      m.tournamentId > 0 && h('div', { class: 'sub' }, matchLabel(m)))))));
 }
 
 function groupByDay(list) {

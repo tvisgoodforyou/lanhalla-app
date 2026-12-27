@@ -467,7 +467,7 @@ func (a *App) addMatch(w http.ResponseWriter, r *http.Request) error {
 	if err := readJSON(w, r, &in); err != nil {
 		return err
 	}
-	if in.BestOf != 1 && in.BestOf != 3 && in.BestOf != 5 && in.BestOf != 7 {
+	if !validBestOf(in.BestOf) {
 		return bad("bad_request")
 	}
 	if _, err := time.Parse("2006-01-02T15:04", in.StartsAt); err != nil {
@@ -545,7 +545,10 @@ func (a *App) changeMatch(w http.ResponseWriter, r *http.Request, change func(tx
 		if err != nil {
 			return err
 		}
-		return change(tx, id, status, bestOf)
+		if err := change(tx, id, status, bestOf); err != nil {
+			return err
+		}
+		return syncMatch(tx, id)
 	})
 	if err != nil {
 		return err
@@ -555,8 +558,14 @@ func (a *App) changeMatch(w http.ResponseWriter, r *http.Request, change func(tx
 
 func (a *App) deleteMatch(w http.ResponseWriter, r *http.Request) error {
 	return a.changeMatch(w, r, func(tx *sql.Tx, id int64, _ string, _ int) error {
-		_, err := tx.Exec("DELETE FROM matches WHERE id = ?", id)
-		return err
+		res, err := tx.Exec("DELETE FROM matches WHERE id = ? AND tournament_id IS NULL", id)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return fail(http.StatusConflict, "tour_match")
+		}
+		return nil
 	})
 }
 
@@ -617,6 +626,14 @@ func (a *App) adminReopen(w http.ResponseWriter, r *http.Request) error {
 	return a.changeMatch(w, r, func(tx *sql.Tx, id int64, status string, _ int) error {
 		if status != "done" && status != "reported" {
 			return errChanged
+		}
+		var stopped int
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM matches m JOIN tournament_teams tt ON tt.id IN (m.team_a, m.team_b)
+			WHERE m.id = ? AND tt.out <> 0`, id).Scan(&stopped); err != nil {
+			return err
+		}
+		if stopped > 0 {
+			return fail(http.StatusConflict, "tour_out")
 		}
 		return backToLive(tx, id)
 	})
