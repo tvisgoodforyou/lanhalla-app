@@ -1,2 +1,36 @@
 # lanhalla
 Easy to use tool for organizing lanparties with many options like streaming, ladders, chat, notifications,etc
+
+---
+
+## Status
+
+Work in progress. Version 0.1 runs one LAN party from one Windows PC: a setup wizard with your own logo and colours, invite codes with a QR code, 1 on 1 and team matches, a live ladder, announcements and a big screen. In Dutch, English, French, German and Spanish, with a night mode.
+
+Players install nothing. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. It works without internet.
+
+Ideas for later that are not built yet, such as chat and notifications, are in [docs/wensen.md](docs/wensen.md) (Dutch).
+
+## Use it on Windows
+
+1. Unzip `lanhalla-windows.zip` and double-click `lanhalla.exe`. Your browser opens by itself.
+2. Allow access on **private networks** when Windows Firewall asks. Without it, phones cannot connect.
+3. Choose a password and follow the wizard.
+
+Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Wachtwoord vergeten.cmd`.
+
+## Build and test
+
+You need [Go](https://go.dev/dl/) 1.27.5 or newer. There are no other tools to install.
+
+```
+go test ./...
+go run .
+GOOS=windows GOARCH=amd64 go build -trimpath -o lanhalla.exe .
+```
+
+The server is in `internal/server`, the pages are in `web/static`. All texts are in `web/static/i18n.json`, one line per text with the five languages next to each other.
+
+## Safety
+
+See [SECURITY.md](SECURITY.md) for what is protected, what is not yet, and how to report a problem.

@@ -1,0 +1,218 @@
+import {
+  api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, getTheme, h, langSelect, live, loadTexts, logo, mount,
+  playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, timeOf, versus, winnerSide,
+} from './common.js';
+
+const app = document.getElementById('app');
+const ui = { tab: 'now', ladder: 0, deleting: false, error: '', online: true, code: '' };
+let pub = null; // what everyone may see
+let data = null; // what a logged-in player sees
+let shown = '';
+
+function chooseLang(l) {
+  store('lang', l);
+  setLang(l);
+  render();
+}
+
+function useOrg(org) {
+  applyBrand(org);
+  setLang(store('lang') || org.lang);
+  document.title = org.name ? `${org.name} · Lanhalla` : 'Lanhalla';
+}
+
+async function refresh() {
+  try {
+    data = await api('GET', '/api/me');
+    useOrg(data.org);
+  } catch (e) {
+    if (e.status !== 401) {
+      ui.online = false;
+      return render();
+    }
+    data = null;
+    try {
+      pub = await api('GET', '/api/public');
+      useOrg(pub.org);
+    } catch {
+      ui.online = false;
+      return render();
+    }
+  }
+  ui.online = true;
+  // Only draw again when something changed, so that an open menu stays open.
+  const next = JSON.stringify(data || pub);
+  if (next !== shown) {
+    shown = next;
+    render();
+  }
+}
+
+async function act(fn) {
+  ui.error = '';
+  try {
+    await fn();
+  } catch (e) {
+    ui.error = errorText(e);
+  }
+  shown = '';
+  await refresh();
+}
+
+async function login(code) {
+  ui.error = '';
+  try {
+    await api('POST', '/api/login', { code });
+    ui.code = '';
+    ui.tab = 'now';
+  } catch (e) {
+    ui.error = errorText(e);
+  }
+  shown = '';
+  await refresh();
+}
+
+function render() {
+  if (!data && !pub) return mount(app, h('p', { class: 'notice' }, t('offline')));
+  mount(app, data ? appView() : joinView());
+}
+
+function joinView() {
+  const { org, edition } = pub;
+  const ready = org.setupDone && edition;
+  return h('main', { class: 'join' },
+    h('div', { class: 'row spread top' }, logo(org), langSelect(getLang(), chooseLang)),
+    h('div', {}, org.name),
+    h('h1', {}, ready ? edition.name : 'Lanhalla'),
+    ready && h('div', {}, dateRange(edition.from, edition.to), h('br'), edition.place),
+    ready
+      ? h('form', { class: 'stack push', onsubmit: (e) => { e.preventDefault(); login(ui.code); } },
+        h('label', { for: 'code' }, t('code')),
+        h('input', {
+          id: 'code', 'data-k': 'code', class: 'big', value: ui.code, autocomplete: 'off', autocapitalize: 'characters',
+          spellcheck: 'false', maxlength: '40', required: true, oninput: (e) => { ui.code = e.target.value; },
+        }),
+        h('button', { class: 'btn accent big' }, t('join')),
+        h('p', { class: 'error', role: 'alert' }, ui.error))
+      : h('p', { class: 'push' }, t('notReady')));
+}
+
+const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['profile', 'tabProfile']];
+
+function appView() {
+  const views = { now: nowView, ladder: ladderView, program: programView, profile: profileView };
+  return h('div', { class: 'phone' },
+    h('header', { class: 'bar' }, h('div', { class: 'grow' }, h('div', {}, data.edition.name), h('h1', {}, t(TABS.find((x) => x[0] === ui.tab)[1]))), logo(data.org)),
+    h('main', { class: 'content' },
+      !ui.online && h('p', { class: 'notice', role: 'status' }, t('offline')),
+      ui.error && h('p', { class: 'error', role: 'alert' }, ui.error),
+      views[ui.tab]()),
+    h('nav', { class: 'tabs', 'aria-label': t('menu') }, TABS.map(([id, key]) =>
+      h('button', {
+        'data-k': 'tab' + id, 'aria-current': ui.tab === id ? 'page' : undefined,
+        onclick: () => { ui.tab = id; ui.error = ''; ui.deleting = false; render(); scrollTo(0, 0); },
+      }, t(key)))));
+}
+
+const mySide = (m) => (m.a.some((p) => p.id === data.me.id) ? 'a' : m.b.some((p) => p.id === data.me.id) ? 'b' : '');
+
+function nowView() {
+  const mine = data.matches.filter((m) => mySide(m) && m.status !== 'done');
+  const m = mine.find((x) => x.status !== 'planned') || mine[0];
+  return [
+    m ? matchCard(m) : h('div', { class: 'card accent' }, t('noMatch')),
+    data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
+  ];
+}
+
+function matchCard(m) {
+  const post = (what, body = {}) => act(() => api('POST', `/api/matches/${m.id}/${what}`, body));
+  const side = mySide(m);
+  let action;
+  if (m.status === 'planned') {
+    action = h('button', { class: 'btn dark', onclick: () => post('start') }, t('start'));
+  } else if (m.status === 'live') {
+    action = [h('strong', {}, t('whoWon')), h('div', { class: 'row even' },
+      h('button', { class: 'btn dark', onclick: () => post('report', { winner: 'a' }) }, sideName(m.a)),
+      h('button', { class: 'btn dark', onclick: () => post('report', { winner: 'b' }) }, sideName(m.b)))];
+  } else {
+    const line = h('strong', {}, t('reported', { x: sideName(winnerSide(m)) }));
+    action = m.reportedBy === side
+      ? [line, h('div', {}, t('waitConfirm')), h('button', { class: 'btn line-dark', onclick: () => post('withdraw') }, t('change'))]
+      : [line, h('div', {}, t('isRight')), h('div', { class: 'row even' },
+        h('button', { class: 'btn dark', onclick: () => post('confirm') }, t('right')),
+        h('button', { class: 'btn line-dark', onclick: () => post('dispute') }, t('wrong')))];
+  }
+  return h('section', { class: 'card accent stack' },
+    h('div', {}, m.status === 'planned' ? t('matchNext', { x: shortWhen(m.startsAt) }) : t('matchLive')),
+    h('div', { class: 'versus' }, versus(m)),
+    h('div', {}, `${m.game}, ${t(m.mode)}, ${t('bestOf', { n: m.bestOf })}`),
+    action);
+}
+
+function ladderView() {
+  if (!data.ladders[ui.ladder]) ui.ladder = 0;
+  const rows = data.ladders[ui.ladder];
+  return [
+    h('select', { 'aria-label': t('chooseLadder'), 'data-k': 'ladder', value: String(ui.ladder), onchange: (e) => { ui.ladder = Number(e.target.value); render(); } },
+      h('option', { value: '0' }, t('allGames')), data.games.map((g) => h('option', { value: String(g.id) }, g.name))),
+    h('ol', { class: 'ladder' }, rows.map((r) => h('li', { class: r.id === data.me.id ? 'me' : undefined },
+      h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow' }, r.name), h('strong', {}, String(r.points))))),
+    h('p', { class: 'sub' }, t('pointsNote')),
+  ];
+}
+
+function programView() {
+  if (!data.matches.length) return h('p', {}, t('noMatches'));
+  return [...groupByDay(data.matches)].map(([day, list]) => h('section', {}, h('h2', {}, dayOf(day)), list.map((m) =>
+    h('div', { class: 'entry' }, h('strong', { class: 'time' }, timeOf(m.startsAt)), h('div', { class: 'grow' },
+      h('strong', { class: 'wrap' }, versus(m)),
+      h('div', { class: 'sub' }, m.game, m.status === 'done' ? `. ${resultLine(m)}` : m.status === 'planned' ? '' : `. ${t(m.status === 'live' ? 'stLive' : 'stReported')}`))))));
+}
+
+function groupByDay(list) {
+  const out = new Map();
+  for (const m of list) {
+    const k = m.startsAt.slice(0, 10);
+    out.set(k, [...(out.get(k) || []), m]);
+  }
+  return out;
+}
+
+function profileView() {
+  const row = data.ladders[0].find((r) => r.id === data.me.id) || { points: 0, played: 0, won: 0 };
+  const num = (n, key) => h('div', {}, h('div', { class: 'number' }, String(n)), t(key));
+  return [
+    h('div', { class: 'row' }, h('div', { class: 'avatar', 'aria-hidden': 'true' }, [...data.me.name][0].toUpperCase()),
+      h('div', {}, h('h2', {}, playerName(data.me)), h('div', { class: 'sub' }, t('since', { y: data.me.since })))),
+    h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
+    h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
+    h('div', { class: 'stack' }, h('strong', {}, t('view')), segmented(
+      [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); render(); }, 'theme', t('view'))),
+    h('button', { class: 'btn line', onclick: () => act(() => api('POST', '/api/logout', {})) }, t('logout')),
+    ui.deleting
+      ? h('div', { class: 'stack danger-box', role: 'alert' }, h('div', {}, t('deleteMeSure')), h('div', { class: 'row even' },
+        h('button', { class: 'btn danger', onclick: () => { ui.deleting = false; act(() => api('DELETE', '/api/me')); } }, t('deleteYes')),
+        h('button', { class: 'btn line', onclick: () => { ui.deleting = false; render(); } }, t('cancel'))))
+      : h('button', { class: 'btn danger', onclick: () => { ui.deleting = true; render(); } }, t('deleteMe')),
+  ];
+}
+
+applyTheme();
+await loadTexts();
+setLang(store('lang') || (navigator.language || '').slice(0, 2));
+// A QR code opens the page with the code behind a #. Browsers never send that
+// part over the network, and we remove it from the address right away.
+const code = new URLSearchParams(location.hash.slice(1)).get('code');
+if (code) {
+  history.replaceState(null, '', '/');
+  await login(code);
+} else {
+  await refresh();
+}
+live(refresh, (on) => {
+  if (ui.online !== on) {
+    ui.online = on;
+    render();
+  }
+});

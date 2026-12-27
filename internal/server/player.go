@@ -1,0 +1,279 @@
+package server
+
+import (
+	"crypto/subtle"
+	"database/sql"
+	"net/http"
+	"strings"
+	"time"
+)
+
+// public is what the login page shows before anyone has logged in.
+func (a *App) public(w http.ResponseWriter, r *http.Request) error {
+	o, err := a.store.org()
+	if err != nil {
+		return err
+	}
+	e, err := a.store.edition()
+	if err != nil {
+		return err
+	}
+	if e != nil {
+		e.Announcement = "" // for players only
+	}
+	return writeJSON(w, http.StatusOK, map[string]any{"org": o, "edition": e})
+}
+
+func (a *App) logo(w http.ResponseWriter, r *http.Request) error {
+	var b []byte
+	if err := a.store.db.QueryRow("SELECT logo FROM org").Scan(&b); err != nil {
+		return err
+	}
+	if b == nil {
+		return errNotFound
+	}
+	w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Cache-Control", "no-cache")
+	_, err := w.Write(b)
+	return err
+}
+
+func (a *App) login(w http.ResponseWriter, r *http.Request) error {
+	var in struct {
+		Code string `json:"code"`
+	}
+	if err := readJSON(w, r, &in); err != nil {
+		return err
+	}
+	ip := remoteIP(r).String()
+	if !a.codeTries.take(ip) {
+		return fail(http.StatusTooManyRequests, "too_many")
+	}
+	code := normalizeCode(in.Code)
+	if code == "" {
+		return fail(http.StatusUnauthorized, "bad_code")
+	}
+	id, err := a.store.playerByCode(code)
+	if err != nil {
+		return err
+	}
+	if id == 0 {
+		return fail(http.StatusUnauthorized, "bad_code")
+	}
+	a.codeTries.ok(ip)
+	if err := a.store.startSession(w, "player", id); err != nil {
+		return err
+	}
+	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) logout(w http.ResponseWriter, r *http.Request) error {
+	if err := a.store.endSession(w, r, playerCookie); err != nil {
+		return err
+	}
+	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// party is the shared part of what players, the organiser and the big screen see.
+func (a *App) party() (map[string]any, []match, error) {
+	o, err := a.store.org()
+	if err != nil {
+		return nil, nil, err
+	}
+	e, err := a.store.edition()
+	if err != nil {
+		return nil, nil, err
+	}
+	players, err := a.store.players(false)
+	if err != nil {
+		return nil, nil, err
+	}
+	games, matches := []game{}, []match{}
+	if e != nil {
+		if games, err = a.store.games(e.ID); err != nil {
+			return nil, nil, err
+		}
+		if matches, err = a.store.matches(e.ID); err != nil {
+			return nil, nil, err
+		}
+	}
+	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0)}
+	for _, g := range games {
+		ladders[g.ID] = ladder(players, matches, g.ID)
+	}
+	return map[string]any{"org": o, "edition": e, "games": games, "matches": matches, "ladders": ladders}, matches, nil
+}
+
+func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
+	out, _, err := a.party()
+	if err != nil {
+		return err
+	}
+	out["me"] = p
+	return writeJSON(w, http.StatusOK, out)
+}
+
+func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
+	var want string
+	if err := a.store.db.QueryRow("SELECT screen_token FROM org").Scan(&want); err != nil {
+		return err
+	}
+	got, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if want == "" || subtle.ConstantTimeCompare([]byte(got), []byte(want)) != 1 {
+		return fail(http.StatusUnauthorized, "bad_link")
+	}
+	out, _, err := a.party()
+	if err != nil {
+		return err
+	}
+	return writeJSON(w, http.StatusOK, out)
+}
+
+func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error {
+	if err := a.store.deletePlayer(p.ID); err != nil {
+		return err
+	}
+	if err := a.store.endSession(w, r, playerCookie); err != nil {
+		return err
+	}
+	return a.done(w)
+}
+
+// deletePlayer erases the name, the code and the sessions. Finished matches
+// stay, without the name, so that the scores of others remain right. Matches
+// that are not finished cannot be played any more and disappear.
+func (s *Store) deletePlayer(id int64) error {
+	return s.tx(func(tx *sql.Tx) error {
+		res, err := tx.Exec("UPDATE players SET name = '', name_key = NULL, code_hash = NULL, deleted = 1 WHERE id = ? AND deleted = 0", id)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return errNotFound
+		}
+		if _, err := tx.Exec("DELETE FROM sessions WHERE player_id = ?", id); err != nil {
+			return err
+		}
+		_, err = tx.Exec("DELETE FROM matches WHERE status <> 'done' AND id IN (SELECT match_id FROM match_players WHERE player_id = ?)", id)
+		return err
+	})
+}
+
+// ownMatch runs one change on a match, but only for someone who plays in it.
+// side is the side of that player, "a" or "b".
+func (a *App) ownMatch(w http.ResponseWriter, r *http.Request, p *player, change func(tx *sql.Tx, id int64, side, status, reportedBy string) error) error {
+	id, err := pathID(r)
+	if err != nil {
+		return err
+	}
+	err = a.store.tx(func(tx *sql.Tx) error {
+		var side, status, reportedBy string
+		err := tx.QueryRow(`SELECT mp.side, m.status, m.reported_by FROM matches m JOIN match_players mp ON mp.match_id = m.id
+			WHERE m.id = ? AND mp.player_id = ?`, id, p.ID).Scan(&side, &status, &reportedBy)
+		if err == sql.ErrNoRows {
+			return errNotFound // also when the match exists but belongs to others
+		}
+		if err != nil {
+			return err
+		}
+		return change(tx, id, side, status, reportedBy)
+	})
+	if err != nil {
+		return err
+	}
+	return a.done(w)
+}
+
+var errChanged = fail(http.StatusConflict, "changed")
+
+func (a *App) playerStart(w http.ResponseWriter, r *http.Request, p *player) error {
+	return a.ownMatch(w, r, p, func(tx *sql.Tx, id int64, _, status, _ string) error {
+		if status != "planned" {
+			return errChanged
+		}
+		_, err := tx.Exec("UPDATE matches SET status = 'live' WHERE id = ?", id)
+		return err
+	})
+}
+
+func (a *App) playerReport(w http.ResponseWriter, r *http.Request, p *player) error {
+	var in struct {
+		Winner string `json:"winner"`
+	}
+	if err := readJSON(w, r, &in); err != nil {
+		return err
+	}
+	if in.Winner != "a" && in.Winner != "b" {
+		return bad("bad_request")
+	}
+	return a.ownMatch(w, r, p, func(tx *sql.Tx, id int64, side, status, _ string) error {
+		if status != "live" {
+			return errChanged
+		}
+		_, err := tx.Exec("UPDATE matches SET status = 'reported', winner = ?, reported_by = ? WHERE id = ?", in.Winner, side, id)
+		return err
+	})
+}
+
+// playerWithdraw lets the reporting side take back its report.
+func (a *App) playerWithdraw(w http.ResponseWriter, r *http.Request, p *player) error {
+	return a.ownMatch(w, r, p, func(tx *sql.Tx, id int64, side, status, by string) error {
+		if status != "reported" || by != side {
+			return errChanged
+		}
+		return backToLive(tx, id)
+	})
+}
+
+// playerConfirm is only for the other side: nobody confirms their own report.
+func (a *App) playerConfirm(w http.ResponseWriter, r *http.Request, p *player) error {
+	return a.ownMatch(w, r, p, func(tx *sql.Tx, id int64, side, status, by string) error {
+		if status != "reported" || by == side {
+			return errChanged
+		}
+		return finishReported(tx, id)
+	})
+}
+
+func (a *App) playerDispute(w http.ResponseWriter, r *http.Request, p *player) error {
+	return a.ownMatch(w, r, p, func(tx *sql.Tx, id int64, side, status, by string) error {
+		if status != "reported" || by == side {
+			return errChanged
+		}
+		return backToLive(tx, id)
+	})
+}
+
+func backToLive(tx *sql.Tx, id int64) error {
+	_, err := tx.Exec("UPDATE matches SET status = 'live', winner = '', reported_by = '', finished_at = '' WHERE id = ?", id)
+	return err
+}
+
+// finishReported ends a match with the reported winner. A score that does not
+// match that winner was never completed, so it is dropped.
+func finishReported(tx *sql.Tx, id int64) error {
+	var a, b, bestOf int
+	var winner string
+	if err := tx.QueryRow("SELECT score_a, score_b, best_of, winner FROM matches WHERE id = ?", id).Scan(&a, &b, &bestOf, &winner); err != nil {
+		return err
+	}
+	if scoreWinner(a, b, bestOf) != winner {
+		a, b = 0, 0
+	}
+	_, err := tx.Exec("UPDATE matches SET status = 'done', score_a = ?, score_b = ?, finished_at = ? WHERE id = ?", a, b, now(), id)
+	return err
+}
+
+// scoreWinner returns the side that has won enough games, or "".
+func scoreWinner(a, b, bestOf int) string {
+	need := bestOf/2 + 1
+	switch {
+	case a == need && b < need:
+		return "a"
+	case b == need && a < need:
+		return "b"
+	}
+	return ""
+}
+
+func now() string { return time.Now().UTC().Format("2006-01-02T15:04:05.000Z") }
