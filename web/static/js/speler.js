@@ -2,6 +2,7 @@ import {
   api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
   playerName, resultLine, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
+import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { streamList } from './streams.js';
 
@@ -12,6 +13,8 @@ let data = null; // what a logged-in player sees
 let shown = '';
 let reconnect = () => {};
 const chat = createChat((unread) => { ui.unread = unread; drawUnread(); });
+// A photo that is open is one step for the back button of the phone.
+const album = createAlbum({ openStep: () => history.pushState({ photo: true }, ''), closeStep: () => history.back() });
 
 function chooseLang(l) {
   store('lang', l);
@@ -47,10 +50,12 @@ async function refresh() {
   const who = data ? data.me.id : 0;
   if (who !== chat.player) {
     chat.login(who);
+    album.login(who);
     reconnect();
   } else {
     chat.refresh();
   }
+  if (who && ui.tab === 'album') album.refresh();
   // Only draw again when something changed, so that an open menu stays open.
   const next = JSON.stringify(data || pub);
   if (next !== shown) {
@@ -125,7 +130,7 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['profile', 'tabProfile', 'profileHint']];
+const MORE = [['album', 'album', 'albumHint'], ['profile', 'tabProfile', 'profileHint']];
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -139,8 +144,14 @@ function show(tab) {
 function openMore(id) {
   history.pushState({ more: id }, '');
   show(id);
+  if (id === 'album') album.refresh();
 }
-addEventListener('popstate', () => { if (data && inMore()) show('more'); });
+addEventListener('popstate', () => { if (data && inMore() && !album.back()) show('more'); });
+
+function albumView() {
+  album.draw();
+  return album.el;
+}
 
 function moreView() {
   return h('ul', { class: 'more-list card' }, MORE.map(([id, title, hint]) => h('li', {},
@@ -149,9 +160,9 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, profile: profileView };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, profile: profileView };
   return h('div', { class: 'phone' },
-    h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => show('more') }, icon('back')) : logo(data.org),
+    h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
     h('main', { class: 'content' },
       !ui.online && h('p', { class: 'notice', role: 'status' }, t('offline')),
@@ -171,6 +182,9 @@ function nowView() {
   return [
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
+    data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
+      h('button', { class: 'album-strip', 'data-k': 'strip', 'aria-label': t('album'), onclick: () => openMore('album') }, data.album.last.map((i) =>
+        h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),
     data.streams.length > 0 && h('section', { class: 'gap' }, h('h2', {}, t(data.streams.length > 1 ? 'streams' : 'stream')), streamList(data.streams)),
   ];
 }

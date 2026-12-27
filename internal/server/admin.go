@@ -109,6 +109,9 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	out["screenToken"] = token
+	if out["album"], err = a.albumState(); err != nil {
+		return err
+	}
 	out["addresses"] = LANAddresses()
 	out["port"] = a.port
 	out["version"] = a.version

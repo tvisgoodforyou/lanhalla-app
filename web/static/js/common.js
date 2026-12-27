@@ -174,6 +174,9 @@ const ICONS = {
   logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   plus: 'M12 5v14M5 12h14',
+  album: 'M7 4h13v13H7zM4 8v12h12M7 14l4-4 3 3 2-2 4 4M16 8h.01',
+  play: 'M8 5l11 7-11 7z',
+  download: 'M12 4v11M7 11l5 5 5-5M4 20h16',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
   close: 'M6 6l12 12M18 6 6 18',
@@ -215,4 +218,36 @@ export const hasScore = (m) => m.scoreA + m.scoreB > 0;
 export function resultLine(m) {
   const [hi, lo] = [Math.max(m.scoreA, m.scoreB), Math.min(m.scoreA, m.scoreB)];
   return t(hasScore(m) ? 'winsScore' : 'winsFrom', { x: sideName(winnerSide(m)), y: sideName(loserSide(m)), s: `${hi}–${lo}` });
+}
+
+// dialog opens a window over the page and gives it back.
+export function dialog(label, ...content) {
+  const d = h('dialog', { class: 'chat-dialog', 'aria-label': label, onclose: () => d.remove(), onclick: (e) => { if (e.target === d) d.close(); } }, h('div', { class: 'stack' }, ...content));
+  document.body.append(d);
+  d.showModal();
+  return d;
+}
+
+// shrink makes a photo smaller on the phone itself, which also removes the
+// location.
+export async function shrink(file, maxSide) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try {
+    img.src = url;
+    await img.decode();
+  } catch {
+    throw t('err_chat_bad_file');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = h('canvas', { width: String(Math.max(1, Math.round(img.naturalWidth * s))), height: String(Math.max(1, Math.round(img.naturalHeight * s))) });
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0, c.width, c.height);
+  const out = await new Promise((resolve) => { c.toBlob(resolve, 'image/jpeg', 0.86); });
+  if (!out) throw t('err_chat_bad_file');
+  return out;
 }

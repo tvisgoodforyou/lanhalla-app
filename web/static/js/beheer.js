@@ -3,6 +3,7 @@ import {
   mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
 import { backupsView, fromFile } from './backups.js';
+import { albumRules, createAlbum } from './album.js';
 import { reportsView } from './meldingen.js';
 import { watchURL } from './streams.js';
 
@@ -400,15 +401,16 @@ function deleteLan() {
 
 // ---------- management page ----------
 
+const album = createAlbum({ admin: true });
 let board = null; // the parts of the management page that are redrawn separately
 
-const VIEWS = [['matches', 'matches'], ['players', 'players'], ['show', 'navShow'], ['settings', 'settings']];
+const VIEWS = [['matches', 'matches'], ['players', 'players'], ['album', 'album'], ['show', 'navShow'], ['settings', 'settings']];
 
 function adminView() {
   const box = (cls = 'stack') => h('section', { class: cls });
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
-    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), backups: box('panel stack'), reports: box('stack chat-reports'),
+    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), backups: box('panel stack'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
     h('header', { class: 'head' }, h('h1', {}, t(title)), action), content);
@@ -416,6 +418,7 @@ function adminView() {
   const root = h('div', { class: 'manage' }, board.side, h('main', { class: 'main' }, errorBox(),
     page('matches', 'matches', add, board.reports, h('div', { class: 'cols' }, board.matches, h('div', { class: 'stack gap' }, board.ann, board.ladder))),
     page('players', 'players', null, board.players),
+    page('album', 'album', null, h('div', { class: 'cols' }, album.el, board.albumRules)),
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
@@ -441,7 +444,7 @@ let playersKey = '';
 let backupsKey = '';
 function drawBoard(all) {
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
-    h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length))))),
+    h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports))))),
     h('div', { class: 'nav foot' },
       h('a', { href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener', title: t('bigScreen'), 'aria-label': t('bigScreen') }, icon('screen'), h('span', {}, t('bigScreen'))),
       h('button', { 'data-k': 'logout', title: t('logout'), 'aria-label': t('logout'), onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
@@ -449,6 +452,8 @@ function drawBoard(all) {
   board.reports.hidden = !S.reports.length;
   mount(board.matches, matchesView());
   mount(board.ladder, ladderView());
+  mount(board.albumRules, albumRules(S.album, act));
+  if (ui.view === 'album') album.refresh();
   mount(board.streams, streamsView());
   mount(board.obs, obsView());
   mount(board.screen, screenView());

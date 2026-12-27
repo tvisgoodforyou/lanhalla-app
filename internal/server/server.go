@@ -33,8 +33,11 @@ type App struct {
 	adminTries  *limiter
 	chatPosts   *limiter
 	chatFiles   *limiter
+	albumPosts  *limiter
 	static      fs.FS
 	crossOrigin *http.CrossOriginProtection
+	// How many can upload to the album, or download all of it, at the same time.
+	albumUploads, albumZips chan struct{}
 }
 
 // New makes the application on top of an open store.
@@ -42,6 +45,9 @@ func New(store *Store, port int, version string) *App {
 	static, err := fs.Sub(web.Files, "static")
 	if err != nil {
 		panic(err)
+	}
+	if err := store.tidyAlbum(0); err != nil {
+		log.Printf("album: %v", err)
 	}
 	b, err := newBackups(store)
 	if err != nil {
@@ -51,12 +57,14 @@ func New(store *Store, port int, version string) *App {
 	go b.run(ctx)
 	return &App{
 		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop,
-		codeTries:   newLimiter(10, 10*time.Minute),
-		adminTries:  newLimiter(10, 10*time.Minute),
-		chatPosts:   newLimiter(40, 30*time.Second),
-		chatFiles:   newLimiter(20, time.Minute),
-		static:      static,
-		crossOrigin: http.NewCrossOriginProtection(),
+		codeTries:    newLimiter(10, 10*time.Minute),
+		adminTries:   newLimiter(10, 10*time.Minute),
+		chatPosts:    newLimiter(40, 30*time.Second),
+		chatFiles:    newLimiter(20, time.Minute),
+		albumPosts:   newLimiter(200, 10*time.Minute),
+		static:       static,
+		crossOrigin:  http.NewCrossOriginProtection(),
+		albumUploads: make(chan struct{}, 8), albumZips: make(chan struct{}, 3),
 	}
 }
 
@@ -175,6 +183,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/matches/{id}/confirm", a.player(a.playerConfirm))
 	mux.HandleFunc("POST /api/matches/{id}/dispute", a.player(a.playerDispute))
 	a.chatRoutes(mux)
+	a.albumRoutes(mux)
 
 	// Only on the server PC itself.
 	mux.HandleFunc("GET /api/admin/status", a.local(a.adminStatus))
@@ -275,7 +284,7 @@ func (a *App) guard(next http.Handler) http.Handler {
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "+
-			"img-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+			"img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		if !isLocalNetwork(remoteIP(r)) || !allowedHost(r) {
 			http.Error(w, "Lanhalla: only on the local network", http.StatusForbidden)
 			return
