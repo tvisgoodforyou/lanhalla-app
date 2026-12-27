@@ -9,7 +9,7 @@ const honourName = (x) => (x.kind === 'badge' ? many(x.count, 'fameBadge', 'fame
 
 // createHall is for a player or, with admin, for the organiser. matchList draws
 // the matches of one edition the way the page does that.
-export function createHall({ admin = false, matchList, openStep = () => {}, closeStep = null } = {}) {
+export function createHall({ admin = false, matchList, isOn = () => true, openStep = () => {}, closeStep = null } = {}) {
   const base = admin ? '/api/admin' : '/api';
   const photos = admin ? '/api/admin/players' : '/api/players';
   const el = h('div', { class: 'stack gap fame' });
@@ -140,22 +140,25 @@ export function createHall({ admin = false, matchList, openStep = () => {}, clos
     let tab = 'ladder';
     let game = 0;
     let before = '';
+    let gone = false;
     async function load() {
       try {
         results = await api('GET', `${base}/editions/${e.id}`);
         problem = '';
       } catch (err) {
         if (err.status === 401) return;
+        if (err.status === 404) { if (!gone) close(); gone = true; return; } // just deleted
         problem = errorText(err);
       }
-      if (tab === 'album') album.refresh();
+      if (tab === 'album' && isOn('album')) album.refresh();
       const key = JSON.stringify([results, problem, getLang()]);
       if (key !== before) paint();
       before = key;
     }
     function paint() {
       const r = results;
-      const tabs = r && [['ladder', 'tabLadder'], r.matches.length > 0 && ['matches', 'matches'], r.tournaments.length > 0 && ['tournaments', 'tournaments'], r.photos > 0 && ['album', 'album']].filter(Boolean);
+      const tabs = r && [['ladder', 'tabLadder'], r.matches.length > 0 && ['matches', 'matches'], r.tournaments.length > 0 && isOn('tournaments') && ['tournaments', 'tournaments'], r.photos > 0 && isOn('album') && ['album', 'album']].filter(Boolean);
+      if (r && !tabs.some(([id]) => id === tab)) tab = 'ladder'; // it was just turned off
       const parts = { ladder: ladders, matches: () => matchList(r.matches), tournaments: tours, album: () => { album.draw(); return album.el; } };
       mount(box,
         h('div', { class: admin ? 'row nowrap' : 'card' }, admin && h('button', { class: 'chat-icon', 'data-k': 'fameback', 'aria-label': t('back'), onclick: close }, icon('back')),

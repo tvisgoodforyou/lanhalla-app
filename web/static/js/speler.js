@@ -7,6 +7,7 @@ import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
 import { createHall } from './hall.js';
+import { onlyOn, partOn } from './parts.js';
 import { profileCard } from './profiel.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
@@ -19,13 +20,14 @@ const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
+let shownPlayer = 0;
 let shownOnline = true;
 let reconnect = () => {};
 const chat = createChat((unread) => { ui.unread = unread; drawUnread(); });
 // A photo that is open is one step for the back button of the phone.
 const album = createAlbum({ openStep: () => history.pushState({ photo: true }, ''), closeStep: () => history.back() });
 
-const hall = createHall({ matchList, openStep: () => history.pushState({ hall: true }, ''), closeStep: () => history.back() });
+const hall = createHall({ matchList, isOn: (part) => partOn(data.org, part), openStep: () => history.pushState({ hall: true }, ''), closeStep: () => history.back() });
 
 const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food') });
 let tools = newTools();
@@ -62,17 +64,18 @@ async function refresh() {
   }
   ui.online = true;
   const who = data ? data.me.id : 0;
-  if (who !== chat.player) {
-    chat.login(who);
+  const chatter = who && partOn(data.org, 'chat') ? who : 0;
+  if (chatter !== chat.player) chat.login(chatter);
+  else chat.refresh();
+  if (who !== shownPlayer) {
+    shownPlayer = who;
     album.login(who);
     hall.login(who);
     tools = newTools(); // nothing of the previous player stays behind
     reconnect();
-  } else {
-    chat.refresh();
   }
   if (who && ui.tab === 'album') album.refresh();
-  if (who && (ui.tab === 'fame' || ui.tab === 'profile')) hall.refresh();
+  if (who && partOn(data.org, 'fame') && (ui.tab === 'fame' || ui.tab === 'profile')) hall.refresh();
   if (data && tools[ui.tab]) tools[ui.tab].refresh();
   // Only draw again when something changed, so that an open menu stays open.
   const next = JSON.stringify(data || pub);
@@ -126,6 +129,7 @@ function drawUnread() {
 
 function render() {
   // The chat draws itself, so that nothing someone is typing gets lost.
+  if (data && !partOn(data.org, ui.tab)) ui.tab = 'now'; // it was just turned off
   if (data && ui.tab === 'chat' && chat.el.isConnected) return chat.online(ui.online);
   // These too: only their lists change by themselves.
   if (data && ui.online === shownOnline && tools[ui.tab]?.el.isConnected) return;
@@ -161,6 +165,8 @@ function joinView() {
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
 const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['fame', 'fame', 'fameHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const tabs = () => onlyOn(data.org, TABS);
+const more = () => onlyOn(data.org, MORE);
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -171,7 +177,7 @@ function show(tab) {
   ui.clan = null;
   tools[tab]?.open();
   if (tab === 'album') album.refresh();
-  if (tab === 'fame' || tab === 'profile') hall.refresh();
+  if (partOn(data.org, 'fame') && (tab === 'fame' || tab === 'profile')) hall.refresh();
   render();
   scrollTo(0, 0);
 }
@@ -198,11 +204,11 @@ function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
   };
-  startGuide([{ title: 'guideHello', text: 'guideHelloPlayer', show: () => show('now') }, ...TABS.map(step(false)), ...MORE.map(step(true))].filter(Boolean), () => show('now'));
+  startGuide([{ title: 'guideHello', text: 'guideHelloPlayer', show: () => show('now') }, ...tabs().map(step(false)), ...more().map(step(true))].filter(Boolean), () => show('now'));
 }
 
 function moreView() {
-  return h('ul', { class: 'more-list card' }, MORE.map(([id, title, hint]) => h('li', {},
+  return h('ul', { class: 'more-list card' }, more().map(([id, title, hint]) => h('li', {},
     h('button', { 'data-k': 'more' + id, onclick: () => openMore(id) }, icon(id),
       h('span', { class: 'grow' }, h('strong', {}, t(title)), h('span', { class: 'sub' }, t(hint))), icon('next')))));
 }
@@ -216,7 +222,7 @@ function appView() {
       !ui.online && h('p', { class: 'notice', role: 'status' }, t('offline')),
       ui.error && h('p', { class: 'error', role: 'alert' }, ui.error),
       views[ui.tab]()),
-    h('nav', { class: 'tabs', 'aria-label': t('menu') }, TABS.map(([id, key]) =>
+    h('nav', { class: 'tabs', 'aria-label': t('menu') }, tabs().map(([id, key]) =>
       h('button', {
         'data-k': 'tab' + id, 'aria-current': ui.tab === id || (id === 'more' && inMore()) ? 'page' : undefined, onclick: () => show(id),
       }, icon(id), h('span', {}, t(key)), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatUnread'), role: 'status', hidden: true })))));
@@ -244,7 +250,7 @@ function nowView() {
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
       h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
-    data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
+    partOn(data.org, 'album') && data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
       h('button', { class: 'album-strip', 'data-k': 'strip', 'aria-label': t('album'), onclick: () => openMore('album') }, data.album.last.map((i) =>
         h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),
     data.streams.length > 0 && h('section', { class: 'gap' }, h('h2', {}, t(data.streams.length > 1 ? 'streams' : 'stream')), streamList(data.streams)),
@@ -332,7 +338,7 @@ function profileView() {
     profileCard(data.me, ui, act),
     ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
-    fameHistory(),
+    partOn(data.org, 'fame') && fameHistory(),
     ssoLinks(data.sso, false, ssoRun),
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
     h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),

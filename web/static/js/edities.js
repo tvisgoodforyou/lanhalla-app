@@ -12,8 +12,8 @@ export const nextName = (name) => (/\d+/.test(name) ? name.replace(/(\d+)(?!.*\d
 
 // createEditions gives the panel. tools are get (the state), act, errorBox and
 // clearError of the management page, and matchList to show old matches.
-export function createEditions({ get, act, errorBox, clearError, matchList }) {
-  const hall = createHall({ admin: true, matchList });
+export function createEditions({ get, isOn, act, errorBox, clearError, matchList }) {
+  const hall = createHall({ admin: true, matchList, isOn });
 
   function field(id, key, input) {
     return h('div', { class: 'stack field' }, h('label', { for: id }, t(key)), input);

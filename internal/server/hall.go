@@ -10,7 +10,6 @@ import (
 func (a *App) hallRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/hall", a.player(func(w http.ResponseWriter, r *http.Request, _ *player) error { return a.hall(w, r) }))
 	mux.HandleFunc("GET /api/editions/{id}", a.player(func(w http.ResponseWriter, r *http.Request, _ *player) error { return a.oneEdition(w, r) }))
-	mux.HandleFunc("GET /api/admin/hall", a.admin(a.hall))
 	mux.HandleFunc("GET /api/admin/editions/{id}", a.admin(a.oneEdition))
 }
 
@@ -57,7 +56,7 @@ func everyoneIn(players, all []player, matches []match) []player {
 	return slices.DeleteFunc(slices.Clone(all), func(p player) bool { return !in[p.ID] })
 }
 
-func (a *App) hallEdition(e edition, all []player, today string) (*hallEdition, error) {
+func (a *App) hallEdition(o org, e edition, all []player, today string) (*hallEdition, error) {
 	h := &hallEdition{edition: e, Over: !e.Active || today > e.To, Champions: []player{}, Cups: []cup{}, Honours: []honour{}}
 	h.Announcement = ""
 	players, err := a.store.participants(e.ID)
@@ -83,9 +82,11 @@ func (a *App) hallEdition(e edition, all []player, today string) (*hallEdition, 
 			}
 		}
 	}
-	tours, err := a.store.tournaments(e.ID)
-	if err != nil {
-		return nil, err
+	tours := []tournamentView{}
+	if !o.off("tournaments") {
+		if tours, err = a.store.tournaments(e.ID); err != nil {
+			return nil, err
+		}
 	}
 	for _, t := range tours {
 		if team := t.team(t.Champion); team != nil {
@@ -99,7 +100,9 @@ func (a *App) hallEdition(e edition, all []player, today string) (*hallEdition, 
 		}
 		h.Honours = append(h.Honours, list...)
 	}
-	h.Photos, err = a.store.photosIn(e.ID)
+	if !o.off("album") {
+		h.Photos, err = a.store.photosIn(e.ID)
+	}
 	return h, err
 }
 
@@ -150,6 +153,10 @@ func allTime(all []player, editions []*hallEdition, today string) []hallRow {
 }
 
 func (a *App) hall(w http.ResponseWriter, _ *http.Request) error {
+	o, err := a.store.org()
+	if err != nil {
+		return err
+	}
 	editions, err := a.store.editions()
 	if err != nil {
 		return err
@@ -161,7 +168,7 @@ func (a *App) hall(w http.ResponseWriter, _ *http.Request) error {
 	today := time.Now().Format(time.DateOnly)
 	list := make([]*hallEdition, len(editions))
 	for i, e := range editions {
-		if list[i], err = a.hallEdition(e, all, today); err != nil {
+		if list[i], err = a.hallEdition(o, e, all, today); err != nil {
 			return err
 		}
 	}
@@ -179,13 +186,21 @@ func (a *App) oneEdition(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	e.Announcement = ""
-	out, err := a.results(e, true)
+	o, err := a.store.org()
 	if err != nil {
 		return err
 	}
-	if out["photos"], err = a.store.photosIn(e.ID); err != nil {
+	out, err := a.results(o, e, true)
+	if err != nil {
 		return err
 	}
+	photos := 0
+	if !o.off("album") {
+		if photos, err = a.store.photosIn(e.ID); err != nil {
+			return err
+		}
+	}
+	out["photos"] = photos
 	return writeJSON(w, http.StatusOK, out)
 }
 
@@ -195,7 +210,7 @@ func (s *Store) photosIn(edition int64) (n int, err error) {
 }
 
 // results are the matches of an edition and what follows from them.
-func (a *App) results(e *edition, withDeleted bool) (map[string]any, error) {
+func (a *App) results(o org, e *edition, withDeleted bool) (map[string]any, error) {
 	players, games, matches, tournaments := []player{}, []game{}, []match{}, []tournamentView{}
 	var err error
 	if e != nil {
@@ -208,8 +223,10 @@ func (a *App) results(e *edition, withDeleted bool) (map[string]any, error) {
 		if matches, err = a.store.matches(e.ID); err != nil {
 			return nil, err
 		}
-		if tournaments, err = a.store.tournaments(e.ID); err != nil {
-			return nil, err
+		if !o.off("tournaments") {
+			if tournaments, err = a.store.tournaments(e.ID); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if withDeleted {
