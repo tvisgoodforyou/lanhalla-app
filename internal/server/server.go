@@ -174,6 +174,9 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/setup-done", a.admin(a.setupDone))
 	mux.HandleFunc("PUT /api/admin/announcement", a.admin(a.saveAnnouncement))
 	mux.HandleFunc("POST /api/admin/screen-link", a.admin(a.renewScreenLink))
+	mux.HandleFunc("POST /api/admin/streams", a.admin(a.addStream))
+	mux.HandleFunc("PUT /api/admin/streams/{id}", a.admin(a.changeStream))
+	mux.HandleFunc("DELETE /api/admin/streams/{id}", a.admin(a.deleteStream))
 	mux.HandleFunc("POST /api/admin/qr", a.admin(a.qr))
 	mux.HandleFunc("POST /api/admin/players", a.admin(a.addPlayer))
 	mux.HandleFunc("POST /api/admin/players/{id}/code", a.admin(a.renewCode))
@@ -183,6 +186,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/matches/{id}/start", a.admin(a.adminStart))
 	mux.HandleFunc("PUT /api/admin/matches/{id}/score", a.admin(a.adminScore))
 	mux.HandleFunc("POST /api/admin/matches/{id}/confirm", a.admin(a.adminConfirm))
+	mux.HandleFunc("PUT /api/admin/matches/{id}/on-stream", a.admin(a.adminOnStream))
 	mux.HandleFunc("POST /api/admin/matches/{id}/reopen", a.admin(a.adminReopen))
 
 	mux.HandleFunc("/api/", a.wrap(func(http.ResponseWriter, *http.Request) error { return errNotFound }))
@@ -195,6 +199,9 @@ func (a *App) Handler() http.Handler {
 		a.serveFile(w, r, "beheer.html", http.StatusOK)
 	})
 	mux.HandleFunc("GET /scherm", a.page("scherm.html"))
+	for _, view := range []string{"ladder", "match", "straks"} {
+		mux.HandleFunc("GET /obs/"+view, a.page("obs.html"))
+	}
 	mux.HandleFunc("GET /static/{file...}", func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("file")
 		if path.Ext(name) == ".html" {
@@ -243,7 +250,7 @@ func (a *App) guard(next http.Handler) http.Handler {
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "+
-			"img-src 'self' blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+			"img-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		if !isLocalNetwork(remoteIP(r)) || !allowedHost(r) {
 			http.Error(w, "Lanhalla: only on the local network", http.StatusForbidden)
 			return

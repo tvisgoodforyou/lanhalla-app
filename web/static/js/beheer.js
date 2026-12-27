@@ -2,12 +2,13 @@ import {
   api, applyBrand, applyTheme, brandVars, dateRange, errorText, getLang, getTheme, h, langLabel, LANGS, langSelect, live, loadTexts, logo,
   mount, playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, versus, winnerSide,
 } from './common.js';
+import { watchURL } from './streams.js';
 
 const app = document.getElementById('app');
 let status = null;
 let S = null; // everything the organiser may see
 const codes = new Map(); // codes made in this window: player id -> { code, qr }
-const ui = { step: 0, error: '', address: '', copied: '' }; // step 0 is the management page
+const ui = { step: 0, error: '', address: '', copied: '', obsHere: true }; // step 0 is the management page
 let draft = null; // what is typed in the wizard
 
 const COMBOS = [['#1f3fd1', '#ffd23f'], ['#b8202c', '#16181d'], ['#0b6b4f', '#ff9f43'], ['#6b2a86', '#5fe0d0'], ['#16181d', '#ff7ab0']];
@@ -355,11 +356,11 @@ let board = null; // the parts of the management page that are redrawn separatel
 function adminView() {
   board = {
     head: h('header', { class: 'bar wide-bar' }), matches: h('section', { class: 'stack gap' }), form: h('section', { class: 'panel stack' }),
-    ladder: h('section'), ann: h('section', { class: 'stack' }), players: h('section', { class: 'stack' }), screen: h('section', { class: 'stack' }), prefs: h('section', { class: 'stack' }),
+    ladder: h('section'), ann: h('section', { class: 'stack' }), players: h('section', { class: 'stack' }), streams: h('section', { class: 'stack' }), streamForm: h('section', { class: 'stack' }), obs: h('section', { class: 'stack' }), screen: h('section', { class: 'stack' }), prefs: h('section', { class: 'stack' }),
   };
   const page = h('div', { class: 'manage' }, board.head, errorBox(), h('main', { class: 'columns' },
     h('div', { class: 'col big-col' }, board.matches, board.form, board.ladder),
-    h('div', { class: 'col' }, board.ann, board.players, board.screen, board.prefs)));
+    h('div', { class: 'col' }, board.ann, h('div', { class: 'stack gap' }, board.streams, board.streamForm), board.obs, board.screen, board.players, board.prefs)));
   drawBoard(true);
   return page;
 }
@@ -375,6 +376,8 @@ function drawBoard(all) {
     h('button', { class: 'btn on-brand', 'data-k': 'logout', onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, t('logout')));
   mount(board.matches, matchesView());
   mount(board.ladder, ladderView());
+  mount(board.streams, streamsView());
+  mount(board.obs, obsView());
   mount(board.screen, screenView());
   const fk = JSON.stringify([S.games, S.players, getLang()]);
   if (all || fk !== formKey) mount(board.form, matchForm());
@@ -384,6 +387,7 @@ function drawBoard(all) {
   playersKey = pk;
   if (all) {
     mount(board.ann, announcementView());
+    mount(board.streamForm, streamForm());
     mount(board.prefs, h('h2', {}, t('view')), langSelect(getLang(), chooseLang),
       segmented([['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); render(); }, 'theme', t('view')),
       h('div', { class: 'sub' }, 'Lanhalla ' + S.version));
@@ -410,7 +414,7 @@ function matchRow(m) {
   }
   if (m.status === 'done') {
     return h('article', { class: 'panel stack' }, head, info, h('div', {}, resultLine(m)),
-      h('div', { class: 'row' }, btn('reopen', 'line small-btn', () => act(() => api('POST', url + '/reopen', {})), 'mre'), remove));
+      h('div', { class: 'row' }, btn('reopen', 'line small-btn', () => act(() => api('POST', url + '/reopen', {})), 'mre'), m.onStream && obsPick(m), remove));
   }
   const need = Math.floor(m.bestOf / 2) + 1;
   const score = (a, b) => act(() => api('PUT', url + '/score', { a, b }));
@@ -424,7 +428,15 @@ function matchRow(m) {
   return h('article', { class: 'panel stack live' }, head, info,
     h('div', { class: 'row even' }, side(m.a, 'a', m.scoreA, (v) => score(v, m.scoreB)), side(m.b, 'b', m.scoreB, (v) => score(m.scoreA, v))),
     m.status === 'reported' ? h('strong', {}, t('reported', { x: sideName(winnerSide(m)) })) : h('div', { class: 'sub' }, t('bestScoreHint', { n: need })),
-    h('div', { class: 'row' }, btn('confirmResult', 'brand', () => act(() => api('POST', url + '/confirm', {})), 'mok'), remove));
+    h('div', { class: 'row' }, btn('confirmResult', 'brand', () => act(() => api('POST', url + '/confirm', {})), 'mok'), obsPick(m), remove));
+}
+
+// obsPick chooses which match the stream shows when several are being played.
+function obsPick(m) {
+  return h('button', {
+    class: 'btn small-btn ' + (m.onStream ? 'dark' : 'line'), 'data-k': 'mobs' + m.id, 'aria-pressed': String(m.onStream),
+    onclick: () => act(() => api('PUT', `/api/admin/matches/${m.id}/on-stream`, { on: !m.onStream })),
+  }, t(m.onStream ? 'inObs' : 'showInObs'));
 }
 
 function matchForm() {
@@ -482,15 +494,55 @@ function announcementView() {
     h('div', { class: 'sub wrap', id: 'ann-now', role: 'status' }, '')];
 }
 
-function screenView() {
+const visibilities = () => [['link', t('visLink')], ['public', t('visPublic')]];
+
+function streamsView() {
+  const url = (s) => `/api/admin/streams/${s.id}`;
+  return [h('h2', {}, t('streams')), S.streams.map((s) => h('div', { class: 'panel stack' },
+    h('strong', { class: 'wrap' }, s.title),
+    h('a', { class: 'small wrap', href: watchURL(s), target: '_blank', rel: 'noopener' }, watchURL(s)),
+    segmented(visibilities(), s.visibility, (v) => act(() => api('PUT', url(s), { visibility: v })), `vis${s.id}`, `${t('whoSees')} ${s.title}`),
+    h('button', { class: 'btn danger small-btn', 'data-k': 'sdel' + s.id, onclick: async () => {
+      if (await ask(t('removeStreamSure', { x: s.title }))) act(() => api('DELETE', url(s)));
+    } }, t('remove'))))];
+}
+
+function streamForm() {
+  const title = h('input', { id: 's-title', maxlength: '40', required: true, autocomplete: 'off', value: S.edition.name.slice(0, 40) });
+  const link = h('input', { id: 's-link', maxlength: '300', required: true, autocomplete: 'off', placeholder: 'https://youtu.be/…' });
+  const vis = h('select', { id: 's-vis', value: 'link' }, visibilities().map(([v, name]) => h('option', { value: v }, name)));
+  return h('form', { class: 'stack', onsubmit: async (e) => {
+    e.preventDefault();
+    if (await act(() => api('POST', '/api/admin/streams', { title: title.value, link: link.value, visibility: vis.value }))) link.value = '';
+  } }, field('streamTitle', title), field('streamLink', link), field('whoSees', vis, t('streamHint')), h('button', { class: 'btn dark' }, t('add')));
+}
+
+function obsView() {
+  const root = ui.obsHere ? `http://localhost:${S.port}/` : base();
+  return [h('h2', {}, t('obsTitle')), h('div', { class: 'sub' }, t('obsHow')),
+    h('strong', {}, t('obsWhere')),
+    segmented([[true, t('obsHere')], [false, t('obsOther')]], ui.obsHere, (v) => { ui.obsHere = v; mount(board.obs, obsView()); }, 'obs', t('obsWhere')),
+    h('ul', { class: 'plain-list' }, [['ladder', 'obsLadder'], ['match', 'obsMatch'], ['straks', 'obsNext']].map(([view, key]) =>
+      h('li', {}, h('span', { class: 'grow' }, t(key)), copyButton(`${root}obs/${view}#${S.screenToken}`, t(key), !ui.obsHere && !ui.address))))];
+}
+
+function copyButton(link, name, disabled) {
   const copy = async () => {
-    await navigator.clipboard.writeText(`${base()}scherm#${S.screenToken}`);
-    ui.copied = S.screenToken;
-    mount(board.screen, screenView());
+    try {
+      await navigator.clipboard.writeText(link);
+      ui.copied = link;
+    } catch {
+      prompt(t('copy'), link); // the browser refuses: let the person copy it
+    }
+    if (board) drawBoard(false);
   };
+  return h('button', { class: 'btn line small-btn', 'data-k': 'copy' + link, 'aria-label': `${t('copy')}: ${name}`, disabled, onclick: copy }, ui.copied === link ? t('copied') : t('copy'));
+}
+
+function screenView() {
   return [h('h2', {}, t('screenElsewhere')), h('div', { class: 'sub' }, t('screenHint')), h('div', { class: 'row' },
-    h('button', { class: 'btn line', 'data-k': 'copy', disabled: !ui.address, onclick: copy }, ui.copied === S.screenToken ? t('copied') : t('copy')),
-    h('button', { class: 'btn line', 'data-k': 'relink', onclick: () => act(() => api('POST', '/api/admin/screen-link', {})) }, t('renewLink')))];
+    copyButton(`${base()}scherm#${S.screenToken}`, t('bigScreen'), !ui.address),
+    h('button', { class: 'btn line small-btn', 'data-k': 'relink', onclick: () => act(() => api('POST', '/api/admin/screen-link', {})) }, t('renewLink'))), h('div', { class: 'sub' }, t('renewNote'))];
 }
 
 // ---------- drawing ----------

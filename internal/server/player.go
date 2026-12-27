@@ -21,7 +21,13 @@ func (a *App) public(w http.ResponseWriter, r *http.Request) error {
 	if e != nil {
 		e.Announcement = "" // for players only
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"org": o, "edition": e})
+	streams := []stream{}
+	if e != nil {
+		if streams, err = a.store.streams(e.ID, true); err != nil {
+			return err
+		}
+	}
+	return writeJSON(w, http.StatusOK, map[string]any{"org": o, "edition": e, "streams": streams})
 }
 
 func (a *App) logo(w http.ResponseWriter, r *http.Request) error {
@@ -88,7 +94,7 @@ func (a *App) party() (map[string]any, []match, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	games, matches := []game{}, []match{}
+	games, matches, streams := []game{}, []match{}, []stream{}
 	if e != nil {
 		if games, err = a.store.games(e.ID); err != nil {
 			return nil, nil, err
@@ -96,12 +102,15 @@ func (a *App) party() (map[string]any, []match, error) {
 		if matches, err = a.store.matches(e.ID); err != nil {
 			return nil, nil, err
 		}
+		if streams, err = a.store.streams(e.ID, false); err != nil {
+			return nil, nil, err
+		}
 	}
 	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0)}
 	for _, g := range games {
 		ladders[g.ID] = ladder(players, matches, g.ID)
 	}
-	return map[string]any{"org": o, "edition": e, "games": games, "matches": matches, "ladders": ladders}, matches, nil
+	return map[string]any{"org": o, "edition": e, "games": games, "matches": matches, "ladders": ladders, "streams": streams}, matches, nil
 }
 
 func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
@@ -126,6 +135,7 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	delete(out, "streams") // the links are for players, not for a screen
 	return writeJSON(w, http.StatusOK, out)
 }
 

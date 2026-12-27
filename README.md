@@ -5,7 +5,7 @@ Easy to use tool for organizing lanparties with many options like streaming, lad
 
 ## Status
 
-Work in progress. Version 0.1 runs one LAN party from one Windows PC: a setup wizard with your own logo and colours, invite codes with a QR code, 1 on 1 and team matches, a live ladder, announcements and a big screen. In Dutch, English, French, German and Spanish, with a night mode.
+Work in progress. Version 0.2 runs one LAN party from one Windows PC: a setup wizard with your own logo and colours, invite codes with a QR code, 1 on 1 and team matches, a live ladder, announcements, a big screen, links for OBS Studio and streams on YouTube. In Dutch, English, French, German and Spanish, with a night mode.
 
 Players install nothing. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. It works without internet.
 
@@ -18,6 +18,8 @@ Ideas for later that are not built yet, such as chat and notifications, are in [
 3. Choose a password and follow the wizard.
 
 Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Wachtwoord vergeten.cmd`.
+
+To update, close Lanhalla and unzip the new version. Your data stays.
 
 ## Build and test
 

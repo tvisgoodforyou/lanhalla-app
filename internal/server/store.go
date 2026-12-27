@@ -80,6 +80,15 @@ CREATE TABLE sessions (
   player_id INTEGER REFERENCES players(id) ON DELETE CASCADE,
   expires INTEGER NOT NULL
 );
+`, `
+ALTER TABLE matches ADD COLUMN on_stream INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE streams (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  edition_id INTEGER NOT NULL REFERENCES editions(id),
+  title TEXT NOT NULL,
+  video_id TEXT NOT NULL,
+  visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
+);
 `}
 
 // OpenStore opens the database and brings it up to date.
@@ -201,6 +210,7 @@ type match struct {
 	Winner     string   `json:"winner"`
 	ReportedBy string   `json:"reportedBy"`
 	FinishedAt string   `json:"finishedAt"`
+	OnStream   bool     `json:"onStream"`
 	A          []player `json:"a"`
 	B          []player `json:"b"`
 }
@@ -276,9 +286,9 @@ func (s *Store) matches(edition int64) ([]match, error) {
 	ms, err := query(s, func(r *sql.Rows, m *match) error {
 		m.A, m.B = []player{}, []player{}
 		return r.Scan(&m.ID, &m.GameID, &m.Game, &m.Mode, &m.BestOf, &m.StartsAt, &m.Status,
-			&m.ScoreA, &m.ScoreB, &m.Winner, &m.ReportedBy, &m.FinishedAt)
+			&m.ScoreA, &m.ScoreB, &m.Winner, &m.ReportedBy, &m.FinishedAt, &m.OnStream)
 	}, `SELECT m.id, m.game_id, g.name, g.mode, m.best_of, m.starts_at, m.status, m.score_a, m.score_b,
-		m.winner, m.reported_by, m.finished_at
+		m.winner, m.reported_by, m.finished_at, m.on_stream
 		FROM matches m JOIN games g ON g.id = m.game_id WHERE m.edition_id = ? ORDER BY m.starts_at, m.id`, edition)
 	if err != nil {
 		return nil, err

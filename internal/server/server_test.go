@@ -316,6 +316,102 @@ func TestBigScreenNeedsLink(t *testing.T) {
 	tv.call(401, "GET", "/api/screen", nil)
 }
 
+func TestYoutubeLinks(t *testing.T) {
+	for link, want := range map[string]string{
+		"https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s": "dQw4w9WgXcQ", "youtu.be/dQw4w9WgXcQ?si=x": "dQw4w9WgXcQ",
+		" https://youtube.com/live/dQw4w9WgXcQ?feature=share": "dQw4w9WgXcQ", "https://m.youtube.com/shorts/dQw4w9WgXcQ": "dQw4w9WgXcQ",
+		"https://studio.youtube.com/video/dQw4w9WgXcQ/livestreaming": "dQw4w9WgXcQ",
+		"https://www.youtube.com/@lanclub/live":                      "", "https://www.youtube.com/embed/live_stream?channel=x": "",
+		"https://evil.example/watch?v=dQw4w9WgXcQ": "", "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ": "",
+		"https://youtube.com@evil.example/watch?v=dQw4w9WgXcQ": "", "javascript://youtube.com/watch?v=dQw4w9WgXcQ": "",
+		"https://youtu.be/dQw4w9WgXc\"": "", "": "", "https://youtube.com": "", "https://youtube.com/watch": "",
+	} {
+		if got := youtubeID(link); got != want {
+			t.Errorf("%q gave %q, want %q", link, got, want)
+		}
+	}
+}
+
+func TestStreams(t *testing.T) {
+	h, admin, _, codes := party(t)
+	add := func(want int, title, link, vis string) {
+		admin.call(want, "POST", "/api/admin/streams", m{"title": title, "link": link, "visibility": vis})
+	}
+	add(200, "Voor ons", "https://youtu.be/aaaaaaaaaaa", "link")
+	add(200, "Voor iedereen", "https://youtu.be/bbbbbbbbbbb", "public")
+	add(400, "Fout", "https://evil.example/aaaaaaaaaaa", "link")
+	add(400, "Fout", "https://youtu.be/ccccccccccc", "geheim")
+
+	anyone := at(t, h, lanAddr, lanHost)
+	sees := func(c *client, path string) (bool, bool) {
+		s := c.raw("GET", path, "", nil).Body.String()
+		return strings.Contains(s, "aaaaaaaaaaa"), strings.Contains(s, "bbbbbbbbbbb")
+	}
+	if a, b := sees(anyone, "/api/public"); a || !b {
+		t.Error("without a login, only the public stream should show")
+	}
+	if a, b := sees(login(t, h, codes[0]), "/api/me"); !a || !b {
+		t.Error("a player should see both streams")
+	}
+	tv := at(t, h, lanAddr, lanHost)
+	tv.header.Set("Authorization", "Bearer "+admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string))
+	if a, b := sees(tv, "/api/screen"); a || b {
+		t.Error("the screen link should not show streams")
+	}
+	admin.call(200, "PUT", "/api/admin/streams/1", m{"visibility": "public"})
+	if a, _ := sees(anyone, "/api/public"); !a {
+		t.Error("the stream did not become public")
+	}
+	admin.call(200, "DELETE", "/api/admin/streams/1", nil)
+	admin.call(404, "DELETE", "/api/admin/streams/1", nil)
+	for range maxStreams - 1 {
+		add(200, "Meer", "https://youtu.be/ddddddddddd", "link")
+	}
+	add(409, "Te veel", "https://youtu.be/ddddddddddd", "link")
+}
+
+func TestOneMatchInOBS(t *testing.T) {
+	_, admin, ids, _ := party(t)
+	for i := range 2 {
+		admin.call(200, "POST", "/api/admin/matches", m{"gameId": 1, "bestOf": 1, "startsAt": "2027-02-19T20:00", "a": ids[i : i+1], "b": ids[i+2 : i+3]})
+	}
+	admin.call(200, "PUT", "/api/admin/matches/1/on-stream", m{"on": true})
+	admin.call(200, "PUT", "/api/admin/matches/2/on-stream", m{"on": true})
+	on := []bool{}
+	for _, x := range admin.call(200, "GET", "/api/admin/state", nil)["matches"].([]any) {
+		on = append(on, x.(m)["onStream"].(bool))
+	}
+	if len(on) != 2 || on[0] || !on[1] {
+		t.Errorf("got %v", on)
+	}
+}
+
+// A database from version 0.1 must keep working.
+func TestUpgradeKeepsData(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "oud.db")
+	all := migrations
+	migrations = all[:1]
+	s, err := OpenStore(p)
+	migrations = all
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec("UPDATE org SET name = 'Oude club'"); err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+	if s, err = OpenStore(p); err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if o, err := s.org(); err != nil || o.Name != "Oude club" {
+		t.Errorf("got %+v, %v", o, err)
+	}
+	if _, err := s.streams(1, false); err != nil {
+		t.Error(err)
+	}
+}
+
 func TestPublicPageKeepsPartyPrivate(t *testing.T) {
 	h, admin, _, _ := party(t)
 	admin.call(200, "PUT", "/api/admin/announcement", m{"text": "Pizza om 21 uur"})
@@ -373,7 +469,7 @@ func TestLogo(t *testing.T) {
 func TestPagesAndHeaders(t *testing.T) {
 	_, h := newApp(t)
 	c := at(t, h, pcAddr, pcHost)
-	for path, want := range map[string]int{"/": 200, "/beheer": 200, "/scherm": 200, "/static/app.css": 200, "/static/js/common.js": 200,
+	for path, want := range map[string]int{"/": 200, "/beheer": 200, "/scherm": 200, "/obs/match": 200, "/obs/x": 404, "/static/app.css": 200, "/static/js/common.js": 200,
 		"/static/beheer.html": 404, "/static/../web.go": 307, "/static/": 404, "/nope": 404, "/api/nope": 404} {
 		w := c.raw("GET", path, "", nil)
 		if w.Code != want {

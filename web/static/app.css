@@ -163,7 +163,7 @@ dialog { max-width: 440px; padding: 24px; border: 2px solid var(--ink); border-r
 dialog::backdrop { background: rgb(0 0 0 / .55); }
 
 /* Big screen: everything in rem, and 1rem follows the size of the screen */
-html:has(body.scherm) { font-size: min(calc(100vw / 192), calc(100vh / 108)); }
+html:has(body.scherm), html:has(body.obs) { font-size: min(calc(100vw / 192), calc(100vh / 108)); }
 .scherm { overflow: hidden; background: var(--brand); }
 .scherm .notice { margin: 40px; font-size: 24px; }
 .screen { height: 100vh; display: flex; flex-direction: column; background: var(--brand); color: var(--on-brand); font-size: 3.4rem; line-height: 1.2; }
@@ -189,6 +189,30 @@ html:has(body.scherm) { font-size: min(calc(100vw / 192), calc(100vh / 108)); }
 .last { font-size: 3rem; line-height: 1.5; }
 .cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ticker { flex: none; padding: 2.4rem 7rem; background: var(--accent); color: var(--on-accent); font-size: 4.4rem; font-weight: 800; overflow-wrap: anywhere; }
+
+/* Pages for OBS Studio: no background, on the same scale as the big screen */
+.obs { background: transparent; overflow: hidden; font-size: 3.4rem; font-weight: 700; line-height: 1.2; }
+.obs .notice { margin: 4rem; }
+.obs-ladder { position: absolute; left: 5.6rem; top: 36rem; width: 38rem; background: var(--brand); color: var(--on-brand); font-size: 3rem; font-variant-numeric: tabular-nums; }
+.obs-title { padding: 1.4rem 2.4rem; background: #16181d; color: #fff; }
+.obs-row { padding: 1.1rem 2.4rem; display: flex; justify-content: space-between; gap: 2rem; }
+.obs-row.first { background: var(--accent); color: var(--on-accent); }
+.obs-match { position: absolute; left: 40rem; top: 4rem; width: 112rem; display: flex; flex-direction: column; align-items: center; }
+.obs-duel { width: 100%; height: 9.6rem; display: flex; font-size: 4.2rem; font-weight: 800; }
+.obs-side { flex: 1 1 0; min-width: 0; padding: 0 3.2rem; display: flex; align-items: center; background: var(--brand); color: var(--on-brand); }
+.obs-side.a { justify-content: flex-end; }
+.obs-score { flex: none; min-width: 22rem; padding: 0 2rem; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 6rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.obs-winner { max-width: 100%; padding: 1rem 4rem; background: #f3f4f1; color: #16181d; font-size: 3.6rem; font-weight: 800; }
+.obs-ticker { position: absolute; left: 5.6rem; right: 5.6rem; bottom: 4.8rem; height: 8.8rem; display: flex; align-items: center; background: #f3f4f1; color: #16181d; }
+.obs-ed { flex: none; max-width: 70rem; align-self: stretch; padding: 0 3.2rem; display: flex; align-items: center; gap: 2rem; background: var(--brand); color: var(--on-brand); }
+.obs-ed .logo { width: 6rem; height: 6rem; }
+.obs-ticker > .cut { padding: 0 3.2rem; }
+
+/* Player for a stream. It floats, so the rest of the app stays usable. */
+.stream + .stream { padding-top: 16px; border-top: 1px solid var(--line); }
+.public-streams { background: var(--bg); color: var(--ink); }
+.player { position: fixed; z-index: 10; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 24px)); padding: 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); color: var(--ink); display: flex; flex-direction: column; gap: 10px; }
+.player iframe { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; background: #000; }
 
 @media (max-width: 560px) {
   .tabs button { font-size: 14px; }

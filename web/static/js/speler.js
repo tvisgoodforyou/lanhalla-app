@@ -2,6 +2,7 @@ import {
   api, applyBrand, applyTheme, dateRange, dayOf, errorText, getLang, getTheme, h, langSelect, live, loadTexts, logo, mount,
   playerName, resultLine, segmented, setLang, setTheme, shortWhen, sideName, store, t, timeOf, versus, winnerSide,
 } from './common.js';
+import { streamList } from './streams.js';
 
 const app = document.getElementById('app');
 const ui = { tab: 'now', ladder: 0, deleting: false, error: '', online: true, code: '' };
@@ -93,7 +94,8 @@ function joinView() {
           spellcheck: 'false', maxlength: '40', required: true, oninput: (e) => { ui.code = e.target.value; },
         }),
         h('button', { class: 'btn accent big' }, t('join')),
-        h('p', { class: 'error', role: 'alert' }, ui.error))
+        h('p', { class: 'error', role: 'alert' }, ui.error),
+        pub.streams.length > 0 && h('div', { class: 'card public-streams' }, streamList(pub.streams)))
       : h('p', { class: 'push' }, t('notReady')));
 }
 
@@ -122,6 +124,7 @@ function nowView() {
   return [
     m ? matchCard(m) : h('div', { class: 'card accent' }, t('noMatch')),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
+    data.streams.length > 0 && h('section', { class: 'gap' }, h('h2', {}, t(data.streams.length > 1 ? 'streams' : 'stream')), streamList(data.streams)),
   ];
 }
 

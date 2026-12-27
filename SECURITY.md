@@ -12,7 +12,9 @@ Please do not open a public issue for a security problem. Use **Security > Repor
 - **Rights** are checked on the server for every action. Players can only touch their own matches and can never confirm their own result.
 - **Network:** requests from public internet addresses are refused, and so are host names other than `localhost` and local IP addresses (DNS rebinding).
 - **Other websites** cannot act for you: cookies are `SameSite=Strict` and `HttpOnly`, and the origin of each request is checked.
-- **Pages** load nothing from other servers. A strict content policy blocks scripts from anywhere else, and typed text is never treated as HTML.
+- **Pages** load nothing from other servers, with one exception: the YouTube player, and only after someone presses the button to watch. YouTube then sees that person's IP address and the address of the server. A strict content policy blocks scripts from anywhere else, and typed text is never treated as HTML.
+- **Streams:** only the ID of a YouTube video is stored, so a stream link can never lead to another website. A stream that is “only with the link” is shown to logged-in players only. Who can watch on YouTube itself is set in YouTube.
+- **The link for the big screen and OBS** can only read, and the organiser can replace it.
 - **Logos** are decoded and drawn again as a new picture, without metadata.
 - **Privacy:** only a name is stored about a player. Deleting an account erases the name and the code from the database in use. Finished matches stay, without the name.
 
