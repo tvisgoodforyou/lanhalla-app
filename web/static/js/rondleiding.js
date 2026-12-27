@@ -23,8 +23,9 @@ export function startGuide(steps, done = () => {}) {
     const now = JSON.stringify([n, r, box.width, box.height, innerWidth, innerHeight]);
     if (now === last) return;
     last = now;
-    const gap = 14;
-    const edge = 12;
+    const small = innerHeight <= 660;
+    const gap = small ? 9 : 14;
+    const edge = small ? 6 : 12;
     const fit = (v, size, room) => Math.max(edge, Math.min(v, room - size - edge));
     spot.classList.toggle('none', !r);
     if (!r) {
