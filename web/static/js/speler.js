@@ -7,12 +7,13 @@ import { createChat } from './chat.js';
 import { createFood } from './eten.js';
 import { profileCard } from './profiel.js';
 import { firstGuide, startGuide } from './rondleiding.js';
+import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
 import { streamList } from './streams.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
 const app = document.getElementById('app');
-const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', unread: 0, clan: null };
+const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', sso: '', unread: 0, clan: null };
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
@@ -89,6 +90,7 @@ async function act(fn) {
 
 async function login(code) {
   ui.error = '';
+  ui.sso = '';
   try {
     await api('POST', '/api/login', { code });
     ui.code = '';
@@ -98,6 +100,12 @@ async function login(code) {
   }
   shown = '';
   await refresh();
+}
+
+// ssoRun starts something with a Google or Discord account.
+function ssoRun(fn) {
+  ui.sso = '';
+  return act(fn);
 }
 
 function drawUnread() {
@@ -138,7 +146,8 @@ function joinView() {
           spellcheck: 'false', maxlength: '40', required: true, oninput: (e) => { ui.code = e.target.value; },
         }),
         h('button', { class: 'btn primary big' }, t('join')),
-        h('p', { class: 'error', role: 'alert' }, ui.error),
+        h('p', { class: 'error', role: 'alert' }, ui.error || ssoText(ui.sso)),
+        ssoLogin(pub.sso, false, ssoRun),
         pub.streams.length > 0 && h('div', { class: 'card public-streams' }, streamList(pub.streams)))
       : h('p', { class: 'push' }, t('notReady')));
 }
@@ -151,6 +160,7 @@ const inMore = () => MORE.some(([id]) => id === ui.tab);
 function show(tab) {
   ui.tab = tab;
   ui.error = '';
+  ui.sso = '';
   ui.deleting = false;
   ui.clan = null;
   tools[tab]?.open();
@@ -302,7 +312,9 @@ function profileView() {
   const num = (n, key) => h('div', {}, h('div', { class: 'number' }, String(n)), t(key));
   return [
     profileCard(data.me, ui, act),
+    ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
+    ssoLinks(data.sso, false, ssoRun),
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
     h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),
     h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
@@ -326,7 +338,10 @@ if (code) {
   history.replaceState(null, '', '/');
   await login(code);
 } else {
+  ui.sso = ssoResult();
+  if (ui.sso) ui.tab = 'profile';
   await refresh();
+  if (!data) ui.tab = 'now';
 }
 reconnect = live(refresh, (on) => {
   if (ui.online !== on) {

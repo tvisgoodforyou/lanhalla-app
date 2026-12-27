@@ -62,7 +62,9 @@ func (c *client) raw(method, path, contentType string, body []byte) *httptest.Re
 	w := httptest.NewRecorder()
 	c.h.ServeHTTP(w, r)
 	for _, ck := range w.Result().Cookies() {
-		if !ck.HttpOnly || ck.SameSite != http.SameSiteStrictMode {
+		// The browser comes back from Google or Discord with this one; it is not a login.
+		sso := ck.Name == ssoCookie && ck.SameSite == http.SameSiteLaxMode && ck.Secure && ck.Path == "/api/sso/"
+		if !ck.HttpOnly || (ck.SameSite != http.SameSiteStrictMode && !sso) {
 			c.t.Errorf("cookie %s is not protected", ck.Name)
 		}
 		if ck.MaxAge < 0 {

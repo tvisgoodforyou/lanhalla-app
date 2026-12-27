@@ -53,6 +53,9 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 		}
 		return
 	}
+	if _, err := s.db.Exec("INSERT INTO sso_links (provider, subject, player_id, admin_id) VALUES ('google','GEHEIMaccount',?,NULL), ('google','x',NULL,1)", ids[0]); err != nil {
+		t.Fatal(err)
+	}
 	var tables []string
 	if err := s.tx(func(tx *sql.Tx) (err error) { tables, err = tableNames(tx); return }); err != nil {
 		t.Fatal(err)
@@ -79,7 +82,7 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	for _, table := range tables {
 		want := 0
 		switch table {
-		case "org", "sessions", "admins", "admin_sessions": // the organisation, the organiser and the other admin
+		case "org", "sessions", "admins", "admin_sessions", "sso_links": // the organisation, the organiser and the other admin
 			want = 1
 		}
 		if n := count(table); n != want {

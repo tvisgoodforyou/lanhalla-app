@@ -34,7 +34,7 @@ func (a *App) adminStatus(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	here := fromThisPC(r)
-	out := map[string]bool{"here": here, "loggedIn": owner || co != nil}
+	out := map[string]any{"here": here, "loggedIn": owner || co != nil, "sso": a.offered(r)}
 	if here { // nobody else needs to know
 		h, err := a.store.adminHash()
 		if err != nil {
@@ -142,6 +142,13 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		}
 		out["outside"] = a.outsideNow()
 		out["outsidePort"] = a.OutsidePort()
+		out["ssoKeys"] = a.ssoIDs()
+	} else if co, err := a.store.coAdmin(r); err != nil {
+		return err
+	} else if co != nil {
+		if out["sso"], err = a.linked(r, "admin_id", co.ID); err != nil {
+			return err
+		}
 	}
 	return writeJSON(w, http.StatusOK, out)
 }
@@ -462,6 +469,9 @@ func (a *App) renewCode(w http.ResponseWriter, r *http.Request) error {
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
 			return errNotFound
+		}
+		if _, err := tx.Exec("DELETE FROM sso_links WHERE player_id = ?", id); err != nil {
+			return err
 		}
 		_, err = tx.Exec("DELETE FROM sessions WHERE player_id = ?", id)
 		return err
