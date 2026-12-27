@@ -27,6 +27,7 @@ func (a *App) chatRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/messages/{id}/reaction", a.player(a.messageReact))
 	mux.HandleFunc("POST /api/messages/{id}/report", a.player(a.messageReport))
 	mux.HandleFunc("PUT /api/blocks/{id}", a.player(a.block))
+	mux.HandleFunc("PUT /api/buddies/{id}", a.player(a.buddy))
 	mux.HandleFunc("POST /api/files", a.player(a.fileUpload))
 	mux.HandleFunc("GET /api/files/{id}", a.player(a.fileShow))
 	mux.HandleFunc("GET /api/gifs", a.player(a.gifs))
@@ -61,11 +62,21 @@ func (a *App) chatList(w http.ResponseWriter, r *http.Request, p *player) error 
 	if err != nil {
 		return err
 	}
+	o, err := a.store.org()
+	if err != nil {
+		return err
+	}
+	var buddies *buddyList // nothing when the organisation turned this part off
+	if !o.off("buddies") {
+		if buddies, err = a.store.buddiesOf(p.ID); err != nil {
+			return err
+		}
+	}
 	statuses, err := a.store.statuses()
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"me": person{p.ID, p.Name, p.Clan, p.Photo}, "chats": chats, "people": people, "blocked": blocked, "statuses": statuses})
+	return writeJSON(w, http.StatusOK, map[string]any{"me": person{p.ID, p.Name, p.Clan, p.Photo}, "chats": chats, "people": people, "blocked": blocked, "statuses": statuses, "buddies": buddies})
 }
 
 func lastID(c chat) int64 {
@@ -518,11 +529,18 @@ func (a *App) block(w http.ResponseWriter, r *http.Request, p *player) error {
 	if id == p.ID {
 		return bad("bad_request")
 	}
-	if in.On {
-		_, err = a.store.db.Exec("INSERT INTO blocks (player_id, blocked_id) SELECT ?, id FROM players WHERE id = ? AND deleted = 0 ON CONFLICT DO NOTHING", p.ID, id)
-	} else {
-		_, err = a.store.db.Exec("DELETE FROM blocks WHERE player_id = ? AND blocked_id = ?", p.ID, id)
-	}
+	err = a.store.tx(func(tx *sql.Tx) error {
+		if !in.On {
+			_, err := tx.Exec("DELETE FROM blocks WHERE player_id = ? AND blocked_id = ?", p.ID, id)
+			return err
+		}
+		if _, err := tx.Exec("INSERT INTO blocks (player_id, blocked_id) SELECT ?, id FROM players WHERE id = ? AND deleted = 0 ON CONFLICT DO NOTHING", p.ID, id); err != nil {
+			return err
+		}
+		// A request of the other player stays, but out of sight.
+		_, err := tx.Exec("DELETE FROM buddies WHERE (player_id = ?1 AND buddy_id = ?2) OR (player_id = ?2 AND buddy_id = ?1 AND accepted = 1)", p.ID, id)
+		return err
+	})
 	if err != nil {
 		return err
 	}

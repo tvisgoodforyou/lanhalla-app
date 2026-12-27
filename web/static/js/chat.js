@@ -1,5 +1,6 @@
 // Chat between players: one-to-one and in groups.
 import { api, dialog, errorText, face, getLang, h, icon, mount, playerName, shrink, t } from './common.js';
+import { createBuddies } from './buddies.js';
 import { statusFace, statusLine, statusText } from './status.js';
 import { EMOJI, QUICK } from './emoji.js';
 
@@ -21,7 +22,7 @@ export function createChat(onUnread) {
   const self = { el, player: 0, login, refresh, online };
   let list = null; // chats, people and blocked players
   let open = null; // the chat on screen: { id, chat, messages, more, ... }
-  let view = 'list'; // list, new, group, chat or info
+  let view = 'list'; // list, new, group, buddies, chat or info
   let offline = false;
   let error = '';
   const drafts = new Map();
@@ -69,9 +70,9 @@ export function createChat(onUnread) {
     const changed = JSON.stringify(fresh) !== JSON.stringify(list);
     const alone = list && !list.people.length; // nothing typed yet, so it may be drawn again
     list = fresh;
-    onUnread(list.chats.reduce((n, c) => n + c.unread, 0));
+    onUnread(list.chats.reduce((n, c) => n + c.unread, 0) + (list.buddies?.requests.length || 0));
     if (open) await loadChat();
-    if (changed && (view === 'list' || !el.firstChild || (alone && (view === 'new' || view === 'group')))) draw();
+    if (changed && (view === 'list' || view === 'buddies' || (view === 'info' && open.chat?.kind === 'direct') || !el.firstChild || (alone && (view === 'new' || view === 'group')))) draw();
   }
 
   async function loadChat() {
@@ -118,7 +119,7 @@ export function createChat(onUnread) {
   // ---------- moving around ----------
 
   // The back button of the phone goes one screen back instead of leaving.
-  const parent = { new: 'list', group: 'list', chat: 'list', info: 'chat' };
+  const parent = { new: 'list', group: 'list', buddies: 'list', chat: 'list', info: 'chat' };
   function go(to) {
     view = to;
     history.pushState({ chat: to }, '');
@@ -140,7 +141,7 @@ export function createChat(onUnread) {
     const from = view;
     open = { id, reply: null, edit: null, file: null };
     view = 'chat';
-    if (from === 'new' || from === 'group') history.replaceState({ chat: 'chat' }, '');
+    if (parent[from] === 'list' && from !== 'chat') history.replaceState({ chat: 'chat' }, '');
     else history.pushState({ chat: 'chat' }, '');
     error = '';
     draw();
@@ -169,9 +170,10 @@ export function createChat(onUnread) {
   // ---------- screens ----------
 
   function draw() {
+    if (view === 'buddies' && list && !list.buddies) view = 'list'; // it was just turned off
     setOpen();
     if (!list) return;
-    const screen = { list: listView, new: newView, group: groupView, chat: chatView, info: infoView }[view];
+    const screen = { list: listView, new: newView, group: groupView, buddies: buddiesView, chat: chatView, info: infoView }[view];
     mount(el, screen(), h('p', { class: 'notice chat-offline', role: 'status', hidden: !offline }, t('offline')));
     if (view === 'chat') drawMessages(true);
   }
@@ -182,7 +184,7 @@ export function createChat(onUnread) {
     h('button', { class: 'chat-icon', 'data-k': 'back', 'aria-label': t('chatBack'), onclick: back }, icon('back')), h('div', { class: 'grow' }, name), extra);
 
   function listView() {
-    return h('div', { class: 'chat-list' }, errorBox(),
+    return h('div', { class: 'chat-list' }, errorBox(), buddies.strip(),
       h('div', { class: 'stack' }, h('button', { class: 'btn primary', 'data-k': 'new', onclick: () => go('new') }, t('chatNew')),
         h('button', { class: 'btn', 'data-k': 'group', onclick: () => go('group') }, icon('players'), t('chatNewGroup'))),
       list.chats.length ? h('ul', { class: 'chat-rows' }, list.chats.map((c) => h('li', {},
@@ -198,6 +200,9 @@ export function createChat(onUnread) {
     return who + shortText(c.last);
   }
 
+  const chatWith = (id) => act(async () => openChat((await api('POST', '/api/chats/direct', { player: id })).id));
+  const buddies = createBuddies({ act, ask, chatWith, isBlocked, nameOf, personFace, personOf, refresh, statusOf, list: () => list, manage: () => go('buddies') });
+
   function peopleChecks(people, picked) {
     return h('fieldset', {}, h('legend', {}, t('chatWho')), people.map((p) => h('label', { class: 'check' },
       h('input', { type: 'checkbox', onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); } }), playerName(p))));
@@ -205,11 +210,13 @@ export function createChat(onUnread) {
 
   const reachable = () => list.people.filter((p) => !isBlocked(p.id));
 
+  const buddiesView = () => [head(h('h2', {}, t('buddies'))), h('div', { class: 'chat-page' }, errorBox(), buddies.page())];
+
   function newView() {
     const people = reachable();
     return [head(h('h2', {}, t('chatNew'))), h('div', { class: 'chat-page' }, errorBox(),
       people.length ? h('ul', { class: 'chat-rows' }, people.map((p) => h('li', {}, h('button', {
-        class: 'chat-row', onclick: () => act(async () => openChat((await api('POST', '/api/chats/direct', { player: p.id })).id)),
+        class: 'chat-row', onclick: () => chatWith(p.id),
       }, personFace(p.id), h('span', { class: 'grow' }, h('strong', { class: 'chat-cut' }, playerName(p)), statusLine(statusOf(p.id))))))) : h('p', { class: 'notice' }, t('chatNobody')),
       list.blocked.length > 0 && h('section', { class: 'stack' }, h('h2', {}, t('chatBlocked')), list.blocked.map((id) =>
         h('div', { class: 'row spread' }, nameOf(id), h('button', { class: 'btn small-btn', onclick: () => block(id, false) }, t('chatUnblock'))))))];
@@ -244,7 +251,7 @@ export function createChat(onUnread) {
     const url = `/api/chats/${c.id}`;
     if (c.kind === 'direct') {
       const o = other(c);
-      return [head(h('h2', {}, title(c))), h('div', { class: 'chat-page' }, errorBox(), o && blockButton(o.id))];
+      return [head(h('h2', {}, title(c))), h('div', { class: 'chat-page' }, errorBox(), o && buddies.button(o.id), o && blockButton(o.id))];
     }
     const boss = c.ownerId === self.player;
     const picked = new Set();

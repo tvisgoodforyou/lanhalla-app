@@ -18,6 +18,7 @@ const partsOff = `ALTER TABLE org ADD COLUMN parts_off TEXT NOT NULL DEFAULT '';
 var parts = map[string][]string{
 	"tournaments": {"/api/admin/tournaments"},
 	"chat":        {"/api/chats", "/api/messages", "/api/files", "/api/gifs"},
+	"buddies":     {"/api/buddies"},
 	"album": {"/api/album", "/api/album.zip", "/api/album-comments", "/api/screen/album",
 		"/api/admin/album", "/api/admin/album.zip", "/api/admin/album-rules", "/api/admin/album-comments"},
 	"wheel":  {"/api/draws", "/api/admin/draws"},
