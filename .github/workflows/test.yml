@@ -51,6 +51,9 @@ jobs:
           admin -X PUT -d '{"on":true}' http://localhost:8420/api/admin/cast
           for i in 1 2 3 4 5 6 7 8 9 10; do admin http://localhost:8420/api/admin/state | grep -q '"running":true' && break; sleep 1; done
           admin http://localhost:8420/api/admin/state | grep -q '"running":true'
+          admin -X PUT -d '{"name":"Test","lang":"nl","brand":"#112233","accent":"#FFD23F","plate":"none"}' http://localhost:8420/api/admin/org
+          admin -X PUT -d '{"name":"Test","from":"2030-01-01","to":"2030-01-02","place":""}' http://localhost:8420/api/admin/edition
+          admin -d '{}' http://localhost:8420/api/admin/setup-done
           CODE=$(admin -d '{"name":"Test"}' http://localhost:8420/api/admin/players | sed 's/.*"code":"\([^"]*\)".*/\1/')
           curl -sf -c "$RUNNER_TEMP/p" -H "$J" -d "{\"code\":\"$CODE\"}" http://127.0.0.1:8420/api/login > /dev/null
           curl -sf -b "$RUNNER_TEMP/p" -o "$RUNNER_TEMP/spelbeeld.exe" http://127.0.0.1:8420/api/cast/program
