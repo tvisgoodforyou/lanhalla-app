@@ -95,6 +95,7 @@ export function pushView(push, ui, act) {
     h('div', { class: 'row' },
       h('button', { class: 'btn', 'data-k': 'pushtest', onclick: () => { ui.push = ''; act(async () => { await api('POST', '/api/push/test', {}); ui.push = 'pushTested'; }); } }, t('pushTry')),
       h('button', { class: 'btn', 'data-k': 'pushoff', onclick: () => { ui.push = ''; act(async () => { await api('DELETE', '/api/push'); await pushStop(); }); } }, t('pushOff'))),
+    h('p', { class: 'sub' }, t('pushQuiet')),
     ui.push && h('p', { class: 'notice', role: 'status' }, t(ui.push)),
     h('p', { class: 'sub' }, t('pushSees')));
 }

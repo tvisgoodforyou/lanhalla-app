@@ -1,24 +1,28 @@
 import {
-  api, applyBrand, applyTheme, clock, colorPicker, dateRange, dayOf, errorText, face, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
+  api, applyBrand, applyTheme, clock, colorPicker, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
   playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { aboutView } from './about.js';
+import { mapLink } from './kaart.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
+import { onlyOn, partOn } from './parts.js';
 import { profileCard } from './profiel.js';
 import { pushStop, pushSync, pushView } from './push.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
+import { myStatus, statusCard, statusFace } from './status.js';
 import { streamList } from './streams.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
 const app = document.getElementById('app');
-const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', sso: '', push: '', unread: 0, clan: null };
+const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', sso: '', push: '', unread: 0, clan: null, allStatuses: false };
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
+let shownPlayer = 0;
 let shownOnline = true;
 let reconnect = () => {};
 const chat = createChat((unread) => { ui.unread = unread; drawUnread(); });
@@ -60,13 +64,14 @@ async function refresh() {
   }
   ui.online = true;
   const who = data ? data.me.id : 0;
-  if (who !== chat.player) {
-    chat.login(who);
+  const chatter = who && partOn(data.org, 'chat') ? who : 0;
+  if (chatter !== chat.player) chat.login(chatter);
+  else chat.refresh();
+  if (who !== shownPlayer) {
+    shownPlayer = who;
     album.login(who);
     tools = newTools(); // nothing of the previous player stays behind
     reconnect();
-  } else {
-    chat.refresh();
   }
   if (who && ui.tab === 'album') album.refresh();
   if (data && tools[ui.tab]) tools[ui.tab].refresh();
@@ -105,6 +110,8 @@ async function login(code) {
   await refresh();
 }
 
+const changed = () => act(() => {});
+
 // ssoRun starts something with a Google or Discord account.
 function ssoRun(fn) {
   ui.sso = '';
@@ -123,6 +130,7 @@ function drawUnread() {
 
 function render() {
   // The chat draws itself, so that nothing someone is typing gets lost.
+  if (data && !partOn(data.org, ui.tab)) ui.tab = 'now'; // it was just turned off
   if (data && ui.tab === 'chat' && chat.el.isConnected) return chat.online(ui.online);
   // These too: only their lists change by themselves.
   if (data && ui.online === shownOnline && tools[ui.tab]?.el.isConnected) return;
@@ -158,6 +166,8 @@ function joinView() {
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
 const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const tabs = () => onlyOn(data.org, TABS);
+const more = () => onlyOn(data.org, MORE);
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -167,6 +177,7 @@ function show(tab) {
   ui.push = '';
   ui.deleting = false;
   ui.clan = null;
+  ui.allStatuses = false;
   tools[tab]?.open();
   if (tab === 'album') album.refresh();
   render();
@@ -190,11 +201,11 @@ function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
   };
-  startGuide([{ title: 'guideHello', text: 'guideHelloPlayer', show: () => show('now') }, ...TABS.map(step(false)), ...MORE.map(step(true))].filter(Boolean), () => show('now'));
+  startGuide([{ title: 'guideHello', text: 'guideHelloPlayer', show: () => show('now') }, ...tabs().map(step(false)), ...more().map(step(true))].filter(Boolean), () => show('now'));
 }
 
 function moreView() {
-  return h('ul', { class: 'more-list card' }, MORE.map(([id, title, hint]) => h('li', {},
+  return h('ul', { class: 'more-list card' }, more().map(([id, title, hint]) => h('li', {},
     h('button', { 'data-k': 'more' + id, onclick: () => openMore(id) }, icon(id),
       h('span', { class: 'grow' }, h('strong', {}, t(title)), h('span', { class: 'sub' }, t(hint))), icon('next')))));
 }
@@ -208,7 +219,7 @@ function appView() {
       !ui.online && h('p', { class: 'notice', role: 'status' }, t('offline')),
       ui.error && h('p', { class: 'error', role: 'alert' }, ui.error),
       views[ui.tab]()),
-    h('nav', { class: 'tabs', 'aria-label': t('menu') }, TABS.map(([id, key]) =>
+    h('nav', { class: 'tabs', 'aria-label': t('menu') }, tabs().map(([id, key]) =>
       h('button', {
         'data-k': 'tab' + id, 'aria-current': ui.tab === id || (id === 'more' && inMore()) ? 'page' : undefined, onclick: () => show(id),
       }, icon(id), h('span', {}, t(key)), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatUnread'), role: 'status', hidden: true })))));
@@ -231,11 +242,14 @@ function nowView() {
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
     data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
+    statusCard(data.me, data.ladders[0], data.statuses, ui, changed, render),
     data.tournaments.filter((x) => !x.finished).map((x) => h('section', {}, h('h2', {}, x.name),
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
       h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
-    data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
+    data.edition.pin && h('section', {}, h('h2', {}, t('location')), data.edition.place && h('p', { class: 'wrap' }, data.edition.place),
+      h('a', { class: 'btn', 'data-k': 'where', href: mapLink(data.edition.pin), target: '_blank', rel: 'noopener noreferrer' }, icon('pin'), t('mapLink'))),
+    partOn(data.org, 'album') && data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
       h('button', { class: 'album-strip', 'data-k': 'strip', 'aria-label': t('album'), onclick: () => openMore('album') }, data.album.last.map((i) =>
         h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),
     data.streams.length > 0 && h('section', { class: 'gap' }, h('h2', {}, t(data.streams.length > 1 ? 'streams' : 'stream')), streamList(data.streams)),
@@ -260,7 +274,7 @@ function matchCard(m) {
         h('button', { class: 'btn primary', onclick: () => post('confirm') }, t('right')),
         h('button', { class: 'btn', onclick: () => post('dispute') }, t('wrong')))];
   }
-  const half = (side) => h('div', { class: 'wrap' }, h('div', { class: 'faces' }, side.map((p) => face(p))), sideName(side));
+  const half = (side) => h('div', { class: 'wrap' }, h('div', { class: 'faces' }, side.map((p) => statusFace(p, data.statuses[p.id]))), sideName(side));
   return h('section', { class: 'card match-card ' + m.status },
     h('div', { class: 'eyebrow' }, m.status === 'planned' ? t('matchNext', { x: shortWhen(m.startsAt) }) : t('matchLive')),
     h('div', { class: 'faceoff' + ([...m.a, ...m.b].some((p) => p.clan) || m.a.length > 1 ? ' long' : '') }, half(m.a),
@@ -277,7 +291,7 @@ function ladderView() {
     h('select', { 'aria-label': t('chooseLadder'), 'data-k': 'ladder', value: String(ui.ladder), onchange: (e) => { ui.ladder = Number(e.target.value); render(); } },
       h('option', { value: '0' }, t('allGames')), data.games.map((g) => h('option', { value: String(g.id) }, g.name))),
     h('ol', { class: 'ladder' }, rows.map((r) => h('li', { class: r.id === data.me.id ? 'me' : undefined },
-      h('span', { class: 'pos' }, String(r.pos)), face(r), h('span', { class: 'grow' }, playerName(r)), h('strong', {}, String(r.points))))),
+      h('span', { class: 'pos' }, String(r.pos)), statusFace(r, data.statuses[r.id]), h('span', { class: 'grow' }, playerName(r)), h('strong', {}, String(r.points))))),
     h('p', { class: 'sub' }, t('pointsNote')),
   ];
 }
@@ -316,6 +330,7 @@ function profileView() {
   const num = (n, key) => h('div', {}, h('div', { class: 'number' }, String(n)), t(key));
   return [
     profileCard(data.me, ui, act),
+    h('section', {}, myStatus(data.me, data.statuses, changed)),
     ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
     ssoLinks(data.sso, false, ssoRun),

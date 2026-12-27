@@ -1,5 +1,6 @@
 // Chat between players: one-to-one and in groups.
 import { api, dialog, errorText, face, getLang, h, icon, mount, playerName, shrink, t } from './common.js';
+import { statusFace, statusLine, statusText } from './status.js';
 import { EMOJI, QUICK } from './emoji.js';
 import { canRecord, MAX_SECONDS, record, seconds, stopPlaying, voicePlayer } from './spraak.js';
 
@@ -155,6 +156,7 @@ export function createChat(onUnread) {
     : playerName(personOf(id)));
   const other = (c) => c.members.find((m) => m.id !== self.player);
   const title = (c) => (c.kind === 'group' ? c.name : other(c) ? nameOf(other(c).id) : t('deletedPlayer'));
+  const statusOf = (id) => list.statuses[id];
   const isBlocked = (id) => list.blocked.includes(id);
 
   function noteText(m) {
@@ -180,7 +182,8 @@ export function createChat(onUnread) {
     if (view === 'chat') drawMessages(true);
   }
   const errorBox = () => h('p', { class: 'error chat-error', role: 'alert' }, error);
-  const chatFace = (c) => face(c.kind === 'group' ? { name: c.name } : other(c) ? personOf(other(c).id) : {}, 'chat-face');
+  const personFace = (id) => statusFace(personOf(id), statusOf(id), 'chat-face');
+  const chatFace = (c) => (c.kind === 'direct' && other(c) ? personFace(other(c).id) : face(c.kind === 'group' ? { name: c.name } : {}, 'chat-face'));
   const head = (name, ...extra) => h('header', { class: 'chat-head' },
     h('button', { class: 'chat-icon', 'data-k': 'back', 'aria-label': t('chatBack'), onclick: back }, icon('back')), h('div', { class: 'grow' }, name), extra);
 
@@ -194,6 +197,7 @@ export function createChat(onUnread) {
           h('span', { class: 'chat-side' }, c.last && h('span', { class: 'small' }, dayKey(c.last.created) === new Date().toDateString() ? clock(c.last.created) : fmt({ weekday: 'short' }, new Date(c.last.created))),
             c.unread > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatUnread')}: ${c.unread}` }, String(c.unread)))))))
         : h('p', { class: 'sub' }, t('chatNone')),
+      list.secure && h('p', { class: 'small sub wrap' }, t('voiceHttps'), ' ', h('a', { href: list.secure }, list.secure)),
       h('p', { class: 'small sub' }, t('chatWhoReads')));
   }
   function lastLine(c) {
@@ -213,7 +217,7 @@ export function createChat(onUnread) {
     return [head(h('h2', {}, t('chatNew'))), h('div', { class: 'chat-page' }, errorBox(),
       people.length ? h('ul', { class: 'chat-rows' }, people.map((p) => h('li', {}, h('button', {
         class: 'chat-row', onclick: () => act(async () => openChat((await api('POST', '/api/chats/direct', { player: p.id })).id)),
-      }, face(p, 'chat-face'), h('strong', { class: 'grow chat-cut' }, playerName(p)))))) : h('p', { class: 'notice' }, t('chatNobody')),
+      }, personFace(p.id), h('span', { class: 'grow' }, h('strong', { class: 'chat-cut' }, playerName(p)), statusLine(statusOf(p.id))))))) : h('p', { class: 'notice' }, t('chatNobody')),
       list.blocked.length > 0 && h('section', { class: 'stack' }, h('h2', {}, t('chatBlocked')), list.blocked.map((id) =>
         h('div', { class: 'row spread' }, nameOf(id), h('button', { class: 'btn small-btn', onclick: () => block(id, false) }, t('chatUnblock'))))))];
   }
@@ -257,7 +261,7 @@ export function createChat(onUnread) {
       boss && h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); act(() => api('PUT', url + '/name', { name: name.value })); } },
         h('label', { for: 'rename' }, t('chatGroupName')), h('div', { class: 'row' }, h('div', { class: 'grow' }, name), h('button', { class: 'btn' }, t('change')))),
       h('section', { class: 'stack' }, h('h2', {}, t('chatMembers')), h('ul', { class: 'chat-rows' }, c.members.map((m) =>
-        h('li', { class: 'chat-row' }, face(personOf(m.id), 'chat-face'), h('strong', { class: 'grow wrap' }, nameOf(m.id), m.id === c.ownerId && h('span', { class: 'sub' }, t('chatOwner'))),
+        h('li', { class: 'chat-row' }, personFace(m.id), h('span', { class: 'grow' }, h('strong', { class: 'wrap' }, nameOf(m.id), m.id === c.ownerId && h('span', { class: 'sub' }, t('chatOwner'))), statusLine(statusOf(m.id))),
           boss && m.id !== self.player && h('button', { class: 'btn danger small-btn', 'aria-label': `${t('chatTakeOut')}: ${nameOf(m.id)}`, onclick: async () => {
             if (await ask(t('chatTakeOutSure', { x: nameOf(m.id) }))) act(() => api('DELETE', `${url}/members/${m.id}`));
           } }, t('chatTakeOut')))))),
@@ -320,7 +324,7 @@ export function createChat(onUnread) {
     if (!open?.messages || !box) return;
     const { chat, messages, more } = open;
     mount(titleBox, h('strong', { class: 'chat-cut' }, title(chat)),
-      h('span', { class: 'small chat-cut' }, chat.kind === 'group' ? chat.members.map((m) => nameOf(m.id)).join(', ') : t('chatInfo')));
+      h('span', { class: 'small chat-cut' }, chat.kind === 'group' ? chat.members.map((m) => nameOf(m.id)).join(', ') : statusOf(other(chat)?.id) ? statusText(statusOf(other(chat).id)) : t('chatInfo')));
     const readBy = Math.min(...chat.members.filter((m) => m.id !== self.player).map((m) => m.readId));
     const key = JSON.stringify([messages, more, readBy, list.people, getLang()]);
     if (key === drawnKey) return;

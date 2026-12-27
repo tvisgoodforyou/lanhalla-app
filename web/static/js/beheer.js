@@ -7,11 +7,14 @@ import { backupsView, fromFile } from './backups.js';
 import { albumRules, createAlbum } from './album.js';
 import { matchLabel } from './toernooi.js';
 import { createTournaments } from './toernooi-beheer.js';
+import { onlyOn, partsView } from './parts.js';
 import { reportsView } from './meldingen.js';
 import { createFood } from './eten.js';
 import { gamesView } from './games.js';
+import { createPlace } from './kaart.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
+import { statusFace, statusLine } from './status.js';
 import { watchURL } from './streams.js';
 import { createWheel } from './wiel.js';
 
@@ -22,7 +25,7 @@ const adminCodes = new Map(); // the same for other admins
 const codes = new Map(); // codes made in this window: player id -> { code, qr }
 const wheel = createWheel('/api/admin/draws');
 const food = createFood('/api/admin/food');
-const ui = { home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' } }; // step 0 is the management page, or the main menu when there is no LAN party
+const ui = { group: 'lan', extra: 'wheel', home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' } }; // step 0 is the management page, or the main menu when there is no LAN party
 let draft = null; // what is typed in the wizard
 
 function chooseLang(l) {
@@ -156,8 +159,8 @@ function openWizard(step) {
   draft = {
     org: { name: S.org.name, lang: S.org.name ? S.org.lang : getLang(), brand: S.org.brand, accent: S.org.accent, plate: S.org.plate },
     edition: S.edition
-      ? { name: S.edition.name, from: S.edition.from, to: S.edition.to, place: S.edition.place }
-      : { name: 'LAN Party ' + today.getFullYear(), from: iso(today), to: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2)), place: '' },
+      ? { name: S.edition.name, from: S.edition.from, to: S.edition.to, place: S.edition.place, pin: S.edition.pin }
+      : { name: 'LAN Party ' + today.getFullYear(), from: iso(today), to: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2)), place: '', pin: null },
     theme: 'light',
   };
   ui.step = step;
@@ -253,12 +256,19 @@ function styleStep() {
   ];
 }
 
+// The box for the place keeps its map while the page is drawn again.
+let kept = null;
+function placeBox(edition) {
+  if (kept?.edition !== edition || kept.lang !== getLang()) kept = { edition, lang: getLang(), el: createPlace(edition, redrawPreview) };
+  return kept.el;
+}
+
 function dateStep() {
   const e = draft.edition;
   return [
     field('editionName', bound(e, 'name', { maxlength: '40', required: true })),
     h('div', { class: 'row even' }, field('from', bound(e, 'from', { type: 'date' })), field('to', bound(e, 'to', { type: 'date' }))),
-    field('location', bound(e, 'place', { maxlength: '80' })),
+    placeBox(e),
   ];
 }
 
@@ -351,8 +361,8 @@ function invites() {
       })),
       h('button', { class: 'btn', onclick: () => print() }, t('print'))],
     S.players.length === 0 ? h('p', { class: 'sub' }, t('noPlayers')) : h('ul', { class: 'plain-list panel' }, S.players.map((p) => h('li', {},
-      face(p, '', '/api/admin/players'), h('span', { class: 'grow' }, playerName(p)),
-      (p.photo || p.clan) && h('button', { class: 'btn small-btn', 'data-k': 'clear' + p.id, 'aria-label': `${t('clearProfile')}: ${p.name}`, onclick: () => clear(p) }, t('clearProfile')),
+      statusFace(p, S.statuses[p.id], '', '/api/admin/players'), h('span', { class: 'grow' }, playerName(p), S.statuses[p.id] && h('div', {}, statusLine(S.statuses[p.id]))),
+      (p.photo || p.clan || S.statuses[p.id]) && h('button', { class: 'btn small-btn', 'data-k': 'clear' + p.id, 'aria-label': `${t('clearProfile')}: ${p.name}`, onclick: () => clear(p) }, t('clearProfile')),
       S.owner && h('button', { class: 'btn small-btn', 'data-k': 'renew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
       S.owner && trash('del' + p.id, `${t('remove')}: ${p.name}`, () => remove(p))))));
 }
@@ -451,7 +461,7 @@ function homeView() {
   if (ui.home) {
     board = settingsBoard();
     drawSettings(true);
-    return h('main', { class: 'home' }, top, h('h1', { tabindex: '-1' }, t('settings')), errorBox(), h('div', { class: 'stack gap' }, settingsPanels()));
+    return h('main', { class: 'home' }, top, h('h1', { tabindex: '-1' }, t('settings')), errorBox(), board.settings);
   }
   const file = S.owner && fromFile(backupTools);
   const items = [
@@ -475,16 +485,56 @@ function homeView() {
 const album = createAlbum({ admin: true });
 let board = null; // the parts of the management page that are redrawn separately
 
-const VIEWS = [['matches', 'matches'], ['tournaments', 'tournaments'], ['players', 'players'], ['album', 'album'], ['wheel', 'navWheel'], ['show', 'navShow'], ['settings', 'settings']];
+const VIEWS = [['matches', 'matches'], ['tournaments', 'tournaments'], ['players', 'players'], ['album', 'album'], ['extras', 'extras'], ['show', 'navShow'], ['settings', 'settings']];
+
+// The tools on the page Extra's: [name of the part, title, what to show].
+const EXTRAS = [['wheel', 'tabWheel', () => wheel.el], ['food', 'tabFood', () => food.el]];
+const extras = () => onlyOn(S.org, EXTRAS);
+const views = () => onlyOn(S.org, VIEWS).filter(([id]) => id !== 'extras' || extras().length > 0);
+
+function refreshExtras() {
+  extras().forEach(([id]) => ({ wheel, food })[id].refresh());
+}
+
+function drawExtras() {
+  const list = extras();
+  if (!list.length) return;
+  const now = list.find(([id]) => id === ui.extra) || list[0];
+  const chooser = list.length > 1 && segmented(list.map(([id, title]) => [id, t(title)]), now[0], (id) => { ui.extra = id; drawExtras(); }, 'extra', t('extras'));
+  mount(board.extras, chooser, now[2]());
+}
 
 const box = (cls = 'stack') => h('section', { class: cls });
-const settingsBoard = () => ({ games: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
-const settingsPanels = () => [S.owner && [board.admins, board.outside], (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso, board.prefs, S.owner && board.backups];
+const settingsBoard = () => ({ settings: box('stack gap'), games: box('panel stack'), parts: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
+const line = (title, hint, key, label, onclick, cls = '') => h('section', { class: 'panel row spread' },
+  h('div', { class: 'grow' }, h('h2', {}, t(title)), h('div', { class: 'sub' }, t(hint))), h('button', { class: 'btn ' + cls, 'data-k': key, onclick }, t(label)));
+
+// The settings in groups: [name, title, panels]. A group without panels is not shown.
+const settingsGroups = () => {
+  const party = S.org.setupDone;
+  return [
+    ['lan', 'groupLan', [
+      party && line('editLan', 'editLanHint', 'edit', 'change', () => { openWizard(1); setError(''); render(); }, 'primary'),
+      party && board.games, board.parts,
+      party && S.owner && line('deleteLan', 'deleteLanHint', 'wipe', 'remove', deleteLan, 'danger')]],
+    ['access', 'groupAccess', [S.owner && board.admins, S.owner && board.outside, (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso]],
+    ['general', 'groupGeneral', [board.prefs, S.owner && board.backups,
+      party && line('guide', 'guideHint', 'guide', 'guideStart', guide),
+      party && S.owner && line('quit', 'quitHint', 'quit', 'quitYes', quit),
+      party && line('about', 'aboutHint', 'about', 'aboutOpen', openAbout)]],
+  ].map(([id, title, panels]) => [id, title, panels.filter(Boolean)]).filter(([, , panels]) => panels.length > 0);
+};
+
+function drawGroups() {
+  const list = settingsGroups();
+  const now = list.find(([id]) => id === ui.group) || list[0];
+  mount(board.settings, segmented(list.map(([id, title]) => [id, t(title)]), now[0], (id) => { ui.group = id; drawGroups(); }, 'group', t('settings')), now[2]);
+}
 
 function adminView() {
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
-    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), ...settingsBoard(), reports: box('stack chat-reports'), albumRules: box('panel stack'),
+    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), ...settingsBoard(), extras: box('stack gap'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
     tour: createTournaments({ get: () => S, act, ask, errorBox, clearError: () => setError(''), firstTime }),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
@@ -495,19 +545,9 @@ function adminView() {
     page('tournaments', 'tournaments', h('button', { class: 'btn primary', 'data-k': 'newtour', onclick: () => board.tour.open() }, icon('plus'), t('tourNew')), board.tour.list),
     page('players', 'players', null, board.players),
     page('album', 'album', null, h('div', { class: 'cols' }, album.el, board.albumRules)),
-    page('wheel', 'navWheel', null, h('div', { class: 'cols half' }, wheel.el, food.el)),
+    page('extras', 'extras', null, h('div', { class: 'narrow' }, board.extras)),
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
-    page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
-      h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
-      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), board.games, h('section', { class: 'panel row spread' },
-      h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
-      h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && h('section', { class: 'panel row spread' },
-      h('div', { class: 'grow' }, h('h2', {}, t('quit')), h('div', { class: 'sub' }, t('quitHint'))),
-      h('button', { class: 'btn', 'data-k': 'quit', onclick: quit }, t('quitYes'))), settingsPanels(), S.owner && h('section', { class: 'panel row spread' },
-      h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
-      h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove'))), h('section', { class: 'panel row spread' },
-      h('div', {}, h('h2', {}, t('about')), h('div', { class: 'sub' }, t('aboutHint'))),
-      h('button', { class: 'btn', 'data-k': 'about', onclick: openAbout }, t('aboutOpen')))))), board.form, board.tour.form);
+    page('settings', 'settings', null, h('div', { class: 'narrow' }, board.settings))), board.form, board.tour.form);
   drawBoard(true);
   return root;
 }
@@ -515,14 +555,14 @@ function adminView() {
 // The tour starts with what an organiser needs first. A page or a button that
 // is not there has no step.
 function guide() {
-  const nav = (id, text) => VIEWS.filter((v) => v[0] === id).map(([, title]) => ({ title, text, show: () => showView(id), at: `[data-k="nav${id}"]` }));
+  const nav = (id, text) => views().filter((v) => v[0] === id).map(([, title]) => ({ title, text, show: () => showView(id), at: `[data-k="nav${id}"]` }));
   startGuide([
     { title: 'guideHello', text: 'guideHelloAdmin', show: () => showView('matches') },
     ...nav('players', 'guidePlayers'),
     { title: 'newMatch', text: 'guideMatch', show: () => showView('matches'), at: '[data-k="new"]' },
     ...nav('matches', 'guideResults'),
     { title: 'announcement', text: 'guideAnn', show: () => showView('matches'), at: '[data-k="ann"]' },
-    ...nav('tournaments', 'guideTournaments'), ...nav('album', 'guideAlbumAdmin'), ...nav('wheel', 'guideDraws'), ...nav('show', 'guideShow'),
+    ...nav('tournaments', 'guideTournaments'), ...nav('album', 'guideAlbumAdmin'), ...nav('extras', 'guideDraws'), ...nav('show', 'guideShow'),
     { title: 'bigScreen', text: 'guideScreen', at: '[data-k="screen"]' },
     ...nav('settings', 'guideSettings'),
   ], () => showView('matches'));
@@ -547,14 +587,18 @@ let ssoKey = '';
 function drawBoard(all) {
   drawSettings(all);
   if (!board.side) return; // the settings in the main menu
+  if (!views().some(([id]) => id === ui.view)) return showView('settings'); // it was just turned off
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
-    h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports))))),
+    h('div', { class: 'nav' }, views().map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports))))),
     h('div', { class: 'nav foot' },
       h('a', { 'data-k': 'screen', href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener', title: t('bigScreen'), 'aria-label': t('bigScreen') }, icon('screen'), h('span', {}, t('bigScreen'))),
+      S.owner && h('button', { 'data-k': 'stop', title: t('quit'), 'aria-label': t('quit'), onclick: quit }, icon('power'), h('span', {}, t('quit'))),
       h('button', { 'data-k': 'logout', title: t('logout'), 'aria-label': t('logout'), onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
   mount(board.reports, reportsView(S.reports, act, ask));
   board.reports.hidden = !S.reports.length;
-  if (all) [wheel, food].forEach((x) => { x.draw(); x.refresh(); });
+  if (all) [wheel, food].forEach((x) => x.draw());
+  if (all) refreshExtras();
+  drawExtras();
   mount(board.matches, matchesView());
   board.tour.draw();
   mount(board.ladder, ladderView());
@@ -581,6 +625,8 @@ function drawBoard(all) {
 }
 
 function drawSettings(all) {
+  drawGroups();
+  mount(board.parts, partsView(S.org, act));
   const bk = JSON.stringify([S.backups, getLang()]);
   if (S.owner && (all || bk !== backupsKey)) {
     const open = board.backups.querySelector('details')?.open;
@@ -878,7 +924,7 @@ if (given) {
   ui.byCode = true;
 }
 ui.sso = ssoResult();
-if (ui.sso) ui.view = 'settings';
+if (ui.sso) Object.assign(ui, { view: 'settings', group: 'access' });
 try {
   await load();
   if (!S) ui.error = ssoText(ui.sso);
@@ -889,5 +935,5 @@ try {
 live(() => {
   if (ui.stopped) return location.reload(); // Lanhalla was started again
   if (status) refresh();
-  if (S?.edition) [wheel, food].forEach((x) => x.refresh());
+  if (S?.edition) refreshExtras();
 });

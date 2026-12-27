@@ -159,6 +159,9 @@ func sessionHash(r *http.Request) string {
 // pushInfo tells the page of a player what is possible and what is on. url is
 // the address where it works, for someone who is on the local address now.
 func (a *App) pushInfo(r *http.Request) (map[string]any, error) {
+	if o, err := a.store.org(); err != nil || o.off("push") {
+		return nil, err
+	}
 	out := map[string]any{"url": a.outsideURL(), "on": nil}
 	if !isOutside(r) {
 		return out, nil
@@ -283,7 +286,14 @@ func (a *App) pushTo(s pushSub, text, open string, life time.Duration) error {
 // pushAll sends one text to all devices of some players that asked for this
 // kind: direct, groups, matches or news. No players means everyone.
 func (a *App) pushAll(kind string, players []int64, text, open string, life time.Duration) {
+	if o, err := a.store.org(); err != nil || o.off("push") {
+		return
+	}
 	where, args := "d."+kind+" = 1", []any{}
+	if kind != "matches" { // someone who chose not to be disturbed still wants to play
+		where += ` AND NOT EXISTS (SELECT 1 FROM players p WHERE p.id = s.player_id AND p.status IN ('busy','sleeping') AND (p.status_until = '' OR p.status_until > ?))`
+		args = append(args, now())
+	}
 	if players != nil {
 		if len(players) == 0 {
 			return

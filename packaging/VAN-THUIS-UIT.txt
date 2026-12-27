@@ -57,6 +57,14 @@ bewaart geen naam of e-mailadres van dat account.
 Verander je later van webadres? Pas dan bij Google en Discord ook het
 redirect-adres aan.
 
+Extra: spraakberichten en meldingen
+Via dit adres kunnen spelers ook spraakberichten opnemen, en meldingen
+krijgen op een vergrendelde gsm. Ze zetten die zelf aan bij Profiel.
+- iPhone of iPad: zet Lanhalla eerst op het beginscherm (Safari > Deel).
+- In een melding staat nooit wie schreef of wat. Google, Apple, Mozilla of
+  Microsoft bezorgt ze, en ziet wel dat en wanneer er een komt.
+- De pc met Lanhalla heeft er internet voor nodig.
+
 Na de lanparty: klik op Uitzetten. Dan is er van buitenaf niets meer
 bereikbaar.
 
@@ -119,6 +127,14 @@ Google or Discord sees who logs in to your LAN party, and when. Lanhalla
 does not keep the name or e-mail address of that account.
 New web address later? Then also change the redirect address at Google and
 Discord.
+
+Extra: voice messages and notifications
+Through this address players can also record voice messages, and get
+notifications on a locked phone. They turn those on under Profile.
+- iPhone or iPad: first add Lanhalla to the Home Screen (Safari > Share).
+- A notification never says who wrote or what. Google, Apple, Mozilla or
+  Microsoft delivers it, and does see that and when there is one.
+- The PC that runs Lanhalla needs internet for this.
 
 After the LAN party: press Turn off. Nothing can be reached from outside
 any more.

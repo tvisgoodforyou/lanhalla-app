@@ -234,6 +234,33 @@ func TestPushChat(t *testing.T) {
 	s.wait(0)
 }
 
+func TestPushQuietAndOff(t *testing.T) {
+	a, s, admin, ids, p := pushParty(t)
+	s.signUp(p[0], "noor", nil)
+	s.signUp(p[1], "tank", nil)
+	news := func(want int, text string) {
+		t.Helper()
+		admin.call(200, "PUT", "/api/admin/announcement", m{"text": text})
+		s.wait(want)
+	}
+	p[0].call(200, "PUT", "/api/me/status", m{"kind": "sleeping", "note": "", "minutes": 30})
+	news(1, "een")
+	a.pushAll("matches", []int64{int64(ids[0])}, "pushMatch", "now", time.Minute)
+	s.wait(1)
+	if _, err := a.store.db.Exec("UPDATE players SET status_until = '2020-01-01T00:00:00.000Z'"); err != nil {
+		t.Fatal(err)
+	}
+	news(2, "twee")
+	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{"push"}})
+	news(0, "drie")
+	p[0].call(403, "POST", "/api/push/test", m{})
+	if x := p[0].call(200, "GET", "/api/me", nil)["push"]; x != nil {
+		t.Errorf("the page still gets %v", x)
+	}
+	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{}})
+	news(2, "vier") // the devices were kept
+}
+
 func TestPushMatchesAndNews(t *testing.T) {
 	a, s, admin, ids, p := pushParty(t)
 	s.signUp(p[0], "noor", nil)
