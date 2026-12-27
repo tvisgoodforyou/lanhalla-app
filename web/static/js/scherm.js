@@ -1,4 +1,5 @@
-import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, live, loadTexts, logo, mount, playerName, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
+import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, icon, live, loadTexts, logo, mount, playerName, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
+import { awardName, winnerNames } from './awards.js';
 import { startSlides } from './dias.js';
 import { teamList, spinningWheel } from './wiel.js';
 import { bracket, champion, groupTable } from './toernooi.js';
@@ -8,6 +9,7 @@ const token = location.hash.slice(1);
 let online = true;
 let data = null;
 let seen = -1; // the last draw that was shown; -1 until the first answer
+let seenAward = null; // when the last award was shown; null until the first answer
 let page = 0; // the left half takes turns: the ladder, then each tournament
 
 async function refresh() {
@@ -17,6 +19,9 @@ async function refresh() {
     const id = data.draw?.id || 0;
     if (seen >= 0 && id > seen) showDraw(data.draw);
     seen = Math.max(seen, id);
+    const shown = data.award?.shown || '';
+    if (seenAward !== null && shown > seenAward) showAward(data.award);
+    seenAward = shown;
   } catch (e) {
     if (e.status === 401) {
       data = null;
@@ -100,6 +105,20 @@ function showDraw(d) {
     box.append(h('p', {}, t('lotsReady')));
   }
   setTimeout(() => box.remove(), wait);
+}
+
+// showAward keeps everyone waiting for a moment before the winner appears.
+function showAward(x) {
+  cover?.remove();
+  const result = h('div', { class: 'cover-result' }, '…');
+  const box = h('div', { class: 'cover award-cover', role: 'status' }, icon('awards'), h('h1', {}, awardName(x)), result);
+  cover = box;
+  document.body.append(box);
+  setTimeout(() => {
+    result.textContent = winnerNames(x);
+    box.classList.add('won');
+  }, 4000);
+  setTimeout(() => box.remove(), 30000);
 }
 
 applyTheme();

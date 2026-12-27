@@ -3,6 +3,7 @@ import {
   playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { aboutView } from './about.js';
+import { createHonours } from './awards.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
@@ -24,7 +25,7 @@ const chat = createChat((unread) => { ui.unread = unread; drawUnread(); });
 // A photo that is open is one step for the back button of the phone.
 const album = createAlbum({ openStep: () => history.pushState({ photo: true }, ''), closeStep: () => history.back() });
 
-const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food') });
+const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food'), awards: createHonours() });
 let tools = newTools();
 
 function chooseLang(l) {
@@ -155,7 +156,7 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['awards', 'tabAwards', 'awardsHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -182,7 +183,7 @@ function albumView() {
 }
 
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', awards: 'guideAwards', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
@@ -197,7 +198,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, awards: () => tools.awards.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
@@ -228,6 +229,7 @@ function nowView() {
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
     data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
+    awardsCard(),
     data.tournaments.filter((x) => !x.finished).map((x) => h('section', {}, h('h2', {}, x.name),
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
       h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
@@ -237,6 +239,14 @@ function nowView() {
         h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),
     data.streams.length > 0 && h('section', { class: 'gap' }, h('h2', {}, t(data.streams.length > 1 ? 'streams' : 'stream')), streamList(data.streams)),
   ];
+}
+
+// awardsCard calls for a vote, and later for a look at the winners.
+function awardsCard() {
+  const { state, todo, shown } = data.awards || {};
+  const [title, text, button] = state === 'voting' && todo > 0 ? ['awardNow', t('awardTodo', { n: todo }), 'awardGo'] : state === 'closed' && shown > 0 ? ['awardWinners', '', 'awardSee'] : [];
+  return title && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t(title)), text && h('div', { class: 'sub' }, text)),
+    h('button', { class: 'btn primary', 'data-k': 'awards', onclick: () => openMore('awards') }, t(button)));
 }
 
 function matchCard(m) {

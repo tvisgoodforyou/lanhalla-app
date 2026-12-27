@@ -44,3 +44,17 @@ textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--edge); borde
 .cover-result { min-height: 11rem; font-size: 9rem; line-height: 1.2; font-weight: 800; color: var(--tint); overflow-wrap: anywhere; }
 .cover .teams { width: 100%; max-width: 170rem; grid-template-columns: repeat(auto-fit, minmax(34rem, 1fr)); gap: 2.4rem; text-align: left; }
 .cover .team { padding: 2.4rem 3rem; border-radius: 2rem; background: var(--card); font-size: 3.8rem; line-height: 1.35; font-weight: 600; }
+
+/* Awards and the Wall of Shame */
+.award-winner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.award-winner strong { color: var(--tint); font-size: 18px; }
+.shame li { align-items: flex-start; }
+.chip.laugh { min-height: 36px; min-width: 52px; padding: 2px 12px; justify-content: center; }
+.award-cover .icon { width: 20rem; height: 20rem; color: var(--tint); }
+.award-cover .cover-result { max-width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .award-cover:not(.won) .icon { animation: award-wait 1s ease-in-out infinite alternate; }
+  .award-cover.won .cover-result { animation: award-won .5s cubic-bezier(.2, 1.6, .4, 1); }
+}
+@keyframes award-wait { to { transform: scale(1.12); } }
+@keyframes award-won { from { transform: scale(.4); opacity: 0; } }

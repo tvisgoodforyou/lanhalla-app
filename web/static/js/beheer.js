@@ -3,6 +3,7 @@ import {
   mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
 import { aboutView } from './about.js';
+import { createAwards } from './awards.js';
 import { backupsView, fromFile } from './backups.js';
 import { albumRules, createAlbum } from './album.js';
 import { matchLabel } from './toernooi.js';
@@ -11,6 +12,7 @@ import { reportsView } from './meldingen.js';
 import { createFood } from './eten.js';
 import { gamesView } from './games.js';
 import { firstGuide, startGuide } from './rondleiding.js';
+import { createShame } from './shame.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
 import { watchURL } from './streams.js';
 import { createWheel } from './wiel.js';
@@ -22,6 +24,8 @@ const adminCodes = new Map(); // the same for other admins
 const codes = new Map(); // codes made in this window: player id -> { code, qr }
 const wheel = createWheel('/api/admin/draws');
 const food = createFood('/api/admin/food');
+const awards = createAwards('/api/admin/awards');
+const shame = createShame('/api/admin/shame');
 const ui = { home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' } }; // step 0 is the management page, or the main menu when there is no LAN party
 let draft = null; // what is typed in the wizard
 
@@ -495,7 +499,7 @@ function adminView() {
     page('tournaments', 'tournaments', h('button', { class: 'btn primary', 'data-k': 'newtour', onclick: () => board.tour.open() }, icon('plus'), t('tourNew')), board.tour.list),
     page('players', 'players', null, board.players),
     page('album', 'album', null, h('div', { class: 'cols' }, album.el, board.albumRules)),
-    page('wheel', 'navWheel', null, h('div', { class: 'cols half' }, wheel.el, food.el)),
+    page('wheel', 'navWheel', null, h('div', { class: 'cols half' }, wheel.el, food.el, awards.el, shame.el)),
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
@@ -554,7 +558,7 @@ function drawBoard(all) {
       h('button', { 'data-k': 'logout', title: t('logout'), 'aria-label': t('logout'), onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
   mount(board.reports, reportsView(S.reports, act, ask));
   board.reports.hidden = !S.reports.length;
-  if (all) [wheel, food].forEach((x) => { x.draw(); x.refresh(); });
+  if (all) [wheel, food, awards, shame].forEach((x) => { x.draw(); x.refresh(); });
   mount(board.matches, matchesView());
   board.tour.draw();
   mount(board.ladder, ladderView());
@@ -888,5 +892,5 @@ try {
 live(() => {
   if (ui.stopped) return location.reload(); // Lanhalla was started again
   if (status) refresh();
-  if (S?.edition) [wheel, food].forEach((x) => x.refresh());
+  if (S?.edition) [wheel, food, awards, shame].forEach((x) => x.refresh());
 });
