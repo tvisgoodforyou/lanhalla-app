@@ -110,7 +110,7 @@ func (a *App) changeStream(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (a *App) deleteStream(w http.ResponseWriter, r *http.Request) error {
-	return a.oneStream(w, r, "DELETE FROM streams WHERE id = ?")
+	return a.oneStream(w, r, "DELETE FROM streams WHERE edition_id = (SELECT id FROM editions WHERE active = 1) AND id = ?")
 }
 
 func (a *App) oneStream(w http.ResponseWriter, r *http.Request, q string, args ...any) error {

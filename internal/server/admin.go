@@ -116,9 +116,18 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	if out["players"], err = a.store.players(false); err != nil {
+	players, absent := []player{}, []player{}
+	if e := out["edition"].(*edition); e != nil {
+		if players, err = a.store.participants(e.ID); err != nil {
+			return err
+		}
+		if absent, err = a.store.absent(e.ID); err != nil {
+			return err
+		}
+	} else if players, err = a.store.players(false); err != nil {
 		return err
 	}
+	out["players"], out["absent"] = players, absent
 	var token string
 	if err := a.store.db.QueryRow("SELECT screen_token FROM org").Scan(&token); err != nil {
 		return err
@@ -202,36 +211,30 @@ func (a *App) deleteLogo(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (a *App) saveEdition(w http.ResponseWriter, r *http.Request) error {
-	var in struct {
-		Name  string `json:"name"`
-		From  string `json:"from"`
-		To    string `json:"to"`
-		Place string `json:"place"`
-	}
+	var in editionInput
 	if err := readJSON(w, r, &in); err != nil {
 		return err
 	}
-	name, err := cleanText(in.Name, 40, true)
-	if err != nil {
+	if err := in.clean(); err != nil {
 		return err
 	}
-	place, err := cleanText(in.Place, 80, false)
-	if err != nil {
-		return err
-	}
-	from, err1 := time.Parse(time.DateOnly, in.From)
-	to, err2 := time.Parse(time.DateOnly, in.To)
-	if err1 != nil || err2 != nil || to.Before(from) {
-		return bad("bad_dates")
-	}
-	err = a.store.tx(func(tx *sql.Tx) error {
-		res, err := tx.Exec("UPDATE editions SET name = ?, date_from = ?, date_to = ?, place = ? WHERE active = 1", name, in.From, in.To, place)
-		if err != nil {
+	err := a.store.tx(func(tx *sql.Tx) error {
+		var id int64
+		err := tx.QueryRow("SELECT id FROM editions WHERE active = 1").Scan(&id)
+		if err != nil && err != sql.ErrNoRows {
 			return err
 		}
-		if n, _ := res.RowsAffected(); n == 0 {
-			_, err = tx.Exec("INSERT INTO editions (name, date_from, date_to, place) VALUES (?,?,?,?)", name, in.From, in.To, place)
+		if err := editionNameFree(tx, id, in.Name); err != nil {
+			return err
 		}
+		if id != 0 {
+			_, err = tx.Exec("UPDATE editions SET name = ?, date_from = ?, date_to = ?, place = ? WHERE id = ?", in.Name, in.From, in.To, in.Place, id)
+			return err
+		}
+		if _, err := tx.Exec("INSERT INTO editions (name, date_from, date_to, place) VALUES (?,?,?,?)", in.Name, in.From, in.To, in.Place); err != nil {
+			return err
+		}
+		_, err = tx.Exec("INSERT INTO edition_players SELECT e.id, p.id FROM editions e, players p WHERE e.active = 1 AND p.deleted = 0")
 		return err
 	})
 	if err != nil {
@@ -346,8 +349,10 @@ func (a *App) addPlayer(w http.ResponseWriter, r *http.Request) error {
 		if err != nil {
 			return err
 		}
-		id, err = res.LastInsertId()
-		return err
+		if id, err = res.LastInsertId(); err != nil {
+			return err
+		}
+		return joinEdition(tx, id)
 	})
 	if err != nil {
 		return err
@@ -450,7 +455,7 @@ func (a *App) addMatch(w http.ResponseWriter, r *http.Request) error {
 					return bad("bad_sides")
 				}
 				seen[pid] = true
-				res, err := tx.Exec("INSERT INTO match_players (match_id, player_id, side) SELECT ?, id, ? FROM players WHERE id = ? AND deleted = 0", id, side, pid)
+				res, err := tx.Exec("INSERT INTO match_players (match_id, player_id, side) SELECT ?, p.id, ? FROM players p JOIN edition_players ep ON ep.player_id = p.id WHERE p.id = ? AND p.deleted = 0 AND ep.edition_id = ?", id, side, pid, e.ID)
 				if err != nil {
 					return err
 				}

@@ -94,12 +94,12 @@ func (a *App) party() (map[string]any, []match, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	players, err := a.store.players(false)
-	if err != nil {
-		return nil, nil, err
-	}
 	games, matches, streams, food, tournaments := []game{}, []match{}, []stream{}, []openRound{}, []tournamentView{}
+	players := []player{}
 	if e != nil {
+		if players, err = a.store.participants(e.ID); err != nil {
+			return nil, nil, err
+		}
 		if games, err = a.store.games(e.ID); err != nil {
 			return nil, nil, err
 		}
@@ -213,6 +213,9 @@ func (s *Store) deletePlayer(id int64) error {
 		if err := deleteToolsOf(tx, id); err != nil {
 			return err
 		}
+		if _, err := tx.Exec("DELETE FROM edition_players WHERE player_id = ?", id); err != nil {
+			return err
+		}
 		if err := leaveTournaments(tx, id); err != nil {
 			return err
 		}
@@ -235,7 +238,7 @@ func (a *App) ownMatch(w http.ResponseWriter, r *http.Request, p *player, change
 	err = a.store.tx(func(tx *sql.Tx) error {
 		var side, status, reportedBy string
 		err := tx.QueryRow(`SELECT mp.side, m.status, m.reported_by FROM matches m JOIN match_players mp ON mp.match_id = m.id
-			WHERE m.id = ? AND mp.player_id = ?`, id, p.ID).Scan(&side, &status, &reportedBy)
+			JOIN editions e ON e.id = m.edition_id WHERE m.id = ? AND mp.player_id = ? AND e.active = 1`, id, p.ID).Scan(&side, &status, &reportedBy)
 		if err == sql.ErrNoRows {
 			return errNotFound // also when the match exists but belongs to others
 		}

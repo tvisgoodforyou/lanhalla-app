@@ -227,6 +227,9 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/login", a.local(a.adminLogin))
 	// Only the main organiser: on the server PC, with the password.
 	mux.HandleFunc("DELETE /api/admin/party", a.owner(a.deleteParty))
+	mux.HandleFunc("POST /api/admin/editions", a.owner(a.newEdition))
+	mux.HandleFunc("DELETE /api/admin/editions/{id}", a.owner(a.deleteEdition))
+	mux.HandleFunc("PUT /api/admin/players/{id}/takes-part", a.admin(a.takePart))
 	mux.HandleFunc("POST /api/admin/quit", a.owner(a.quitNow))
 	mux.HandleFunc("POST /api/admin/players/{id}/code", a.owner(a.renewCode))
 	mux.HandleFunc("DELETE /api/admin/players/{id}", a.owner(a.removePlayer))
