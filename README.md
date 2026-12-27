@@ -21,6 +21,14 @@ Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\
 
 To stop, use *Stop Lanhalla* in the settings or close the black window; closing the browser does not stop it. To update, stop Lanhalla and unzip the new version. Your data stays.
 
+For the place you can type anything, search for a town or address, or tap on a map. Searching and the map need internet and use [OpenStreetMap](https://www.openstreetmap.org/copyright), which is free and needs no key. To use another server, or to switch this off, put a file `map.json` in the data folder and start Lanhalla again. An empty address switches that part off:
+
+```
+{"search": "https://nominatim.openstreetmap.org", "tiles": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"}
+```
+
+The rules of these services: [searching](https://operations.osmfoundation.org/policies/nominatim/) and [the map](https://operations.osmfoundation.org/policies/tiles/).
+
 To erase a whole LAN party, with all players, chats and photos, open **Settings** in the management page. This cannot be undone.
 
 Lanhalla makes a backup every half hour when something has changed, in `%LOCALAPPDATA%\Lanhalla\backups`. In **Settings** you can also choose a USB stick for it, make one yourself, and put one back.

@@ -51,7 +51,7 @@ export function createTournaments({ get, act, ask, errorBox, clearError, firstTi
   function open() {
     const S = get();
     d = {
-      name: t('tourName'), gameId: S.games[0]?.id, on: new Set(S.players.map((p) => p.id)), team: new Map(), size: 2,
+      name: t('tourName'), gameId: S.games.find((g) => !g.hidden)?.id, on: new Set(S.players.map((p) => p.id)), team: new Map(), size: 2,
       groups: null, bestOfGroup: 1, bestOf: 3, third: true, startsAt: firstTime(), minutes: 30, more: false,
     };
     drawTeams();
@@ -104,10 +104,11 @@ export function createTournaments({ get, act, ask, errorBox, clearError, firstTi
     const S = get();
     if (!d) return;
     const close = h('button', { class: 'btn', type: 'button', onclick: () => form.close() }, t('cancel'));
-    if (!S.games.length || S.players.length < 2) {
-      return mount(form, h('div', { class: 'stack gap' }, h('h2', {}, t('tourNew')), h('p', {}, S.games.length ? t('qInvite') : t('qGames')), close));
+    const games = S.games.filter((g) => !g.hidden);
+    if (!games.length || S.players.length < 2) {
+      return mount(form, h('div', { class: 'stack gap' }, h('h2', {}, t('tourNew')), h('p', {}, games.length ? t('qInvite') : t('qGames')), close));
     }
-    if (!S.games.some((g) => g.id === d.gameId)) d.gameId = S.games[0].id;
+    if (!games.some((g) => g.id === d.gameId)) d.gameId = games[0].id;
     for (const id of d.on) if (!S.players.some((p) => p.id === id)) d.on.delete(id);
 
     const chosen = teams();
@@ -130,7 +131,7 @@ export function createTournaments({ get, act, ask, errorBox, clearError, firstTi
     } },
     h('h2', {}, t('tourNew')),
     h('div', { class: 'row even' }, field('tourNameLabel', text('name', { maxlength: '40', required: true, autocomplete: 'off' })),
-      field('game', choose('game', d.gameId, S.games.map((g) => [g.id, `${g.name} (${t(g.mode)})`]), (v) => { d.gameId = v; drawTeams(); }))),
+      field('game', choose('game', d.gameId, games.map((g) => [g.id, `${g.name} (${t(g.mode)})`]), (v) => { d.gameId = v; drawTeams(); }))),
     playerPick(),
     h('div', { class: 'row even' }, field('tourFormat', choose('groups', groups, formats, (v) => { d.groups = v; })), field('when', text('startsAt', { type: 'datetime-local', required: true }))),
     h('details', { class: 'tour-more', open: d.more, ontoggle: (e) => { d.more = e.target.open; } }, h('summary', {}, t('tourMore')), h('div', { class: 'stack' },

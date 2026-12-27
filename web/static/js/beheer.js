@@ -9,6 +9,7 @@ import { matchLabel } from './toernooi.js';
 import { createTournaments } from './toernooi-beheer.js';
 import { reportsView } from './meldingen.js';
 import { createFood } from './eten.js';
+import { gamesView } from './games.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
 import { createPlace } from './kaart.js';
@@ -24,8 +25,6 @@ const wheel = createWheel('/api/admin/draws');
 const food = createFood('/api/admin/food');
 const ui = { home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' } }; // step 0 is the management page, or the main menu when there is no LAN party
 let draft = null; // what is typed in the wizard
-
-const IDEAS = [['Rocket League', 'solo'], ['Counter-Strike 2', 'team'], ['Age of Empires II', 'team'], ['EA Sports FC', 'solo'], ['Mario Kart', 'solo']];
 
 function chooseLang(l) {
   store('lang', l);
@@ -155,18 +154,11 @@ const QUESTIONS = ['qStyle', 'qDate', 'qGames', 'qInvite'];
 function openWizard(step) {
   const today = new Date();
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const known = S.edition ? S.games : [];
   draft = {
     org: { name: S.org.name, lang: S.org.name ? S.org.lang : getLang(), brand: S.org.brand, accent: S.org.accent, plate: S.org.plate },
     edition: S.edition
       ? { name: S.edition.name, from: S.edition.from, to: S.edition.to, place: S.edition.place, pin: S.edition.pin }
       : { name: 'LAN Party ' + today.getFullYear(), from: iso(today), to: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2)), place: '', pin: null },
-    games: [
-      ...known.map((g) => ({ ...g, on: true })),
-      ...IDEAS.filter(([n]) => !known.some((g) => g.name.toLowerCase() === n.toLowerCase())).map(([name, mode]) => ({ id: 0, name, mode, on: false })),
-    ],
-    newGame: '',
-    newMode: 'solo',
     theme: 'light',
   };
   ui.step = step;
@@ -175,12 +167,6 @@ function openWizard(step) {
 async function saveStep() {
   if (ui.step === 1) return act(() => api('PUT', '/api/admin/org', draft.org));
   if (ui.step === 2) return act(() => api('PUT', '/api/admin/edition', draft.edition));
-  if (ui.step === 3) {
-    const games = draft.games.filter((g) => g.on).map(({ id, name, mode }) => ({ id, name, mode }));
-    const ok = await act(() => api('PUT', '/api/admin/games', { games }));
-    if (ok) openWizard(3); // new games now have an ID
-    return ok;
-  }
   return true;
 }
 
@@ -284,31 +270,8 @@ function dateStep() {
   ];
 }
 
-function gamesStep() {
-  const used = new Set(S.matches.map((m) => m.gameId));
-  const add = (e) => {
-    e.preventDefault();
-    const name = draft.newGame.trim();
-    if (!name) return;
-    if (draft.games.some((g) => g.name.toLowerCase() === name.toLowerCase())) return setError(t('err_name_taken'));
-    draft.games.push({ id: 0, name, mode: draft.newMode, on: true });
-    draft.newGame = '';
-    setError('');
-    render();
-  };
-  const modes = () => [h('option', { value: 'solo' }, t('solo')), h('option', { value: 'team' }, t('team'))];
-  return [
-    h('div', { class: 'games' }, draft.games.map((g, i) => h('button', {
-      class: 'game', 'data-k': 'g' + i, 'aria-pressed': String(g.on), disabled: used.has(g.id),
-      onclick: () => { g.on = !g.on; render(); },
-    }, h('strong', {}, g.name), h('span', {}, t(g.mode))))),
-    used.size > 0 && h('div', { class: 'sub' }, t('gameUsedHint')),
-    h('form', { class: 'row end', onsubmit: add },
-      field('addGame', h('input', { id: 'f-new', 'data-k': 'f-new', maxlength: '32', value: draft.newGame, oninput: (e) => { draft.newGame = e.target.value; } })),
-      field('mode', h('select', { id: 'f-mode', value: draft.newMode, onchange: (e) => { draft.newMode = e.target.value; } }, modes())),
-      h('button', { class: 'btn' }, t('add'))),
-  ];
-}
+const gamesTools = () => ({ S, act, ask, errorBox, clearError: () => setError('') });
+const gamesStep = () => gamesView(gamesTools(), true);
 
 function inviteStep() {
   return [h('p', {}, t('inviteHow')), addressPicker(), invites()];
@@ -325,7 +288,7 @@ function preview() {
     segmented([['light', t('themeLight')], ['dark', t('themeDark')]], draft.theme, (v) => { draft.theme = v; redrawPreview(); }, 'pv', t('view')),
     h('div', { class: 'mini-phone', 'data-theme': draft.theme, style: vars },
       h('div', { class: 'mini-head' }, logo(o), h('div', {}, o.name), h('div', { class: 'mini-title' }, e.name), h('div', {}, dateRange(e.from, e.to), h('br'), e.place)),
-      h('div', { class: 'mini-body' }, h('div', { class: 'mini-card' }, t('matchLive')), draft.games.filter((g) => g.on).slice(0, 4).map((g) => h('div', { class: 'mini-line' }, g.name)))),
+      h('div', { class: 'mini-body' }, h('div', { class: 'mini-card' }, t('matchLive')), S.games.filter((g) => !g.hidden).slice(0, 4).map((g) => h('div', { class: 'mini-line' }, g.name)))),
     h('div', { class: 'stack' }, h('div', {}, t('bigScreen')), h('div', { class: 'mini-screen', style: vars },
       h('div', { class: 'row' }, logo(o), h('strong', {}, t('tabLadder'))),
       h('div', { class: 'mini-row first' }, h('span', {}, '1. Noor'), h('span', {}, '12')), h('div', { class: 'mini-row' }, h('span', {}, '2. Tank'), h('span', {}, '9')))),
@@ -523,7 +486,7 @@ let board = null; // the parts of the management page that are redrawn separatel
 const VIEWS = [['matches', 'matches'], ['tournaments', 'tournaments'], ['players', 'players'], ['album', 'album'], ['wheel', 'navWheel'], ['show', 'navShow'], ['settings', 'settings']];
 
 const box = (cls = 'stack') => h('section', { class: cls });
-const settingsBoard = () => ({ prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
+const settingsBoard = () => ({ games: box('panel stack'), prefs: box('panel stack'), admins: box('panel stack'), outside: box('panel stack'), sso: box('panel stack'), backups: box('panel stack') });
 const settingsPanels = () => [S.owner && [board.admins, board.outside], (S.owner || Object.keys(S.sso || {}).length > 0) && board.sso, board.prefs, S.owner && board.backups];
 
 function adminView() {
@@ -544,7 +507,7 @@ function adminView() {
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
-      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), h('section', { class: 'panel row spread' },
+      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), board.games, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('guide')), h('div', { class: 'sub' }, t('guideHint'))),
       h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart'))), S.owner && h('section', { class: 'panel row spread' },
       h('div', { class: 'grow' }, h('h2', {}, t('quit')), h('div', { class: 'sub' }, t('quitHint'))),
@@ -584,6 +547,7 @@ function showView(id) {
 // drawBoard refreshes the lists. The forms are only rebuilt when their choices
 // change, so a refresh never wipes out what someone is typing.
 let formKey = '';
+let gamesKey = '';
 let playersKey = '';
 let adminsKey = '';
 let backupsKey = '';
@@ -607,6 +571,9 @@ function drawBoard(all) {
   mount(board.streams, streamsView());
   mount(board.obs, obsView());
   mount(board.screen, screenView());
+  const gk = JSON.stringify([S.games, S.matches.map((m) => m.gameId), S.tournaments.map((x) => x.gameId), getLang()]);
+  if (all || gk !== gamesKey) mount(board.games, h('h2', {}, t('games')), gamesView(gamesTools(), false));
+  gamesKey = gk;
   const fk = JSON.stringify([S.games, S.players, getLang()]);
   if (all || fk !== formKey) mount(board.form, matchForm());
   formKey = fk;
@@ -711,8 +678,9 @@ function firstTime() {
 }
 
 function matchForm() {
-  if (!S.games.length || S.players.length < 2) return h('form', { method: 'dialog', class: 'stack gap' }, h('h2', {}, t('newMatch')), h('p', {}, S.games.length ? t('qInvite') : t('qGames')), h('button', { class: 'btn' }, t('close')));
-  const game = h('select', { id: 'm-game', onchange: () => drawSides() }, S.games.map((g) => h('option', { value: String(g.id) }, `${g.name} (${t(g.mode)})`)));
+  const games = S.games.filter((g) => !g.hidden);
+  if (!games.length || S.players.length < 2) return h('form', { method: 'dialog', class: 'stack gap' }, h('h2', {}, t('newMatch')), h('p', {}, games.length ? t('qInvite') : t('qGames')), h('button', { class: 'btn' }, t('close')));
+  const game = h('select', { id: 'm-game', onchange: () => drawSides() }, games.map((g) => h('option', { value: String(g.id) }, `${g.name} (${t(g.mode)})`)));
   const best = h('select', { id: 'm-best', value: '3' }, [1, 3, 5, 7].map((n) => h('option', { value: String(n) }, t('bestOf', { n }))));
   const when = h('input', { id: 'm-when', type: 'datetime-local', required: true, value: firstTime() });
   const sides = h('div', { class: 'row even top-align' });
