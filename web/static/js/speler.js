@@ -1,5 +1,5 @@
 import {
-  api, applyBrand, applyTheme, clock, dateRange, dayOf, errorText, face, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
+  api, applyBrand, applyTheme, clock, colorPicker, dateRange, dayOf, errorText, face, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
   playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { createAlbum } from './album.js';
@@ -32,7 +32,7 @@ function chooseLang(l) {
 }
 
 function useOrg(org) {
-  applyBrand(org);
+  applyBrand(org, true);
   setLang(store('lang') || org.lang);
   document.title = org.name ? `${org.name} · Lanhalla` : 'Lanhalla';
 }
@@ -306,6 +306,7 @@ function profileView() {
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
     h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),
     h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
+    colorPicker(data.org, render),
     h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart')),
     h('button', { class: 'btn', onclick: () => act(() => api('POST', '/api/logout', {})) }, t('logout')),
     ui.deleting

@@ -1,5 +1,5 @@
 import {
-  api, applyBrand, applyTheme, ask, brandVars, dateRange, errorText, face, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
+  api, applyBrand, applyTheme, ask, brandVars, colorButtons, colorPicker, COLORS, dateRange, errorText, face, getLang, h, icon, isColors, langLabel, LANGS, langSelect, live, loadTexts, logo,
   mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
 import { backupsView, fromFile } from './backups.js';
@@ -22,7 +22,6 @@ const food = createFood('/api/admin/food');
 const ui = { step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '' }; // step 0 is the management page
 let draft = null; // what is typed in the wizard
 
-const COMBOS = [['#1f3fd1', '#ffd23f'], ['#b8202c', '#16181d'], ['#0b6b4f', '#ff9f43'], ['#6b2a86', '#5fe0d0'], ['#16181d', '#ff7ab0']];
 const IDEAS = [['Rocket League', 'solo'], ['Counter-Strike 2', 'team'], ['Age of Empires II', 'team'], ['EA Sports FC', 'solo'], ['Mario Kart', 'solo']];
 
 function chooseLang(l) {
@@ -43,7 +42,7 @@ async function load() {
   status = next;
   S = state;
   if (S) {
-    applyBrand(S.org);
+    applyBrand(S.org, true);
     if (!store('lang') && S.org.setupDone) setLang(S.org.lang);
     if (!status.here) ui.obsHere = false;
     if (!places().includes(ui.address)) ui.address = (status.here ? places()[0] : S.outsideURL) || '';
@@ -227,6 +226,7 @@ function bound(obj, key, attrs) {
 
 function styleStep() {
   const o = draft.org;
+  const chosen = Object.entries(COLORS).find(([, c]) => isColors(o, c));
   const color = (key, label) => h('div', { class: 'stack' }, h('label', { for: 'f-' + key }, t(label)),
     h('div', { class: 'row' }, bound(o, key, { type: 'color' })));
   const pick = async (e) => {
@@ -247,10 +247,9 @@ function styleStep() {
       segmented([['none', t('plateNone')], ['light', t('plateLight')], ['dark', t('plateDark')]], o.plate, (v) => { o.plate = v; render(); }, 'plate', t('plate')),
       h('div', { class: 'sub' }, t('plateHint'))),
     h('div', { class: 'row wide' }, color('brand', 'mainColor'), color('accent', 'secondColor')),
-    h('div', { class: 'stack' }, h('strong', {}, t('combos')), h('div', { class: 'row' }, COMBOS.map(([b, a]) => h('button', {
-      class: 'combo', 'data-k': 'c' + b, 'aria-label': `${b} ${a}`, 'aria-pressed': String(o.brand === b && o.accent === a),
-      onclick: () => { o.brand = b; o.accent = a; render(); },
-    }, h('span', { style: { background: b } }), h('span', { style: { background: a } }))))),
+    h('div', { class: 'stack' }, h('strong', {}, t('combos')),
+      colorButtons((id, c) => isColors(o, c), (id, c) => { [o.brand, o.accent] = c.light; render(); }),
+      chosen && h('div', { class: 'sub', role: 'status' }, t('color_' + chosen[0]))),
     h('div', { class: 'sub' }, t('colorHint')),
     S.owner && !S.org.setupDone && h('div', { class: 'row spread' }, h('span', { class: 'sub' }, t('backupHave')), fromFile(backupTools)),
   ];
@@ -300,7 +299,7 @@ function inviteStep() {
 function preview() {
   const o = { ...S.org, ...draft.org };
   const e = draft.edition;
-  const vars = brandVars(o);
+  const vars = brandVars(o, draft.theme === 'dark');
   return [
     h('strong', {}, t('preview')),
     segmented([['light', t('themeLight')], ['dark', t('themeDark')]], draft.theme, (v) => { draft.theme = v; redrawPreview(); }, 'pv', t('view')),
@@ -531,6 +530,7 @@ function drawBoard(all) {
     mount(board.prefs, h('h2', {}, t('view')), field('lang', langSelect(getLang(), chooseLang, { id: 'p-lang' })),
       h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render), h('div', { class: 'sub' }, t('styleHint'))),
       h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
+      colorPicker(S.org, render), h('div', { class: 'sub' }, t('colorsHint')),
       h('div', { class: 'sub' }, 'Lanhalla ' + S.version));
   }
   const now = document.getElementById('ann-now');

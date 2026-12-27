@@ -110,18 +110,50 @@ function readable(hex, bg, towards) {
   for (let f = 0; f < 1; f += 0.05) if (contrast(mix(f), bg) >= 4.5) return mix(f);
   return towards;
 }
-export function brandVars(org) {
+// Ready-made colours: main and second colour, by day and at night. Black would
+// disappear on a dark page, so those themes turn grey at night. Their third
+// colour marks what is chosen, which grey cannot do next to grey text.
+export const COLORS = {
+  gray: { light: ['#26272b', '#c4c6cc'], dark: ['#43444a', '#d5d6da', '#d5d6da'] },
+  blue: { light: ['#1f3fd1', '#ffd23f'], dark: ['#1f3fd1', '#ffd23f'] },
+  sea: { light: ['#0f4c5c', '#ff8a70'], dark: ['#17647a', '#ff8a70'] },
+  green: { light: ['#0b6b4f', '#ff9f43'], dark: ['#0b6b4f', '#ff9f43'] },
+  purple: { light: ['#6b2a86', '#5fe0d0'], dark: ['#7a359a', '#5fe0d0'] },
+  red: { light: ['#b8202c', '#16181d'], dark: ['#b8202c', '#f3d3d5'] },
+  coffee: { light: ['#5b4636', '#e3c9a0'], dark: ['#6d5543', '#e3c9a0'] },
+  gold: { light: ['#1d1b18', '#dcae3c'], dark: ['#45413a', '#dcae3c', '#dcae3c'] },
+  lime: { light: ['#17191c', '#7ee03a'], dark: ['#3b4046', '#7ee03a', '#7ee03a'] },
+  pink: { light: ['#16181d', '#ff7ab0'], dark: ['#41434c', '#ff7ab0', '#ff7ab0'] },
+};
+export const isColors = (org, c) => org.brand === c.light[0] && org.accent === c.light[1];
+export function brandVars(org, dark) {
+  const pair = [org.brand, org.accent];
+  const c = Object.values(COLORS).find((x) => isColors(org, x)) || { light: pair, dark: pair };
+  const [brand, accent] = dark ? c.dark : c.light;
   return {
-    '--brand': org.brand,
-    '--on-brand': textOn(org.brand),
-    '--accent': org.accent,
-    '--on-accent': textOn(org.accent),
-    '--brand-on-light': readable(org.brand, '#f4f4f5', '#000000'),
-    '--brand-on-dark': readable(org.brand, '#1c1d21', '#ffffff'),
+    '--brand': brand,
+    '--on-brand': textOn(brand),
+    '--accent': accent,
+    '--on-accent': textOn(accent),
+    '--brand-on-light': readable(c.light[0], '#f4f4f5', '#000000'),
+    '--brand-on-dark': readable(c.dark[2] || c.dark[0], '#33343d', '#ffffff'),
   };
 }
-export function applyBrand(org) {
-  for (const [k, v] of Object.entries(brandVars(org))) document.documentElement.style.setProperty(k, v);
+// Everyone can pick other colours on their own device. The big screen and OBS
+// always keep the colours of the organisation: they leave personal out.
+let brandOrg = null;
+let ownAllowed = false;
+export function applyBrand(org, personal = false) {
+  brandOrg = org;
+  ownAllowed = personal;
+  paintBrand();
+}
+const getColors = () => (Object.hasOwn(COLORS, store('colors') || '') ? store('colors') : '');
+function paintBrand() {
+  if (!brandOrg) return;
+  const own = ownAllowed && COLORS[getColors()];
+  const org = own ? { brand: own.light[0], accent: own.light[1] } : brandOrg;
+  for (const [k, v] of Object.entries(brandVars(org, document.documentElement.dataset.theme === 'dark'))) document.documentElement.style.setProperty(k, v);
 }
 
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -137,11 +169,28 @@ export function applyTheme() {
   const v = getTheme();
   document.documentElement.dataset.style = getStyle();
   document.documentElement.dataset.theme = v === 'auto' ? (darkQuery.matches ? 'dark' : 'light') : v;
+  paintBrand();
 }
 darkQuery.addEventListener('change', applyTheme);
 
 export const stylePicker = (after) => segmented(STYLES.map((v) => [v, t('style_' + v)]), getStyle(), (v) => { store('style', v); applyTheme(); after(); }, 'style', t('style'));
 export const themePicker = (after) => segmented([['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], getTheme(), (v) => { setTheme(v); after(); }, 'theme', t('brightness'));
+
+const swatch = ([a, b]) => [h('span', { style: { background: a } }), h('span', { style: { background: b } })];
+// colorButtons shows the ready-made colours. The name of the chosen one is
+// written out by the caller.
+export const colorButtons = (isOn, pick) => h('div', { class: 'combos' }, Object.entries(COLORS).map(([id, c]) => h('button', {
+  type: 'button', class: 'combo', 'data-k': 'color' + id, title: t('color_' + id), 'aria-label': t('color_' + id), 'aria-pressed': String(isOn(id, c)), onclick: () => pick(id, c),
+}, swatch(c.light))));
+export function colorPicker(org, after) {
+  const now = getColors();
+  const pick = (id) => { store('colors', id); paintBrand(); after(); };
+  return h('div', { class: 'stack', role: 'group', 'aria-label': t('colors') },
+    h('div', { class: 'row spread' }, h('strong', {}, t('colors')), h('span', { class: 'sub', role: 'status' }, t(now ? 'color_' + now : 'colorsOrg'))),
+    h('button', { type: 'button', class: 'btn colors-org', 'data-k': 'colororg', 'aria-pressed': String(!now), onclick: () => pick('') },
+      h('span', { class: 'combo', 'aria-hidden': 'true' }, swatch([org.brand, org.accent])), t('colorsOrg')),
+    colorButtons((id) => id === now, pick));
+}
 
 // Browsers can refuse to store anything; the app then simply forgets.
 export function store(key, value) {
