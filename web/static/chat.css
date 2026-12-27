@@ -17,6 +17,7 @@
 .buddy-strip .chat-cut { max-width: 100%; }
 .buddy-strip .sub { font-size: 12px; }
 .buddy-row { flex-wrap: wrap; }
+.buddy-row > .grow { flex: 1 1 130px; }
 .buddy-row .row { flex-wrap: nowrap; margin-left: auto; }
 
 /* An open chat fills the screen */
