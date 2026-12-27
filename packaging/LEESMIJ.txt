@@ -44,6 +44,17 @@ Twitch speelt enkel in Lanhalla op deze pc, of via je eigen https-adres
 (zie VAN-THUIS-UIT.txt). Dat eist Twitch. Andere toestellen krijgen een knop
 die Twitch opent. Open het grote scherm dus op deze pc als je Twitch toont.
 
+Lichtshow met lampen
+Ga in het beheer naar Instellingen > Koppelingen > Lichtshow.
+1. Kies waarop je lampen aangesloten zijn: Philips Hue, IKEA of
+   Home Assistant.
+2. Vul het IP-adres in en klik op Verbinden. Druk bij Hue en IKEA daarna op
+   de knop van de bridge of hub. Home Assistant vraagt een toegangstoken.
+3. Kies de lampen, klik op Proberen en zet de lichtshow aan.
+Gebruik je Google Home? Dat kan niet rechtstreeks. Staan je lampen ook in de
+Hue-app, kies dan Philips Hue. In Google Home verandert er niets.
+Vraag gasten met lichtgevoelige epilepsie vooraf of het voor hen kan.
+
 Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
 "Wachtwoord vergeten.cmd".
 
@@ -85,6 +96,17 @@ Go to "Stream and screen" in the management page.
 Twitch plays inside Lanhalla only on this PC, or through your own https
 address (see VAN-THUIS-UIT.txt). Twitch demands that. Other devices get a
 button that opens Twitch. So open the big screen on this PC to show Twitch.
+
+Light show with lamps
+Go to Settings > Connections > Light show in the management page.
+1. Choose what your lamps are connected to: Philips Hue, IKEA or
+   Home Assistant.
+2. Fill in the IP address and click Connect. For Hue and IKEA, then press the
+   button on the bridge or hub. Home Assistant asks for an access token.
+3. Choose the lamps, click Try and turn the light show on.
+Do you use Google Home? That does not work directly. If your lamps are also
+in the Hue app, choose Philips Hue. Nothing changes in Google Home.
+Ask guests with photosensitive epilepsy beforehand if it is all right.
 
 Forgot the password? Close Lanhalla and double-click
 "Wachtwoord vergeten.cmd".

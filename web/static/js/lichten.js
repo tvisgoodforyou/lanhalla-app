@@ -3,6 +3,7 @@
 import { api, ask, h, segmented, t } from './common.js';
 
 const KINDS = { hue: 'Philips Hue', ikea: 'IKEA', homeassistant: 'Home Assistant' };
+const GOOGLE = 'google'; // only an explanation: Google lets no program on a PC control lamps
 const MOMENTS = [['champion', 'lightsChampion', 'lightsChampionHint'], ['result', 'lightsResult', 'lightsResultHint'], ['started', 'lightsStarted', 'lightsStartedHint']];
 const WAIT = 60; // seconds to press the button on the box
 const MAX = 20;
@@ -79,7 +80,13 @@ async function load(redraw) {
 }
 
 function connectView(act, redraw) {
-  const pick = segmented(Object.entries(KINDS), form.kind, (v) => { Object.assign(form, { kind: v, host: '', key: '', left: 0, hosts: [], problem: '' }); redraw(); }, 'lkind', t('lightsBox'));
+  const choose = (v) => { Object.assign(form, { kind: v, host: '', key: '', left: 0, hosts: [], problem: '' }); redraw(); };
+  const pick = segmented([...Object.entries(KINDS), [GOOGLE, 'Google Home']], form.kind, choose, 'lkind', t('lightsBox'));
+  if (form.kind === GOOGLE) {
+    return [pick, h('div', { class: 'sub' }, t('lightsGoogle')),
+      h('ul', { class: 'plain-list' }, Object.entries(KINDS).map(([kind, name]) => h('li', {}, h('div', { class: 'grow' }, t('lightsGoogle_' + kind)),
+        h('button', { class: 'btn small-btn', type: 'button', 'data-k': 'lgo' + kind, onclick: () => choose(kind) }, t('lightsGoogleGo', { x: name })))))];
+  }
   const ha = form.kind === 'homeassistant';
   const input = (key, label, attrs) => h('div', { class: 'stack field' }, h('label', { for: 'l-' + key }, t(label)),
     h('input', { id: 'l-' + key, 'data-k': 'l-' + key, required: true, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', disabled: form.left > 0, ...attrs, value: form[key], oninput: (e) => { form[key] = e.target.value; } }));

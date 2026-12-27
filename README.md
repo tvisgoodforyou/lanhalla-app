@@ -11,7 +11,7 @@ Players install nothing. They open the app in the browser of their phone or PC, 
 
 Through that address, players can also turn on notifications for a locked phone. On an iPhone, Lanhalla first has to be added to the Home Screen.
 
-The main organiser can also let lamps react to results, under **Settings > Connections**. That works with a Philips Hue Bridge (with every lamp that joined it, also from IKEA, Innr and other Zigbee brands), an IKEA Dirigera hub (not officially supported by IKEA) and Home Assistant, which covers other brands and Matter. Lanhalla cannot talk to Matter lamps or Google Home directly.
+The main organiser can also let lamps react to results, under **Settings > Connections**. That works with a Philips Hue Bridge (with every lamp that joined it, also from IKEA, Innr and other Zigbee brands), an IKEA Dirigera hub (not officially supported by IKEA) and Home Assistant, which covers other brands and Matter. Lanhalla cannot talk to Matter lamps or Google Home directly. Lamps that you use in Google Home can still join in through the bridge or hub they are linked to; the page explains how.
 
 People can sign up before the LAN party, under **Players > Signing up in advance**. With the `https` address, they do that through a link. Without it, use an online form such as Google Forms and load the answers as CSV. [LEESMIJ.txt](packaging/LEESMIJ.txt) has the steps (Dutch and English).
 
