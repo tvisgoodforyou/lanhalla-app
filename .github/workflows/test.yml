@@ -29,7 +29,7 @@ jobs:
       - name: Build
         run: |
           mkdir -p dist/lanhalla
-          go build -trimpath -ldflags "-s -w -X main.version=0.9.0" -o dist/lanhalla/lanhalla.exe .
+          go build -trimpath -ldflags "-s -w -X main.version=0.10.0" -o dist/lanhalla/lanhalla.exe .
           cp packaging/* dist/lanhalla/
       - name: Start the program
         run: |

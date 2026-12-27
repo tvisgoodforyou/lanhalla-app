@@ -224,6 +224,11 @@ details > div { padding-top: 8px; }
 .combo span { height: 100%; flex: 1; }
 .combo span:first-child { flex: 2; }
 .combo[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.combos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; max-width: 380px; }
+.combos .combo { width: 100%; height: 44px; }
+.colors-org { justify-content: flex-start; }
+.colors-org .combo { flex: none; width: 40px; height: 24px; }
+.colors-org[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
 .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
 .game { min-height: 72px; padding: 12px 16px; border: 1px solid var(--edge); border-radius: var(--radius-s); background: var(--card); text-align: left; display: flex; flex-direction: column; justify-content: center; }
 .game span { font-size: 14px; }
