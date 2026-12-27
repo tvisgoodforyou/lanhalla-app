@@ -1,0 +1,21 @@
+# Changes
+
+## 1.0.0
+
+The first full release. Your data from an earlier test version stays: stop Lanhalla, unzip the new version and start it.
+
+New since the last test version:
+
+SPELBEELD_HIER
+- **Signing up in advance**: through a link with approval and a waiting list, or with a list from an online form.
+- **Streams on Twitch**, next to YouTube, and several at once. Up to four together on the big screen.
+- **Light show with Google Home**: the page explains how lamps from Google Home can join in.
+- **Lanhalla in pictures**: an overview of every screen, also in the download.
+- Lanhalla is under the [PolyForm Noncommercial 1.0.0](LICENSE) licence.
+
+Already in there: matches, tournaments, a live ladder, chat, buddies, statuses, an album, a random wheel, food orders, sharing costs, LAN Bingo, awards, a Wall of Shame, a Hall of Fame over all editions, a big screen, links for OBS Studio, joining from home, logging in with Google or Discord, results in Discord, notifications, backups, and five languages.
+
+Good to know:
+
+- `lanhalla.exe` has no digital signature yet, so Windows shows a warning at the first start.
+- What could only be tested with imitations so far is in [docs/getest.md](docs/getest.md).

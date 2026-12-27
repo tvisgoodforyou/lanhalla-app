@@ -1,11 +1,27 @@
-# lanhalla
-Easy to use tool for organizing lanparties with many options like streaming, ladders, chat, notifications,etc
+# Lanhalla
 
----
+Everything for your LAN party in one program: matches, tournaments, a live ladder, a chat, a photo album, a big screen and much more. It runs on one Windows PC of the organiser. Every organisation runs its own, with its own name, logo and colours. Free for everyone, for noncommercial use.
 
-## Status
+**[See Lanhalla in pictures](docs/in-beeld/README.md)** (Dutch): every screen, who can do what, and what you need for it.
 
-Work in progress. Version 0.15 runs one LAN party from one Windows PC: a setup wizard with your own logo and colours, invite codes with a QR code, signing up in advance (with a link, approval and a waiting list, or with a list from an online form), player profiles with a clan tag, photo and a status such as eating or sleeping, 1 on 1 and team matches, tournaments with groups and a knock-out, a live ladder, announcements, a chat (one-to-one and in groups, with photos, gifs, emoji, reactions and replies, and voice messages through the `https` address), buddies, an album with photos, short videos and memes, a guided tour, an about page, a random wheel (pick someone, make teams, draw secret names), ordering food and drinks together, sharing costs (who paid what, and who still owes whom), LAN Bingo with your own tasks, secret achievements, awards that everyone votes for, a Wall of Shame with funny blunders, a new edition every weekend or year with a Hall of Fame, several admins, joining from home, a big screen, links for OBS Studio and streams on YouTube and Twitch, several at once. In Dutch, English, French, German and Spanish, with a night mode. Everyone picks one of three styles on their own device: Soft (the default), Clean or Arena, and can swap the colours of the organisation for one of ten ready-made combinations.
+[![The management page of Lanhalla with matches, an announcement and the ladder](docs/in-beeld/img/a-matches.webp)](docs/in-beeld/README.md)
+
+## What it does
+
+| | |
+|---|---|
+| **Play** | Matches 1 on 1 and in teams, tournaments with groups and a knock-out, and a live ladder. The loser confirms the result. |
+| **Signing up** | In advance through a link, with approval and a waiting list, or with a list from an online form. Invite codes with a QR code. |
+| **Together** | Chat one-to-one and in groups, with photos, gifs, emoji and voice messages. Buddies, a status such as eating or sleeping, a profile with a photo and clan tag. |
+| **Around it** | Ordering food together, sharing costs, a random wheel, and an album with photos, videos and memes. |
+| **Fun** | LAN Bingo, awards that everyone votes for, a Wall of Shame, secret achievements, and a Hall of Fame over all editions. |
+| **On screen** | A big screen for a TV or projector, links for OBS Studio, and streams on YouTube and Twitch, several at once. |
+| **Connected** | Results in a Discord channel, lamps that react to results, and joining from home. All off until you turn them on. |
+| **For everyone** | Dutch, English, French, German and Spanish. Three styles, ten colour combinations and a night mode. A guided tour for players and organisers. |
+
+What you do not use, you can turn off: it then disappears from every menu.
+
+## Good to know
 
 Players install nothing. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. That works without internet. Players at home can join through an encrypted web address, if the organiser sets that up: see [VAN-THUIS-UIT.txt](packaging/VAN-THUIS-UIT.txt) (Dutch and English). Every organisation can also let people log in with Google or Discord, with its own keys and without changing any code: **Settings** shows the steps.
 
@@ -53,6 +69,12 @@ GOOS=windows GOARCH=amd64 go build -trimpath -o lanhalla.exe .
 
 The server is in `internal/server`, the pages are in `web/static`. All texts are in `web/static/i18n.json`, one line per text with the five languages next to each other.
 
+How to add a part is in [docs/bouwen.md](docs/bouwen.md) (Dutch). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+
 ## Safety
 
 See [SECURITY.md](SECURITY.md) for what is protected, what is not yet, and how to report a problem.
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](LICENSE). The software and fonts inside Lanhalla have their own licences: see [LICENTIES.txt](packaging/LICENTIES.txt).

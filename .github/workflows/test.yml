@@ -29,8 +29,8 @@ jobs:
       - name: Build
         run: |
           mkdir -p dist/lanhalla
-          go build -trimpath -ldflags "-s -w -X main.version=0.15.0" -o dist/lanhalla/lanhalla.exe .
-          cp packaging/* dist/lanhalla/
+          go build -trimpath -ldflags "-s -w -X main.version=1.0.0" -o dist/lanhalla/lanhalla.exe .
+          cp -r packaging/. docs/in-beeld dist/lanhalla/
       - name: Start and stop the program
         timeout-minutes: 2
         run: |

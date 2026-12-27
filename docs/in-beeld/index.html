@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanhalla in beeld</title>
+<style>
+@font-face{font-family:Figtree;src:url(font/figtree.woff2) format('woff2');font-weight:300 900}
+:root{color-scheme:light dark;--blue:#1f3fd1;--deep:#152c9b;--yel:#ffd23f;--bg:light-dark(#fff,#0e1330);--soft:light-dark(#eceffc,#171e45);--ink:light-dark(#14172b,#f1f3ff);--sub:light-dark(#4b5070,#b6bde0);--line:light-dark(#d3d9f5,#2f3870);--link:light-dark(#1f3fd1,#a9b7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1240px;margin-inline:auto}
+h1,h2,h3,p,ul,figure{margin-top:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin-bottom:12px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;font-weight:800;margin-bottom:10px}
+h3{font-size:19px;line-height:1.25;font-weight:800;margin-bottom:4px}
+h2+p,h1+p{font-size:18px;margin-bottom:28px}h2+p,h1+p{padding-right:max(0px,100% - 62ch)}
+p{margin-bottom:8px}img{display:block;width:100%;height:auto}
+a{color:var(--link)}a:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.sub{color:var(--sub)}
+header,.blue{background:var(--blue);color:#fff}header{padding-bottom:0}
+.shelf{display:grid;grid-template-columns:.62fr 1.9fr 1.5fr 1.5fr;gap:clamp(16px,2.4vw,34px);align-items:end}
+.shelf a{color:inherit;text-decoration:none;display:block}
+.shelf b{display:block;font-size:18px;margin-top:14px}.shelf a:hover b{text-decoration:underline}
+.shelf span{display:block;font-size:15px;min-height:4.5em}
+.shelf i{display:block;width:6px;height:34px;background:var(--yel);margin:12px auto 0}
+.phone{border:5px solid #0b1030;border-radius:22px;overflow:hidden;background:#0b1030}
+.lap{border:8px solid #0b1030;border-bottom-width:16px;border-radius:12px 12px 4px 4px;overflow:hidden}
+.tv{border:6px solid #0b1030;border-radius:6px;overflow:hidden}
+.cable{max-width:none;margin-inline:-5vw;background:var(--yel);color:#14172b;font-weight:600;text-align:center;padding:12px 16px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav a{flex:none;padding:10px 14px;border-radius:22px;text-decoration:none;font-weight:600;color:var(--ink)}nav a:hover{background:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 24px;margin-bottom:44px}
+.cards.four{grid-template-columns:repeat(4,1fr)}
+.cards article>img{border-radius:16px;border:1px solid var(--line);margin-bottom:12px}
+.cards p,.wide p,li{font-size:15.5px}
+.cards p{color:var(--sub)}
+.lead{font-size:22px;font-weight:800;margin:0 auto 16px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;list-style:none;padding:0;margin-bottom:40px}
+.steps li{background:var(--blue);color:#fff;padding:14px 18px}.steps li:first-child{border-radius:16px 0 0 16px}.steps li:last-child{border-radius:0 16px 16px 0;background:var(--yel);color:#14172b}.steps b{display:block;font-size:17px}
+.wide{display:grid;grid-template-columns:repeat(2,1fr);gap:36px 28px;margin-bottom:48px}
+.wide img{border-radius:14px;border:1px solid var(--line);margin-bottom:12px}
+.wide p{color:var(--sub)}.blue p,.blue .wide p{color:#e3e8ff}.blue .wide img{border-color:#0b1030}
+.soft{background:var(--soft)}
+.obs{position:relative;border-radius:16px;overflow:hidden;margin-bottom:24px}.obs>svg{display:block;width:100%;height:auto}
+.obs img{position:absolute}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;vertical-align:top;padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}thead th{font-weight:600;color:var(--sub)}tbody th{font-weight:800;font-size:16px}td.no{color:var(--sub)}
+.opt{font-weight:400}
+.need ul,.role ul{padding-left:18px;margin-bottom:0}.need li,.role li{margin-bottom:5px}
+.styles{display:grid;grid-template-columns:1.1fr 2fr;gap:36px;align-items:center}
+.styles .three img{border-radius:18px;border:1px solid var(--line)}figcaption{font-weight:600;margin-top:8px;text-align:center}figure{margin:0}
+footer{background:var(--deep);color:#fff}footer p{max-width:80ch;margin-inline:0}footer div{max-width:1240px}
+@media(max-width:1000px){.shelf{grid-template-columns:repeat(6,1fr)}.shelf a{grid-column:span 3}.shelf a:nth-child(1){grid-column:span 2}.shelf a:nth-child(2){grid-column:span 4}.shelf i{display:none}.shelf span{min-height:0}.cable{margin-top:28px}.shelf a{align-self:start}.cards.four{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.cards,.cards.four{grid-template-columns:1fr;gap:20px}.cards article{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:start}.cards article>img{margin:0}.cards article>div:only-child{grid-column:1/-1}.wide,.three,.styles,.steps{grid-template-columns:1fr}.styles .three{grid-template-columns:repeat(3,1fr);gap:10px}.steps li:first-child{border-radius:16px 16px 0 0}.steps li:last-child{border-radius:0 0 16px 16px}
+thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}tbody th{display:block;border:0;padding:0 0 4px}td{display:grid;grid-template-columns:8em 1fr;border:0;padding:3px 0}td::before{content:attr(data-l);color:var(--sub)}td.no{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header>
+<h1>Lanhalla in beeld</h1>
+<p>Eén programma op de Windows-pc van de organisator. Iedereen doet mee via de browser, op vier soorten schermen. Spelers installeren niets.</p>
+<div class="shelf">
+<a href="#speler"><div class="phone"><img src="img/hero-phone.webp" width="500" height="1013" alt="Het scherm Nu op een gsm, met de match die bezig is"></div><b>Speler</b><span>Op gsm of pc, met een eigen code.</span><i></i></a>
+<a href="#organisator"><div class="lap"><img src="img/a-matches.webp" width="1200" height="750" alt="Het beheer met matchen, mededeling en ladder"></div><b>Organisator</b><span>Het beheer, op de pc waar Lanhalla draait.</span><i></i></a>
+<a href="#scherm"><div class="tv"><img src="img/s-1.webp" width="1200" height="675" alt="Het groot scherm met ladder en matchen"></div><b>Groot scherm</b><span>Voor een tv of beamer. Loopt vanzelf mee.</span><i></i></a>
+<a href="#obs"><div class="tv obs" style="border-radius:6px;margin:0"><svg viewBox="0 0 1600 900" role="img" aria-label="Een spelbeeld met de ladder en de stand van OBS erover"><use href="#game"/></svg><img src="img/o-match.webp" alt="" style="left:20.6%;top:3%;width:58.8%"><img src="img/o-ladder.webp" alt="" style="left:2.6%;top:32%;width:20.8%"><img src="img/o-straks.webp" alt="" style="left:2%;top:86%;width:96%"></div><b>OBS Studio</b><span>Stand en ladder over je livestream.</span><i></i></a>
+</div>
+<div class="cable">Alles hangt samen via je eigen wifi of netwerk. Dat werkt ook zonder internet.</div>
+</header>
+<nav aria-label="Onderdelen"><a href="#speler">Speler</a><a href="#organisator">Organisator</a><a href="#scherm">Groot scherm</a><a href="#obs">OBS</a><a href="#samen">Wat gebeurt waar</a><a href="#wie">Wie mag wat</a><a href="#nodig">Wat heb je nodig</a><a href="#stijl">Stijl en taal</a></nav>
+
+<section id="speler"><h2>Speler</h2><p>Vijf knoppen onderaan. Wat je het vaakst nodig hebt staat vooraan, de rest zit achter Meer.</p>
+<p class="lead">De eerste vier knoppen</p><div class="cards four" id="c1"></div>
+<p class="lead">Achter de knop Meer</p><div class="cards" id="c2"></div></section>
+
+<section id="organisator" class="soft"><h2>Organisator</h2><p>Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit één menu bovenaan.</p>
+<ol class="steps"><li><b>Stijl</b>Naam, logo en kleuren van je organisatie</li><li><b>Datum en plaats</b>Typen, zoeken of aanduiden op een kaart</li><li><b>Games</b>1 tegen 1 of in teams</li><li><b>Uitnodigen</b>Elke speler krijgt een code en QR-code</li></ol>
+<div class="wide" id="c3"></div>
+<h3 style="font-size:26px">Instellingen, in vier groepen</h3><div class="wide" id="c4" style="margin-top:18px;margin-bottom:0"></div></section>
+
+<section id="scherm" class="blue"><h2>Groot scherm</h2><p>Open het op een tv of beamer. Niemand hoeft er iets aan te doen, en wie de link heeft kan enkel kijken.</p>
+<div class="wide" id="c5" style="margin-bottom:0"></div></section>
+
+<section id="obs"><h2>OBS Studio</h2><p>Drie doorzichtige lagen voor je livestream. Je plakt elke link in OBS als browserbron.</p>
+<div class="obs"><svg viewBox="0 0 1600 900" role="img" aria-label="Voorbeeld van een spelbeeld met de drie lagen van Lanhalla"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#27346f"/><stop offset="1" stop-color="#d9788a"/></linearGradient><linearGradient id="fl" x2="0" y2="1"><stop stop-color="#2f7d6b"/><stop offset="1" stop-color="#123f44"/></linearGradient><g id="game"><path fill="url(#sky)" d="M0 0h1600v900H0z"/><circle cx="1130" cy="330" r="120" fill="#ffd9a0"/><path fill="#6a4a86" d="M0 470 220 330l190 120 260-190 270 200 230-130 430 190v80H0z"/><path fill="#47356e" d="M0 540 330 420l330 110 330-90 610 110v60H0z"/><path fill="url(#fl)" d="M0 560h1600v340H0z"/><path fill="none" stroke="#bfe8d8" stroke-width="7" opacity=".6" d="M800 560v340M0 640h1600M800 610c190 0 300 50 300 115s-110 115-300 115-300-50-300-115 110-115 300-115z"/><ellipse cx="860" cy="702" rx="80" ry="14" fill="#0c2c30"/><circle cx="860" cy="620" r="78" fill="#e9ecf7"/><path fill="#b9c0dc" d="M860 698a78 78 0 0 0 70-112c-10 60-70 90-138 72a78 78 0 0 0 68 40z"/><path fill="#5b668f" d="m860 590 30 22-12 34h-36l-12-34z"/><ellipse cx="1130" cy="790" rx="170" ry="18" fill="#0c2c30"/><path fill="#e4572e" d="M980 750c10-45 50-50 90-55l60-38h90l40 45c30 6 40 20 40 58l-20 20H995z"/><path fill="#ffd9a0" d="m1095 695 42-26h70l26 30z"/><circle cx="1050" cy="775" r="33" fill="#171b33"/><circle cx="1230" cy="775" r="33" fill="#171b33"/><circle cx="1050" cy="775" r="13" fill="#c9cfe6"/><circle cx="1230" cy="775" r="13" fill="#c9cfe6"/></g></defs><use href="#game"/></svg><img src="img/o-match.webp" alt="" style="left:20.6%;top:3%;width:58.8%"><img src="img/o-ladder.webp" alt="" style="left:2.6%;top:32%;width:20.8%"><img src="img/o-straks.webp" alt="" style="left:2%;top:86%;width:96%"></div>
+<div class="three"><div><h3>Huidige match</h3><p class="sub">Wie tegen wie en de stand, met de winnaar op het einde. Je kiest zelf welke match in beeld komt.</p></div><div><h3>Ladder</h3><p class="sub">De top vijf van alle games samen.</p></div><div><h3>Volgende match en mededeling</h3><p class="sub">Onderaan in beeld. Een mededeling gaat voor op de volgende match.</p></div></div></section>
+
+<section id="samen" class="soft"><h2>Wat gebeurt waar</h2><p>Je doet iets één keer, en het verschijnt overal waar het nodig is. Kolommen met een ster zet je zelf aan.</p>
+<table><thead><tr><th>Gebeurtenis</th><th>In de app</th><th>Groot scherm</th><th>OBS</th><th>Discord *</th><th>Lampen *</th><th>Melding op gsm *</th></tr></thead><tbody id="t"></tbody></table></section>
+
+<section id="wie"><h2>Wie mag wat</h2><p>Gevoelige zaken blijven bij één persoon: de hoofdorganisator, op de pc met het wachtwoord.</p>
+<div class="three role"><div><h3>Speler</h3><ul><li>Eigen match starten, winnaar doorgeven en de uitslag bevestigen</li><li>Chatten, buddies vragen, foto’s en memes posten</li><li>Bestellingen en kosten starten</li><li>Aan het wiel draaien, stemmen, bingo spelen</li><li>Eigen account verwijderen</li></ul></div>
+<div><h3>Andere admin</h3><p class="sub">Logt in met een eigen code.</p><ul><li>Matchen, uitslagen en toernooien</li><li>Spelers toevoegen en inschrijvingen goedkeuren</li><li>Mededelingen, streams, OBS en groot scherm</li><li>Album en gemelde berichten nakijken</li><li>Stijl, games en onderdelen aanpassen</li></ul></div>
+<div><h3>Hoofdorganisator</h3><p class="sub">Alles van een admin, plus enkel hier:</p><ul><li>Nieuwe editie starten, of een editie of alles wissen</li><li>Back-ups maken en terugzetten</li><li>Spelers verwijderen en codes vernieuwen</li><li>Andere admins toevoegen</li><li>Van thuis uit, Google- en Discord-login</li><li>Discord-berichten en lampen koppelen</li><li>Lanhalla afsluiten</li></ul></div></div></section>
+
+<section id="nodig" class="soft"><h2>Wat heb je nodig</h2><p>De basis werkt meteen. De extra’s staan uit tot je ze zelf instelt.</p>
+<div class="cards four need" style="margin-bottom:0"><div><h3>Enkel je pc en wifi</h3><ul><li>Matchen, ladder en toernooien</li><li>Chat, buddies en status</li><li>Album, eten, kosten en wiel</li><li>Bingo, Awards en Hall of Fame</li><li>Groot scherm, en OBS op je netwerk</li></ul></div>
+<div><h3>Plus internet</h3><ul><li>Streams van YouTube en Twitch bekijken</li><li>Plaats zoeken op de kaart</li><li>Uitslagen in een Discord-kanaal, via een webhook</li><li>Inschrijven via een online formulier</li></ul></div>
+<div><h3>Plus een eigen webadres</h3><p>Via een gratis Cloudflare Tunnel.</p><ul><li>Van thuis uit inschrijven en meedoen</li><li>Meldingen op een vergrendelde gsm</li><li>Spraakberichten opnemen</li><li>Inloggen met Google of Discord</li><li>Beheren vanaf een ander toestel</li></ul></div>
+<div><h3>Plus slimme lampen</h3><ul><li>Philips Hue Bridge, ook met lampen van IKEA, Innr en andere Zigbee-merken</li><li>IKEA Dirigera, niet officieel ondersteund</li><li>Home Assistant, voor andere merken en Matter</li></ul><p>Google Home kan niet rechtstreeks. Lanhalla toont hoe je lampen uit Google Home toch meedoen.</p></div></div></section>
+
+<section id="stijl"><div class="styles"><div><h2>Stijl en taal</h2><p>De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eigen toestel.</p><ul><li>Drie stijlen: Zacht, Strak en Arena</li><li>Licht, nacht of automatisch</li><li>Tien kant-en-klare kleurcombinaties</li><li>Nederlands, Engels, Frans, Duits en Spaans</li><li>Een rondleiding, voor spelers en voor de organisator</li></ul></div>
+<div class="three"><figure><img src="img/st-soft.webp" width="460" height="932" alt="De ladder in de stijl Zacht"><figcaption>Zacht</figcaption></figure><figure><img src="img/st-clean.webp" width="460" height="932" alt="De ladder in de stijl Strak"><figcaption>Strak</figcaption></figure><figure><img src="img/st-arena.webp" width="460" height="932" alt="De ladder in de stijl Arena, in het rood en zwart"><figcaption>Arena, nacht</figcaption></figure></div></div></section>
+
+<footer><div><h3>Stand van versie 1.0.0, 27 december 2026</h3><p>De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.</p><p>Nog in het echt te testen: iPhone, de kaart, OBS, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen en echte livestreams. Inloggen met Apple zit er niet in.</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i);
+const card=(w,h)=>([img,t,x])=>`<article><img src="img/${img}.webp" width="${w}" height="${h}" loading="lazy" alt="Scherm: ${t}"><div><h3>${t}</h3><p>${x}</p></div></article>`;
+const P=card(560,791),A=card(1200,750),S=card(1200,675),G=card(760,621);
+$('c1').innerHTML=[
+['p-now','Nu','Je match van dit moment of de volgende. Starten, zeggen wie won, en de ander bevestigt. Ook mededelingen, streams van YouTube en Twitch, open bestellingen, en wie er slaapt of eet.'],
+['p-ladder','Ladder','De stand over alle games samen of per game. Drie punten per gewonnen match.'],
+['p-tour','Programma','Alle matchen per dag, en het schema van elk toernooi met groepen en knock-out.'],
+['p-chat','Chat','Eén op één of in groep, met foto’s, gifs, smileys, reacties en spraakberichten. Je buddies staan bovenaan. Blokkeren en melden kan ook.']].map(P).join('');
+$('c2').innerHTML=[
+['p-album','Album','Foto’s en korte video’s, met een aparte muur voor memes. Reageren en alles downloaden kan.'],
+['p-wheel','Random Wheel','Kies iemand, maak eerlijke teams of trek geheime lootjes.'],
+['p-food','Eten en drinken','Samen bestellen op één lijst, per gerecht of per persoon, met een eindtijd.'],
+['p-costs','Kosten','Wie betaalde wat, en wie moet wie nog iets. Betalen doe je buiten de app.'],
+['p-bingo','LAN Bingo','Een eigen kaart met grappige opdrachten. Iemand anders moet het gezien hebben.'],
+['p-honours','Awards','Stemmen op het einde van het weekend, zoals MVP of Snackkampioen.'],
+['p-shame','Wall of Shame','Grappige blunders en statistieken. Wie niet wil, zet zichzelf eraf.'],
+['p-fame','Hall of Fame','Kampioenen, scores en foto’s van alle edities samen.'],
+['p-profile','Profiel','Foto, clan tag, status, je punten en edities, taal, stijl en meldingen.'],
+].map(P).join('')+'<article><div><h3>Verborgen</h3><p>Er zitten ook geheime achievements in. Die ontdek je zelf.</p></div></article>';
+$('c3').innerHTML=[
+['a-matches','Matchen','Matchen plannen, starten, scores ingeven en uitslagen bevestigen. Hier stuur je ook een mededeling naar iedereen.'],
+['a-tournaments','Toernooien','Lanhalla loot, plant de matchen en vult het schema zelf aan. Alleen, in teams, met groepen of enkel knock-out.'],
+['a-players','Spelers','Spelers toevoegen, codes en QR-codes maken, en zien wie wat doet.'],
+['a-signup','Vooraf inschrijven','Deel een link of QR-code, of laad een lijst in uit bijvoorbeeld Google Forms. Jij keurt goed. Is het vol, dan komt er een wachtlijst.'],
+['a-signup-page','De inschrijfpagina','Invullen, wachten op goedkeuring, en dan zelf de eigen code ophalen. Na de lanparty wordt alles gewist.'],
+['a-album','Album','Alles bekijken, downloaden, weghalen wat er niet hoort, en kiezen hoeveel plaats het mag innemen.'],
+['a-extras','Extra’s','Random Wheel, eten en drinken, kosten, LAN Bingo, Awards en Wall of Shame, elk met een eigen tabblad.'],
+['a-show','Stream en scherm','Streams van YouTube en Twitch toevoegen en kiezen wat op het groot scherm komt. Ook de links voor OBS en het groot scherm.']].map(A).join('');
+$('c4').innerHTML=[
+['set-Lanparty','Lanparty','Naam, logo, kleuren, datum en plaats. Edities, games, en onderdelen aan- of uitzetten.'],
+['set-Toegang','Toegang','Andere admins, van thuis uit meedoen, en inloggen met Google of Discord.'],
+['set-Koppelingen','Koppelingen','Berichten in Discord, en een lichtshow met je eigen lampen.'],
+['set-Algemeen','Algemeen','Taal en stijl, back-ups (elk half uur vanzelf, ook naar een USB-stick), rondleiding en afsluiten.']].map(G).join('');
+$('c5').innerHTML=[
+['s-1','Ladder en matchen','Wat nu bezig is, wat straks komt en wat net gebeurde. Onderaan mededelingen en open bestellingen.'],
+['s-2','Toernooien','Wisselt vanzelf af met de ladder: eerst de groepen, dan het schema en de winnaar.'],
+['s-wheel','Trekkingen','Draait de organisator aan het wiel of loot die teams, dan ziet iedereen het gebeuren.'],
+['s-award','Winnaars en bingo','Awards verschijnen één voor één, met een beetje spanning. Elke bingo krijgt ook het hele scherm. Tussendoor komen foto’s en video’s uit het album.'],
+['s-wall','Streams','Tot vier streams van YouTube en Twitch naast elkaar. Jij kiest welke.']].map(S).join('');
+const H=['In de app','Groot scherm','OBS','Discord','Lampen','Melding op gsm'];
+$('t').innerHTML=[
+['Match begint','Bezig, bij Nu','Nu bezig','Huidige match','','Even blauw','Vijf minuten vooraf'],
+['Uitslag staat vast','Ladder en programma','Ladder en Net gebeurd','Winnaar en ladder','Uitslag','Even groen','Vooraf: klopt de uitslag?'],
+['Toernooi gewonnen','Schema met winnaar','Schema met winnaar','','Winnaar','Rood, dan feest',''],
+['Mededeling','Bij Nu','Onderaan','Onderaan','Mededeling','','Seintje'],
+['Bestelling open','Kiezen, bij Nu','Onderaan','','','',''],
+['Organisator draait aan het wiel','Laatste trekkingen','Heel het scherm','','','',''],
+['Iemand heeft bingo','Stand','Heel het scherm','','','',''],
+['Award getoond','Winnaars','Heel het scherm','','','',''],
+['Nieuwe foto of video','Album','Tussendoor','','','',''],
+['Nieuw chatbericht','Teller bij Chat','','','','','Seintje']
+].map(([e,...c])=>`<tr><th scope="row">${e}</th>${c.map((x,i)=>x?`<td data-l="${H[i]}">${x}</td>`:'<td class="no">–</td>').join('')}</tr>`).join('');
+}</script></body></html>
