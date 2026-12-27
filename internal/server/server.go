@@ -46,6 +46,7 @@ type App struct {
 	outside     outside
 	sso         *sso
 	ssoTries    *limiter
+	maps        *maps
 	// How many can upload to the album, or download all of it, at the same time.
 	albumUploads, albumZips chan struct{}
 }
@@ -80,8 +81,12 @@ func New(store *Store, port int, version string) *App {
 		crossOrigin:  http.NewCrossOriginProtection(),
 		albumUploads: make(chan struct{}, 8), albumZips: make(chan struct{}, 3),
 	}
+	a.maps = loadMaps(a.mapFile(), version)
 	if err := a.watchAllFood(); err != nil {
 		log.Printf("open food orders: %v", err)
+	}
+	if err := a.watchAllStatuses(); err != nil {
+		log.Printf("statuses: %v", err)
 	}
 	return a
 }
@@ -201,6 +206,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /api/me", a.player(a.me))
 	mux.HandleFunc("DELETE /api/me", a.player(a.deleteMe))
 	mux.HandleFunc("PUT /api/me/clan", a.player(a.saveClan))
+	mux.HandleFunc("PUT /api/me/status", a.player(a.saveStatus))
 	mux.HandleFunc("PUT /api/me/photo", a.player(a.savePhoto))
 	mux.HandleFunc("DELETE /api/me/photo", a.player(a.deletePhoto))
 	mux.HandleFunc("GET /api/players/{id}/photo", a.player(a.playerPhoto))
@@ -250,6 +256,9 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/admin/logo", a.admin(a.deleteLogo))
 	mux.HandleFunc("PUT /api/admin/parts", a.admin(a.saveParts))
 	mux.HandleFunc("PUT /api/admin/edition", a.admin(a.saveEdition))
+	mux.HandleFunc("POST /api/admin/map/search", a.admin(a.mapSearch))
+	mux.HandleFunc("POST /api/admin/map/name", a.admin(a.mapName))
+	mux.HandleFunc("GET /api/admin/map/{z}/{x}/{y}", a.admin(a.mapTile))
 	mux.HandleFunc("GET /api/admin/backups", a.owner(a.backupList))
 	mux.HandleFunc("POST /api/admin/backups", a.owner(a.backupMake))
 	mux.HandleFunc("GET /api/admin/backups/{name}", a.owner(a.backupDownload))

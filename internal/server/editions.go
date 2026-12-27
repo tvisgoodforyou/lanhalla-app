@@ -91,7 +91,7 @@ func (in *editionInput) clean() (err error) {
 	if in.Name, err = cleanText(in.Name, 40, true); err != nil {
 		return err
 	}
-	if in.Place, err = cleanText(in.Place, 80, false); err != nil {
+	if in.Place, err = cleanText(in.Place, maxPlace, false); err != nil {
 		return err
 	}
 	from, err1 := time.Parse(time.DateOnly, in.From)
