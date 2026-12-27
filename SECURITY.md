@@ -20,10 +20,12 @@ Please do not open a public issue for a security problem. Use **Security > Repor
 - **Pictures and gifs in the chat** are decoded and drawn again, without location or other metadata. There are limits on size, number of frames, storage and how fast someone can send.
 - **Blocking and reporting:** two players cannot message each other once one of them blocks the other. The management page shows only messages that a player has reported, never other chats.
 - **Privacy:** the server stores a player's name and what they send in the chat. Deleting an account erases the name, the code, their messages and their one-to-one chats from the database in use. Finished matches stay, without the name. A reported message stays until the organiser has handled it.
+- **Deleting a LAN party** erases all players, codes, matches, streams, chats and pictures from the database and shrinks the file, so that nothing stays behind in it. The links for the big screen and OBS stop working. The organiser has to type the name of the party first. The backups that Lanhalla made go too, also in the second folder when it can be reached. Backups that you downloaded or copied yourself are not touched.
+- **Backups** are for the organiser only. A backup that is put back is checked first: it may only hold the files Lanhalla makes, and a database with exactly the same tables. Nothing is replaced when the check fails, and the current state is saved before it is replaced. Organisers have to log in again afterwards, with the password from that backup.
 
 ## What is not protected yet
 
 - The connection on the local network is `http`, not `https`. Someone who can listen in on the same network could copy a player's session. They could then read and send that player's chat messages, and could also read messages as they pass by. They could not manage the LAN party with it. Use a Wi-Fi network with a password, and do not open the port in your router.
 - `lanhalla.exe` has no digital signature yet, so Windows shows a warning.
-- The database and your own copies of it are not encrypted. Anyone who can log in to the server PC with your account can read them, including all chat messages, and can reset the password. The app tells players this. An organiser could also make a new code for a player and log in with it.
+- The database and the backups are not encrypted. Anyone who can log in to the server PC with your account can read them, including all chat messages, and can reset the password. The app tells players this. An organiser could also make a new code for a player and log in with it.
 - Nobody outside the project has reviewed the code yet.

@@ -2,6 +2,7 @@ import {
   api, applyBrand, applyTheme, brandVars, dateRange, errorText, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
   mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
+import { backupsView, fromFile } from './backups.js';
 import { reportsView } from './meldingen.js';
 import { watchURL } from './streams.js';
 
@@ -28,6 +29,7 @@ async function load() {
   // drawn again while we wait.
   const next = await api('GET', '/api/admin/status');
   const state = next.loggedIn ? await api('GET', '/api/admin/state') : null;
+  if (state) state.backups = await api('GET', '/api/admin/backups');
   if (state) state.reports = (await api('GET', '/api/admin/reports')).reports;
   status = next;
   S = state;
@@ -94,6 +96,7 @@ function passwordView() {
     h('div', {}, 'Lanhalla'),
     h('h1', {}, first ? t('choosePassword') : t('admin')),
     first && h('p', {}, t('passwordWhy')),
+    !first && ui.restored && h('p', { class: 'notice', role: 'status' }, t('backupDone')),
     h('form', { class: 'stack', onsubmit: submit },
       h('label', { for: 'pw' }, t('password')), one,
       first && [h('label', { for: 'pw2' }, t('passwordAgain')), two],
@@ -217,6 +220,7 @@ function styleStep() {
       onclick: () => { o.brand = b; o.accent = a; render(); },
     }, h('span', { style: { background: b } }), h('span', { style: { background: a } }))))),
     h('div', { class: 'sub' }, t('colorHint')),
+    !S.org.setupDone && h('div', { class: 'row spread' }, h('span', { class: 'sub' }, t('backupHave')), fromFile(backupTools)),
   ];
 }
 
@@ -353,6 +357,47 @@ function ask(question) {
   });
 }
 
+// After a backup is put back its own passwords count, so the organiser logs in
+// again.
+const backupTools = {
+  act, ask,
+  restored() {
+    codes.clear();
+    draft = null;
+    ui.step = 0;
+    ui.view = 'matches';
+    ui.restored = true;
+    render();
+  },
+};
+
+// deleteLan erases the whole LAN party, after its name has been typed.
+function deleteLan() {
+  setError('');
+  const same = (x) => x.trim().replace(/\s+/g, ' ').toLowerCase();
+  const { name } = S.edition;
+  const input = h('input', { id: 'wipe-name', autocomplete: 'off', maxlength: '60', oninput: () => { yes.disabled = same(input.value) !== same(name); } });
+  const yes = h('button', { class: 'btn danger', disabled: true }, t('deleteLanYes'));
+  const d = h('dialog', { onclose: () => d.remove() }, h('form', { class: 'stack gap', onsubmit: async (e) => {
+    e.preventDefault();
+    if (yes.disabled) return;
+    yes.disabled = true;
+    if (await act(() => api('DELETE', '/api/admin/party', { name: input.value }))) {
+      codes.clear();
+      ui.view = 'matches';
+      d.close();
+    } else {
+      yes.disabled = false;
+    }
+  } },
+  h('h2', {}, t('deleteLan')), h('p', {}, t('deleteLanWarn')),
+  h('div', { class: 'stack' }, h('label', { for: 'wipe-name' }, t('deleteLanType')), h('strong', { class: 'wrap' }, name), input),
+  errorBox(),
+  h('div', { class: 'row' }, yes, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, t('cancel')))));
+  document.body.append(d);
+  d.showModal();
+}
+
 // ---------- management page ----------
 
 let board = null; // the parts of the management page that are redrawn separately
@@ -363,7 +408,7 @@ function adminView() {
   const box = (cls = 'stack') => h('section', { class: cls });
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
-    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), reports: box('stack chat-reports'),
+    players: box('stack gap'), streams: box(), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), prefs: box('panel stack'), backups: box('panel stack'), reports: box('stack chat-reports'),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
     h('header', { class: 'head' }, h('h1', {}, t(title)), action), content);
@@ -374,7 +419,9 @@ function adminView() {
     page('show', 'navShow', null, h('div', { class: 'cols half' }, h('div', { class: 'stack gap' }, board.streams, board.streamForm), h('div', { class: 'stack gap' }, board.obs, board.screen))),
     page('settings', 'settings', null, h('div', { class: 'stack gap narrow' }, h('section', { class: 'panel row spread' },
       h('div', {}, h('h2', {}, t('editLan')), h('div', { class: 'sub' }, t('editLanHint'))),
-      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), board.prefs))), board.form);
+      h('button', { class: 'btn primary', 'data-k': 'edit', onclick: () => { openWizard(1); setError(''); render(); } }, t('change'))), board.prefs, board.backups, h('section', { class: 'panel row spread' },
+      h('div', { class: 'grow' }, h('h2', {}, t('deleteLan')), h('div', { class: 'sub' }, t('deleteLanHint'))),
+      h('button', { class: 'btn danger', 'data-k': 'wipe', onclick: deleteLan }, t('remove')))))), board.form);
   drawBoard(true);
   return root;
 }
@@ -391,6 +438,7 @@ function showView(id) {
 // change, so a refresh never wipes out what someone is typing.
 let formKey = '';
 let playersKey = '';
+let backupsKey = '';
 function drawBoard(all) {
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
     h('div', { class: 'nav' }, VIEWS.map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length))))),
@@ -407,6 +455,13 @@ function drawBoard(all) {
   const fk = JSON.stringify([S.games, S.players, getLang()]);
   if (all || fk !== formKey) mount(board.form, matchForm());
   formKey = fk;
+  const bk = JSON.stringify([S.backups, getLang()]);
+  if (all || bk !== backupsKey) {
+    const open = board.backups.querySelector('details')?.open;
+    mount(board.backups, backupsView(S.backups, backupTools));
+    board.backups.querySelector('details').open = Boolean(open);
+  }
+  backupsKey = bk;
   const pk = JSON.stringify([S.players, S.addresses, ui.address, [...codes], getLang()]);
   if (all || pk !== playersKey) mount(board.players, addressPicker(), invites());
   playersKey = pk;

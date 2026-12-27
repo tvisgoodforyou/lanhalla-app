@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/tvisgoodforyou/lanhalla/internal/server"
+	"lanhalla/internal/server"
 )
 
 var version = "dev"

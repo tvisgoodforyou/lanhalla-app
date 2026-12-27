@@ -1,11 +1,11 @@
 # Wensen voor later
 
-Nog niet gebouwd. De fase ligt pas vast als ze bevestigd is.
+Nog niet gebouwd. De fase ligt nog niet vast.
 
 ## Rest van fase 1
 
 - Nieuwe edities, en scores over alle edities heen
-- Back-ups maken en terugzetten, en bijwerken
+- Bijwerken vanuit de app zelf
 - Banner, en functies aan- of uitzetten
 - Inloggen met Discord en Google, en een eigen webadres met https
 - Games waarbij iedereen samen speelt of de snelste tijd telt
