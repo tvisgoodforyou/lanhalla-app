@@ -5,7 +5,8 @@ import { api, ask, clock, errorText, h, icon, mount, segmented, t } from './comm
 const MAX = 20; // of one thing
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-export function createFood(url) {
+// onSplit opens the page with the costs, for one order.
+export function createFood(url, onSplit) {
   const organiser = url.includes('/admin/');
   const start = h('div', {});
   const list = h('div', { class: 'stack gap' });
@@ -142,9 +143,9 @@ export function createFood(url) {
   }
 
   function newCard(r) {
-    const [head, mine, all, foot] = [h('div', { class: 'row spread' }), h('div', { class: 'stack' }), h('div', { class: 'stack' }), h('div', { class: 'row' })];
+    const [head, mine, all, cost, foot] = [h('div', { class: 'row spread' }), h('div', { class: 'stack' }), h('div', { class: 'stack' }), h('div', {}), h('div', { class: 'row' })];
     const order = h('div', { class: 'stack' }, mine, ownForm(r));
-    return { el: h('section', { class: 'card stack gap' }, head, order, all, foot), head, order, mine, all, foot };
+    return { el: h('section', { class: 'card stack gap' }, head, order, all, cost, foot), head, order, mine, all, cost, foot };
   }
 
   function drawCard(c, r) {
@@ -156,6 +157,9 @@ export function createFood(url) {
     mount(c.all, h('strong', {}, t('foodTogether')),
       r.lines.length > 0 && segmented([['item', t('foodByItem')], ['person', t('foodByPerson')]], by, (v) => { by = v; drawList(); }, 'f-by' + r.id, t('view')),
       together(r));
+    const took = organiser || r.mine || r.lines.some((l) => l.playerId === data.me && l.qty > 0);
+    mount(c.cost, r.split ? h('span', { class: 'sub' }, t('costFoodDone')) : h('button', { class: 'btn', 'data-k': 'f-cost' + r.id, onclick: () => onSplit(r) }, icon('costs'), t('costFood')));
+    c.cost.hidden = !onSplit || r.open || !r.lines.length || !took;
     c.foot.hidden = !r.mine;
     if (!r.mine) return;
     mount(c.foot, h('button', { class: 'btn', 'data-k': 'f-open' + r.id, onclick: () => send(() => api('PUT', `${url}/${r.id}/open`, { open: !r.open })) }, t(r.open ? 'foodClose' : 'foodReopen')), h('span', { class: 'grow' }),

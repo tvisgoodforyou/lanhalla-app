@@ -58,6 +58,7 @@ type foodRound struct {
 	Open   bool       `json:"open"`
 	Menu   []string   `json:"menu"`
 	Lines  []foodLine `json:"lines"`
+	Split  bool       `json:"split"` // someone added what it cost
 }
 
 func (a *App) foodRoutes(mux *http.ServeMux) {
@@ -82,7 +83,7 @@ func (s *Store) food(edition, viewer int64) ([]foodRound, error) {
 		var name sql.NullString
 		var gone sql.NullBool
 		f.Menu, f.Lines = []string{}, []foodLine{}
-		if err := r.Scan(&f.ID, &f.Title, &f.EndsAt, &f.Open, &by, &name, &gone); err != nil {
+		if err := r.Scan(&f.ID, &f.Title, &f.EndsAt, &f.Open, &f.Split, &by, &name, &gone); err != nil {
 			return err
 		}
 		if by.Valid {
@@ -90,7 +91,7 @@ func (s *Store) food(edition, viewer int64) ([]foodRound, error) {
 		}
 		f.Mine = viewer == 0 || by.Int64 == viewer
 		return nil
-	}, "SELECT f.id, f.title, f.ends_at, "+foodOpen+` AS is_open, p.id, p.name, p.deleted FROM food_rounds f
+	}, "SELECT f.id, f.title, f.ends_at, "+foodOpen+` AS is_open, EXISTS (SELECT 1 FROM expenses x WHERE x.food_id = f.id), p.id, p.name, p.deleted FROM food_rounds f
 		LEFT JOIN players p ON p.id = f.player_id WHERE f.edition_id = ? ORDER BY is_open DESC, f.id DESC`, now(), edition)
 	if err != nil {
 		return nil, err

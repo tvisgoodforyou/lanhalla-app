@@ -6,6 +6,7 @@ import { aboutView } from './about.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
+import { createCosts, money } from './kosten.js';
 import { profileCard } from './profiel.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
@@ -24,7 +25,7 @@ const chat = createChat((unread) => { ui.unread = unread; drawUnread(); });
 // A photo that is open is one step for the back button of the phone.
 const album = createAlbum({ openStep: () => history.pushState({ photo: true }, ''), closeStep: () => history.back() });
 
-const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food') });
+const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food', splitFood), costs: createCosts('/api/costs') });
 let tools = newTools();
 
 function chooseLang(l) {
@@ -155,7 +156,7 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -174,6 +175,12 @@ function openMore(id) {
   history.pushState({ more: id }, '');
   show(id);
 }
+// From a food order to its costs. The back button then goes to the list of pages.
+function splitFood(round) {
+  history.replaceState({ more: 'costs' }, '');
+  show('costs');
+  tools.costs.fromFood(round);
+}
 addEventListener('popstate', () => { if (data && inMore() && !album.back()) show('more'); });
 
 function albumView() {
@@ -182,7 +189,7 @@ function albumView() {
 }
 
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
@@ -197,7 +204,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
@@ -228,6 +235,8 @@ function nowView() {
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
     data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
+    data.costs?.owe > 0 && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('costYouOwe', { x: money(data.costs.owe, data.costs.currency) }))),
+      h('button', { class: 'btn', 'data-k': 'owe', onclick: () => openMore('costs') }, t('costShow'))),
     data.tournaments.filter((x) => !x.finished).map((x) => h('section', {}, h('h2', {}, x.name),
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
       h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
@@ -323,7 +332,7 @@ function profileView() {
     h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart')),
     h('button', { class: 'btn', onclick: () => act(() => api('POST', '/api/logout', {})) }, t('logout')),
     ui.deleting
-      ? h('div', { class: 'stack danger-box', role: 'alert' }, h('div', {}, t('deleteMeSure')), h('div', { class: 'row even' },
+      ? h('div', { class: 'stack danger-box', role: 'alert' }, h('div', {}, t('deleteMeSure')), data.costs && data.costs.owe + data.costs.get > 0 && h('strong', {}, t('costLeave')), h('div', { class: 'row even' },
         h('button', { class: 'btn danger', onclick: () => { ui.deleting = false; act(() => api('DELETE', '/api/me')); } }, t('deleteYes')),
         h('button', { class: 'btn', onclick: () => { ui.deleting = false; render(); } }, t('cancel'))))
       : h('button', { class: 'btn danger', onclick: () => { ui.deleting = true; render(); } }, t('deleteMe')),

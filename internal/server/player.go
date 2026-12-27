@@ -135,6 +135,11 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 	if out["album"], err = a.store.albumSummary(); err != nil {
 		return err
 	}
+	if e := out["edition"].(*edition); e != nil {
+		if out["costs"], err = a.store.costSummary(p.ID); err != nil {
+			return err
+		}
+	}
 	return writeJSON(w, http.StatusOK, out)
 }
 
@@ -180,7 +185,8 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 
 // deletePlayer erases the name, the clan tag, the photo, the code, the sessions,
 // the chat messages, the album items and the food orders. Finished matches stay,
-// without the name, so that the scores of others remain right. Matches that are
+// without the name, so that the scores of others remain right. So do costs and
+// repayments, because others still count on that money. Matches that are
 // not finished cannot be played any more and disappear, except in a tournament:
 // there the opponent wins.
 func (s *Store) deletePlayer(id int64) error {

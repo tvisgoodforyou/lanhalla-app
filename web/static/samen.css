@@ -44,3 +44,12 @@ textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--edge); borde
 .cover-result { min-height: 11rem; font-size: 9rem; line-height: 1.2; font-weight: 800; color: var(--tint); overflow-wrap: anywhere; }
 .cover .teams { width: 100%; max-width: 170rem; grid-template-columns: repeat(auto-fit, minmax(34rem, 1fr)); gap: 2.4rem; text-align: left; }
 .cover .team { padding: 2.4rem 3rem; border-radius: 2rem; background: var(--card); font-size: 3.8rem; line-height: 1.35; font-weight: 600; }
+
+/* Sharing costs */
+.cash { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+input.cash { width: 104px !important; text-align: right; }
+.debt .cash { font-size: 18px; color: var(--tint); }
+.own-share label { display: block; }
+.cost { align-items: flex-start !important; }
+.cost .sub { font-weight: 400; }
+.cost-tools { flex-basis: 100%; }

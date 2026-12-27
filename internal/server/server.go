@@ -40,6 +40,7 @@ type App struct {
 	chatFiles   *limiter
 	albumPosts  *limiter
 	toolPosts   *limiter
+	costs       sync.Mutex
 	static      fs.FS
 	crossOrigin *http.CrossOriginProtection
 	outside     outside
@@ -212,6 +213,7 @@ func (a *App) Handler() http.Handler {
 	a.albumRoutes(mux)
 	a.drawRoutes(mux)
 	a.foodRoutes(mux)
+	a.costRoutes(mux)
 
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))
