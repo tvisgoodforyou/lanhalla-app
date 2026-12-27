@@ -2,6 +2,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -26,6 +27,8 @@ type App struct {
 	port        int
 	version     string
 	hub         *hub
+	backups     *backups
+	stop        context.CancelFunc
 	codeTries   *limiter
 	adminTries  *limiter
 	chatPosts   *limiter
@@ -41,8 +44,14 @@ func New(store *Store, port int, version string) *App {
 	if err != nil {
 		panic(err)
 	}
+	b, err := newBackups(store)
+	if err != nil {
+		log.Printf("backups: %v", err)
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	go b.run(ctx)
 	a := &App{
-		store: store, port: port, version: version, hub: newHub(),
+		store: store, port: port, version: version, hub: newHub(), backups: b, stop: stop,
 		codeTries:   newLimiter(10, 10*time.Minute),
 		adminTries:  newLimiter(10, 10*time.Minute),
 		chatPosts:   newLimiter(40, 30*time.Second),
@@ -58,7 +67,10 @@ func New(store *Store, port int, version string) *App {
 }
 
 // Shutdown ends the live connections, so that the server can stop.
-func (a *App) Shutdown() { a.hub.close() }
+func (a *App) Shutdown() {
+	a.stop()
+	a.hub.close()
+}
 
 // apiError is an error the page may show. The code is translated in the browser.
 type apiError struct {
@@ -183,7 +195,14 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/admin/logo", a.admin(a.saveLogo))
 	mux.HandleFunc("DELETE /api/admin/logo", a.admin(a.deleteLogo))
 	mux.HandleFunc("PUT /api/admin/edition", a.admin(a.saveEdition))
-	mux.HandleFunc("DELETE /api/admin/party", a.admin(a.deleteParty))
+	mux.HandleFunc("DELETE /api/admin/party", a.owner(a.deleteParty))
+	mux.HandleFunc("GET /api/admin/backups", a.owner(a.backupList))
+	mux.HandleFunc("POST /api/admin/backups", a.owner(a.backupMake))
+	mux.HandleFunc("GET /api/admin/backups/{name}", a.owner(a.backupDownload))
+	mux.HandleFunc("POST /api/admin/backups/{name}/restore", a.owner(a.backupRestore))
+	mux.HandleFunc("PUT /api/admin/backup-folder", a.owner(a.backupFolder))
+	mux.HandleFunc("PUT /api/admin/backup-upload", a.owner(a.backupUpload))
+	mux.HandleFunc("POST /api/admin/backup-upload/restore", a.owner(a.backupRestoreUpload))
 	mux.HandleFunc("PUT /api/admin/games", a.admin(a.saveGames))
 	mux.HandleFunc("POST /api/admin/setup-done", a.admin(a.setupDone))
 	mux.HandleFunc("PUT /api/admin/announcement", a.admin(a.saveAnnouncement))
@@ -296,6 +315,10 @@ func (a *App) admin(h handler) http.HandlerFunc {
 		return h(w, r)
 	})
 }
+
+// owner is for what only the main organiser may do: deleting the LAN party, and
+// backups. For now there is one organiser.
+func (a *App) owner(h handler) http.HandlerFunc { return a.admin(h) }
 
 func (a *App) player(h func(http.ResponseWriter, *http.Request, *player) error) http.HandlerFunc {
 	return a.wrap(func(w http.ResponseWriter, r *http.Request) error {
