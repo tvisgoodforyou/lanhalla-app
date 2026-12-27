@@ -47,6 +47,7 @@ type App struct {
 	costs       sync.Mutex
 	static      fs.FS
 	crossOrigin *http.CrossOriginProtection
+	background  sync.WaitGroup // what Shutdown waits for
 	outside     outside
 	sso         *sso
 	discord     *discord
@@ -108,9 +109,9 @@ func New(store *Store, port int, version string) *App {
 	a.moments.on(a.lights.moment)
 	a.moments.on(a.postMoment)
 	a.moments.pause()() // what happened before now is old news
-	go a.moments.run(ctx, a.hub.server)
-	go a.lights.run(ctx)
-	go a.runDiscord(ctx)
+	a.background.Go(func() { a.moments.run(ctx, a.hub.server) })
+	a.background.Go(func() { a.lights.run(ctx) })
+	a.background.Go(func() { a.runDiscord(ctx) })
 	return a
 }
 
@@ -118,8 +119,10 @@ func New(store *Store, port int, version string) *App {
 func (a *App) Shutdown() {
 	a.stop()
 	a.hub.close()
+	done := make(chan struct{})
+	go func() { a.background.Wait(); close(done) }()
 	select { // puts the lamps back when a light show is on
-	case <-a.lights.done:
+	case <-done:
 	case <-time.After(6 * time.Second):
 	}
 	a.outside.mu.Lock()

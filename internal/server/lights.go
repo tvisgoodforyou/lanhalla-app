@@ -87,7 +87,6 @@ type lights struct {
 	changed func()
 	unit    time.Duration // one second, or less in a test
 	wake    chan struct{}
-	done    chan struct{}
 
 	pairMu sync.Mutex // one attempt to connect at a time
 	pair   pairing
@@ -107,7 +106,7 @@ var (
 )
 
 func loadLights(file string, changed func()) *lights {
-	l := &lights{file: file, changed: changed, unit: time.Second, wake: make(chan struct{}, 1), done: make(chan struct{})}
+	l := &lights{file: file, changed: changed, unit: time.Second, wake: make(chan struct{}, 1)}
 	b, err := os.ReadFile(file)
 	if err == nil {
 		err = json.Unmarshal(b, &l.cfg)
@@ -182,7 +181,6 @@ func (l *lights) stop() {
 
 // run plays the shows one by one, until the server stops.
 func (l *lights) run(ctx context.Context) {
-	defer close(l.done)
 	for {
 		l.work(ctx)
 		var again <-chan time.Time
