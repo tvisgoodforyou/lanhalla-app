@@ -213,6 +213,10 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/matches/{id}/confirm", a.admin(a.adminConfirm))
 	mux.HandleFunc("PUT /api/admin/matches/{id}/on-stream", a.admin(a.adminOnStream))
 	mux.HandleFunc("POST /api/admin/matches/{id}/reopen", a.admin(a.adminReopen))
+	mux.HandleFunc("POST /api/admin/tournaments", a.admin(a.addTournament))
+	mux.HandleFunc("DELETE /api/admin/tournaments/{id}", a.admin(a.deleteTournament))
+	mux.HandleFunc("POST /api/admin/tournaments/{id}/draw", a.admin(a.redraw))
+	mux.HandleFunc("POST /api/admin/tournaments/{id}/teams/{team}/withdraw", a.admin(a.withdrawTeam))
 
 	mux.HandleFunc("/api/", a.wrap(func(http.ResponseWriter, *http.Request) error { return errNotFound }))
 	mux.HandleFunc("GET /{$}", a.page("index.html"))
