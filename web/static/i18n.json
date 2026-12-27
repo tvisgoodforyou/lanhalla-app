@@ -192,5 +192,8 @@
   "showInObs": ["Tonen in OBS", "Show in OBS", "Montrer dans OBS", "In OBS zeigen", "Mostrar en OBS"],
   "inObs": ["Staat in OBS", "Shown in OBS", "Affiché dans OBS", "Wird in OBS gezeigt", "Se ve en OBS"],
   "renewNote": ["Een nieuwe link geldt ook voor OBS: plak daar dan alles opnieuw.", "A new link also applies to OBS: paste everything there again.", "Un nouveau lien vaut aussi pour OBS : recolle tout là-bas.", "Ein neuer Link gilt auch für OBS: Füge dort alles neu ein.", "Un enlace nuevo también afecta a OBS: vuelve a pegarlo todo allí."],
-  "err_bad_youtube": ["Plak de link van één YouTube-video of livestream, zoals https://youtu.be/…", "Paste the link of one YouTube video or live stream, such as https://youtu.be/…", "Colle le lien d’une vidéo ou d’un direct YouTube, comme https://youtu.be/…", "Füge den Link zu einem YouTube-Video oder Livestream ein, zum Beispiel https://youtu.be/…", "Pega el enlace de un vídeo o directo de YouTube, como https://youtu.be/…"]
+  "err_bad_youtube": ["Plak de link van één YouTube-video of livestream, zoals https://youtu.be/…", "Paste the link of one YouTube video or live stream, such as https://youtu.be/…", "Colle le lien d’une vidéo ou d’un direct YouTube, comme https://youtu.be/…", "Füge den Link zu einem YouTube-Video oder Livestream ein, zum Beispiel https://youtu.be/…", "Pega el enlace de un vídeo o directo de YouTube, como https://youtu.be/…"],
+  "navShow": ["Stream en scherm", "Stream and screen", "Stream et écran", "Stream und Bildschirm", "Stream y pantalla"],
+  "editLan": ["Lanparty aanpassen", "Edit LAN party", "Modifier la LAN party", "LAN-Party bearbeiten", "Editar la LAN party"],
+  "editLanHint": ["Naam, logo, kleuren, datum, plaats en games.", "Name, logo, colours, date, place and games.", "Nom, logo, couleurs, date, lieu et jeux.", "Name, Logo, Farben, Datum, Ort und Spiele.", "Nombre, logotipo, colores, fecha, lugar y juegos."]
 }
