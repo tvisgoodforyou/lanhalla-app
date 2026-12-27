@@ -27,7 +27,7 @@ jobs:
           curl -sSfL -o mediamtx.zip https://github.com/bluenviron/mediamtx/releases/download/v1.23.0/mediamtx_v1.23.0_windows_amd64.zip
           echo "4bd2a2d5347c9644faa1479aacfb6bd7d376870f4b27a60de829ac8d3c5a1534  mediamtx.zip" | sha256sum -c -
           mkdir -p dist/lanhalla/spelbeeld
-          unzip -q -j mediamtx.zip mediamtx.exe LICENSE -d dist/lanhalla/spelbeeld
+          /c/Windows/System32/tar.exe -xf mediamtx.zip -C dist/lanhalla/spelbeeld mediamtx.exe LICENSE # can read zip
           mv dist/lanhalla/spelbeeld/LICENSE dist/lanhalla/spelbeeld/LICENSE-MediaMTX.txt
       - name: Test
         run: LANHALLA_MEDIAMTX="$PWD/dist/lanhalla/spelbeeld/mediamtx.exe" sh -c 'go vet ./... && go test ./...'
