@@ -1,0 +1,317 @@
+package server
+
+import (
+	"database/sql"
+	"errors"
+	"fmt"
+	"net/url"
+	"path/filepath"
+	"time"
+
+	_ "modernc.org/sqlite"
+)
+
+// Store keeps everything in one SQLite file on the organiser's PC.
+type Store struct{ db *sql.DB }
+
+// Each entry upgrades the database by one version. Never change an entry that
+// has been released; add a new one.
+var migrations = []string{`
+CREATE TABLE org (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  name TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT 'nl',
+  brand TEXT NOT NULL DEFAULT '#1f3fd1',
+  accent TEXT NOT NULL DEFAULT '#ffd23f',
+  plate TEXT NOT NULL DEFAULT 'none',
+  logo BLOB,
+  logo_version INTEGER NOT NULL DEFAULT 0,
+  admin_hash TEXT NOT NULL DEFAULT '',
+  screen_token TEXT NOT NULL DEFAULT '',
+  setup_done INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO org (id) VALUES (1);
+CREATE TABLE editions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  date_from TEXT NOT NULL,
+  date_to TEXT NOT NULL,
+  place TEXT NOT NULL DEFAULT '',
+  announcement TEXT NOT NULL DEFAULT '',
+  active INTEGER NOT NULL DEFAULT 1
+);
+CREATE UNIQUE INDEX one_active_edition ON editions(active) WHERE active = 1;
+CREATE TABLE games (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  edition_id INTEGER NOT NULL REFERENCES editions(id),
+  name TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('solo','team'))
+);
+CREATE TABLE players (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  name_key TEXT UNIQUE,
+  code_hash TEXT UNIQUE,
+  created TEXT NOT NULL,
+  deleted INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE matches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  edition_id INTEGER NOT NULL REFERENCES editions(id),
+  game_id INTEGER NOT NULL REFERENCES games(id),
+  best_of INTEGER NOT NULL,
+  starts_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','live','reported','done')),
+  score_a INTEGER NOT NULL DEFAULT 0,
+  score_b INTEGER NOT NULL DEFAULT 0,
+  winner TEXT NOT NULL DEFAULT '' CHECK (winner IN ('','a','b')),
+  reported_by TEXT NOT NULL DEFAULT '' CHECK (reported_by IN ('','a','b')),
+  finished_at TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE match_players (
+  match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+  player_id INTEGER NOT NULL REFERENCES players(id),
+  side TEXT NOT NULL CHECK (side IN ('a','b')),
+  PRIMARY KEY (match_id, player_id)
+);
+CREATE TABLE sessions (
+  token_hash TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('admin','player')),
+  player_id INTEGER REFERENCES players(id) ON DELETE CASCADE,
+  expires INTEGER NOT NULL
+);
+`}
+
+// OpenStore opens the database and brings it up to date.
+func OpenStore(path string) (*Store, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return nil, err
+	}
+	q := url.Values{"_pragma": {"foreign_keys(1)", "journal_mode(WAL)", "synchronous(FULL)", "busy_timeout(5000)", "secure_delete(1)"}}
+	p := filepath.ToSlash(abs)
+	if p[0] != '/' {
+		p = "/" + p // file:///C:/...
+	}
+	u := url.URL{Scheme: "file", Path: p, RawQuery: q.Encode()}
+	db, err := sql.Open("sqlite", u.String())
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(1)
+	s := &Store{db}
+	if err := s.migrate(); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("database: %w", err)
+	}
+	return s, nil
+}
+
+func (s *Store) migrate() error {
+	var v int
+	if err := s.db.QueryRow("PRAGMA user_version").Scan(&v); err != nil {
+		return err
+	}
+	if v > len(migrations) {
+		return errors.New("deze gegevens horen bij een nieuwere versie / this data belongs to a newer version")
+	}
+	for ; v < len(migrations); v++ {
+		err := s.tx(func(tx *sql.Tx) error {
+			if _, err := tx.Exec(migrations[v]); err != nil {
+				return err
+			}
+			_, err := tx.Exec(fmt.Sprintf("PRAGMA user_version = %d", v+1))
+			return err
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Close closes the database.
+func (s *Store) Close() error { return s.db.Close() }
+
+func (s *Store) tx(f func(*sql.Tx) error) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err := f(tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// ResetAdminPassword forgets the password and ends all organiser sessions.
+func (s *Store) ResetAdminPassword() error {
+	return s.tx(func(tx *sql.Tx) error {
+		if _, err := tx.Exec("UPDATE org SET admin_hash = ''"); err != nil {
+			return err
+		}
+		_, err := tx.Exec("DELETE FROM sessions WHERE kind = 'admin'")
+		return err
+	})
+}
+
+type org struct {
+	Name        string `json:"name"`
+	Lang        string `json:"lang"`
+	Brand       string `json:"brand"`
+	Accent      string `json:"accent"`
+	Plate       string `json:"plate"`
+	LogoVersion int    `json:"logoVersion"` // 0 means no logo
+	SetupDone   bool   `json:"setupDone"`
+}
+
+type edition struct {
+	ID           int64  `json:"id"`
+	Name         string `json:"name"`
+	From         string `json:"from"`
+	To           string `json:"to"`
+	Place        string `json:"place"`
+	Announcement string `json:"announcement"`
+}
+
+type game struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+	Mode string `json:"mode"`
+}
+
+type player struct {
+	ID      int64  `json:"id"`
+	Name    string `json:"name"`
+	Deleted bool   `json:"deleted,omitempty"`
+	Since   int    `json:"since"`
+}
+
+type match struct {
+	ID         int64    `json:"id"`
+	GameID     int64    `json:"gameId"`
+	Game       string   `json:"game"`
+	Mode       string   `json:"mode"`
+	BestOf     int      `json:"bestOf"`
+	StartsAt   string   `json:"startsAt"`
+	Status     string   `json:"status"`
+	ScoreA     int      `json:"scoreA"`
+	ScoreB     int      `json:"scoreB"`
+	Winner     string   `json:"winner"`
+	ReportedBy string   `json:"reportedBy"`
+	FinishedAt string   `json:"finishedAt"`
+	A          []player `json:"a"`
+	B          []player `json:"b"`
+}
+
+type ladderRow struct {
+	Pos    int    `json:"pos"`
+	ID     int64  `json:"id"`
+	Name   string `json:"name"`
+	Played int    `json:"played"`
+	Won    int    `json:"won"`
+	Points int    `json:"points"`
+}
+
+func (s *Store) org() (o org, err error) {
+	err = s.db.QueryRow("SELECT name, lang, brand, accent, plate, logo_version, setup_done FROM org").
+		Scan(&o.Name, &o.Lang, &o.Brand, &o.Accent, &o.Plate, &o.LogoVersion, &o.SetupDone)
+	return
+}
+
+// edition returns the active edition, or nil when there is none yet.
+func (s *Store) edition() (*edition, error) {
+	var e edition
+	err := s.db.QueryRow("SELECT id, name, date_from, date_to, place, announcement FROM editions WHERE active = 1").
+		Scan(&e.ID, &e.Name, &e.From, &e.To, &e.Place, &e.Announcement)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	return &e, err
+}
+
+func query[T any](s *Store, scan func(*sql.Rows, *T) error, q string, args ...any) ([]T, error) {
+	rows, err := s.db.Query(q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []T{}
+	for rows.Next() {
+		var v T
+		if err := scan(rows, &v); err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) games(edition int64) ([]game, error) {
+	return query(s, func(r *sql.Rows, g *game) error { return r.Scan(&g.ID, &g.Name, &g.Mode) },
+		"SELECT id, name, mode FROM games WHERE edition_id = ? ORDER BY id", edition)
+}
+
+func scanPlayer(r *sql.Rows, p *player) error {
+	var created string
+	if err := r.Scan(&p.ID, &p.Name, &p.Deleted, &created); err != nil {
+		return err
+	}
+	if t, err := time.Parse(time.RFC3339, created); err == nil {
+		p.Since = t.Local().Year()
+	}
+	return nil
+}
+
+func (s *Store) players(withDeleted bool) ([]player, error) {
+	q := "SELECT id, name, deleted, created FROM players"
+	if !withDeleted {
+		q += " WHERE deleted = 0"
+	}
+	return query(s, scanPlayer, q+" ORDER BY name_key, id")
+}
+
+func (s *Store) matches(edition int64) ([]match, error) {
+	ms, err := query(s, func(r *sql.Rows, m *match) error {
+		m.A, m.B = []player{}, []player{}
+		return r.Scan(&m.ID, &m.GameID, &m.Game, &m.Mode, &m.BestOf, &m.StartsAt, &m.Status,
+			&m.ScoreA, &m.ScoreB, &m.Winner, &m.ReportedBy, &m.FinishedAt)
+	}, `SELECT m.id, m.game_id, g.name, g.mode, m.best_of, m.starts_at, m.status, m.score_a, m.score_b,
+		m.winner, m.reported_by, m.finished_at
+		FROM matches m JOIN games g ON g.id = m.game_id WHERE m.edition_id = ? ORDER BY m.starts_at, m.id`, edition)
+	if err != nil {
+		return nil, err
+	}
+	all, err := s.players(true)
+	if err != nil {
+		return nil, err
+	}
+	byID := map[int64]player{}
+	for _, p := range all {
+		byID[p.ID] = p
+	}
+	type link struct {
+		match, player int64
+		side          string
+	}
+	links, err := query(s, func(r *sql.Rows, l *link) error { return r.Scan(&l.match, &l.player, &l.side) },
+		`SELECT mp.match_id, mp.player_id, mp.side FROM match_players mp JOIN matches m ON m.id = mp.match_id
+		WHERE m.edition_id = ? ORDER BY mp.rowid`, edition)
+	if err != nil {
+		return nil, err
+	}
+	idx := map[int64]int{}
+	for i, m := range ms {
+		idx[m.ID] = i
+	}
+	for _, l := range links {
+		m := &ms[idx[l.match]]
+		if l.side == "a" {
+			m.A = append(m.A, byID[l.player])
+		} else {
+			m.B = append(m.B, byID[l.player])
+		}
+	}
+	return ms, nil
+}

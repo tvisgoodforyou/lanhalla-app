@@ -1,0 +1,296 @@
+// Package server is the Lanhalla web server: storage, rights and the API.
+package server
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"io/fs"
+	"log"
+	"mime"
+	"net/http"
+	"path"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/tvisgoodforyou/lanhalla/web"
+)
+
+// App is the web application.
+type App struct {
+	store       *Store
+	port        int
+	version     string
+	hub         *hub
+	codeTries   *limiter
+	adminTries  *limiter
+	static      fs.FS
+	crossOrigin *http.CrossOriginProtection
+}
+
+// New makes the application on top of an open store.
+func New(store *Store, port int, version string) *App {
+	static, err := fs.Sub(web.Files, "static")
+	if err != nil {
+		panic(err)
+	}
+	return &App{
+		store: store, port: port, version: version, hub: newHub(),
+		codeTries:   newLimiter(10, 10*time.Minute),
+		adminTries:  newLimiter(10, 10*time.Minute),
+		static:      static,
+		crossOrigin: http.NewCrossOriginProtection(),
+	}
+}
+
+// Shutdown ends the live connections, so that the server can stop.
+func (a *App) Shutdown() { a.hub.close() }
+
+// apiError is an error the page may show. The code is translated in the browser.
+type apiError struct {
+	status int
+	code   string
+}
+
+func (e apiError) Error() string { return e.code }
+
+func fail(status int, code string) error { return apiError{status, code} }
+
+func bad(code string) error { return fail(http.StatusBadRequest, code) }
+
+var errNotFound = fail(http.StatusNotFound, "not_found")
+
+type handler func(http.ResponseWriter, *http.Request) error
+
+func (a *App) wrap(h handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		err := h(w, r)
+		if err == nil {
+			return
+		}
+		var e apiError
+		if !errors.As(err, &e) {
+			// Details stay in the server window, never in the answer.
+			log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
+			e = apiError{http.StatusInternalServerError, "server"}
+		}
+		writeJSON(w, e.status, map[string]string{"error": e.code})
+	}
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	return json.NewEncoder(w).Encode(v)
+}
+
+func readJSON(w http.ResponseWriter, r *http.Request, v any) error {
+	if ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); ct != "application/json" {
+		return fail(http.StatusUnsupportedMediaType, "bad_request")
+	}
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
+	d.DisallowUnknownFields()
+	if err := d.Decode(v); err != nil {
+		return bad("bad_request")
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return bad("bad_request")
+	}
+	return nil
+}
+
+func pathID(r *http.Request) (int64, error) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id < 1 {
+		return 0, errNotFound
+	}
+	return id, nil
+}
+
+// cleanText trims typed text and refuses control characters and invisible
+// direction marks, which can make one name look like another.
+func cleanText(s string, maxLen int, required bool) (string, error) {
+	s = strings.Join(strings.Fields(s), " ")
+	if s == "" && required {
+		return "", bad("empty")
+	}
+	if !utf8.ValidString(s) || utf8.RuneCountInString(s) > maxLen {
+		return "", bad("too_long")
+	}
+	for _, c := range s {
+		// U+200D joins the parts of some emoji and is harmless.
+		if unicode.IsControl(c) || (unicode.Is(unicode.Cf, c) && c != '\u200d') {
+			return "", bad("bad_text")
+		}
+	}
+	return s, nil
+}
+
+var (
+	colorRE = regexp.MustCompile(`^#[0-9a-f]{6}$`)
+	langs   = map[string]bool{"nl": true, "en": true, "fr": true, "de": true, "es": true}
+	plates  = map[string]bool{"none": true, "light": true, "dark": true}
+)
+
+// Handler returns the complete web application.
+func (a *App) Handler() http.Handler {
+	mux := http.NewServeMux()
+
+	// Open to everyone on the local network.
+	mux.HandleFunc("GET /api/public", a.wrap(a.public))
+	mux.HandleFunc("GET /api/logo", a.wrap(a.logo))
+	mux.HandleFunc("GET /api/events", a.wrap(a.events))
+	mux.HandleFunc("POST /api/login", a.wrap(a.login))
+	mux.HandleFunc("POST /api/logout", a.wrap(a.logout))
+	// Needs the secret link of the big screen.
+	mux.HandleFunc("GET /api/screen", a.wrap(a.screen))
+
+	// Needs a logged-in player.
+	mux.HandleFunc("GET /api/me", a.player(a.me))
+	mux.HandleFunc("DELETE /api/me", a.player(a.deleteMe))
+	mux.HandleFunc("POST /api/matches/{id}/start", a.player(a.playerStart))
+	mux.HandleFunc("POST /api/matches/{id}/report", a.player(a.playerReport))
+	mux.HandleFunc("POST /api/matches/{id}/withdraw", a.player(a.playerWithdraw))
+	mux.HandleFunc("POST /api/matches/{id}/confirm", a.player(a.playerConfirm))
+	mux.HandleFunc("POST /api/matches/{id}/dispute", a.player(a.playerDispute))
+
+	// Only on the server PC itself.
+	mux.HandleFunc("GET /api/admin/status", a.local(a.adminStatus))
+	mux.HandleFunc("POST /api/admin/password", a.local(a.adminFirstPassword))
+	mux.HandleFunc("POST /api/admin/login", a.local(a.adminLogin))
+	mux.HandleFunc("POST /api/admin/logout", a.local(a.adminLogout))
+	// Only on the server PC, with the organiser password.
+	mux.HandleFunc("GET /api/admin/state", a.admin(a.adminState))
+	mux.HandleFunc("PUT /api/admin/org", a.admin(a.saveOrg))
+	mux.HandleFunc("PUT /api/admin/logo", a.admin(a.saveLogo))
+	mux.HandleFunc("DELETE /api/admin/logo", a.admin(a.deleteLogo))
+	mux.HandleFunc("PUT /api/admin/edition", a.admin(a.saveEdition))
+	mux.HandleFunc("PUT /api/admin/games", a.admin(a.saveGames))
+	mux.HandleFunc("POST /api/admin/setup-done", a.admin(a.setupDone))
+	mux.HandleFunc("PUT /api/admin/announcement", a.admin(a.saveAnnouncement))
+	mux.HandleFunc("POST /api/admin/screen-link", a.admin(a.renewScreenLink))
+	mux.HandleFunc("POST /api/admin/qr", a.admin(a.qr))
+	mux.HandleFunc("POST /api/admin/players", a.admin(a.addPlayer))
+	mux.HandleFunc("POST /api/admin/players/{id}/code", a.admin(a.renewCode))
+	mux.HandleFunc("DELETE /api/admin/players/{id}", a.admin(a.removePlayer))
+	mux.HandleFunc("POST /api/admin/matches", a.admin(a.addMatch))
+	mux.HandleFunc("DELETE /api/admin/matches/{id}", a.admin(a.deleteMatch))
+	mux.HandleFunc("POST /api/admin/matches/{id}/start", a.admin(a.adminStart))
+	mux.HandleFunc("PUT /api/admin/matches/{id}/score", a.admin(a.adminScore))
+	mux.HandleFunc("POST /api/admin/matches/{id}/confirm", a.admin(a.adminConfirm))
+	mux.HandleFunc("POST /api/admin/matches/{id}/reopen", a.admin(a.adminReopen))
+
+	mux.HandleFunc("/api/", a.wrap(func(http.ResponseWriter, *http.Request) error { return errNotFound }))
+	mux.HandleFunc("GET /{$}", a.page("index.html"))
+	mux.HandleFunc("GET /beheer", func(w http.ResponseWriter, r *http.Request) {
+		if !fromThisPC(r) {
+			a.serveFile(w, r, "not-here.html", http.StatusForbidden)
+			return
+		}
+		a.serveFile(w, r, "beheer.html", http.StatusOK)
+	})
+	mux.HandleFunc("GET /scherm", a.page("scherm.html"))
+	mux.HandleFunc("GET /static/{file...}", func(w http.ResponseWriter, r *http.Request) {
+		name := r.PathValue("file")
+		if path.Ext(name) == ".html" {
+			http.NotFound(w, r)
+			return
+		}
+		a.serveFile(w, r, name, http.StatusOK)
+	})
+
+	return a.guard(a.crossOrigin.Handler(mux))
+}
+
+func (a *App) page(name string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) { a.serveFile(w, r, name, http.StatusOK) }
+}
+
+var contentTypes = map[string]string{
+	".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+	".json": "application/json", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8",
+}
+
+func (a *App) serveFile(w http.ResponseWriter, r *http.Request, name string, status int) {
+	ct, known := contentTypes[path.Ext(name)]
+	data, err := fs.ReadFile(a.static, name)
+	if err != nil || !known {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", ct)
+	w.Header().Set("Cache-Control", "no-cache")
+	if path.Ext(name) == ".woff2" {
+		w.Header().Set("Cache-Control", "max-age=604800")
+	}
+	w.WriteHeader(status)
+	w.Write(data)
+}
+
+// guard applies to every request, before anything else.
+func (a *App) guard(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-App", "Lanhalla")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("Cross-Origin-Resource-Policy", "same-origin")
+		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "+
+			"img-src 'self' blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+		if !isLocalNetwork(remoteIP(r)) || !allowedHost(r) {
+			http.Error(w, "Lanhalla: only on the local network", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// local only lets the server PC itself through.
+func (a *App) local(h handler) http.HandlerFunc {
+	return a.wrap(func(w http.ResponseWriter, r *http.Request) error {
+		if !fromThisPC(r) {
+			return fail(http.StatusForbidden, "only_this_pc")
+		}
+		return h(w, r)
+	})
+}
+
+// admin asks for the server PC and an organiser session.
+func (a *App) admin(h handler) http.HandlerFunc {
+	return a.local(func(w http.ResponseWriter, r *http.Request) error {
+		ok, err := a.store.isAdmin(r)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return fail(http.StatusUnauthorized, "login")
+		}
+		return h(w, r)
+	})
+}
+
+func (a *App) player(h func(http.ResponseWriter, *http.Request, *player) error) http.HandlerFunc {
+	return a.wrap(func(w http.ResponseWriter, r *http.Request) error {
+		p, err := a.store.sessionPlayer(r)
+		if err != nil {
+			return err
+		}
+		if p == nil {
+			return fail(http.StatusUnauthorized, "login")
+		}
+		return h(w, r, p)
+	})
+}
+
+// done tells all open pages to refresh and answers the request.
+func (a *App) done(w http.ResponseWriter) error {
+	a.hub.changed()
+	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}

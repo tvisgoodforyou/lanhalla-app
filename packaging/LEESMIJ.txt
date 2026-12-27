@@ -1,0 +1,23 @@
+LANHALLA
+
+1. Pak deze map eerst volledig uit.
+2. Dubbelklik op lanhalla.exe. Je browser opent vanzelf.
+3. Vraagt Windows Firewall toestemming? Sta enkel privenetwerken toe.
+   Zonder die toestemming kunnen telefoons niet verbinden.
+4. Laat het zwarte venster open tijdens de lanparty.
+
+Kan een telefoon niet verbinden?
+- De telefoon moet op dezelfde wifi zitten als deze pc, geen gastnetwerk.
+- Zet het netwerk van deze pc in Windows op "Prive".
+
+Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
+"Wachtwoord vergeten.cmd".
+
+---
+
+1. Unzip this folder completely first.
+2. Double-click lanhalla.exe. Your browser opens by itself.
+3. Allow private networks only when Windows Firewall asks.
+4. Keep the black window open during the LAN party.
+Forgot the password? Close Lanhalla and double-click
+"Wachtwoord vergeten.cmd".
