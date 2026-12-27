@@ -157,6 +157,10 @@ func (a *App) deleteDiscord(w http.ResponseWriter, _ *http.Request) error {
 }
 
 func (a *App) changeDiscord(w http.ResponseWriter, change func(*discordSettings) error) error {
+	// What happened before this change goes by the old settings.
+	if err := a.moments.check(); err != nil {
+		return err
+	}
 	d := a.discord
 	d.mu.Lock()
 	defer d.mu.Unlock()
