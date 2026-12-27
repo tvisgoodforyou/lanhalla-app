@@ -141,6 +141,7 @@ func (a *App) saveOutside(w http.ResponseWriter, r *http.Request) error {
 	if set.Host == "" && (in.On || strings.TrimSpace(in.Host) != "") {
 		return bad("bad_host")
 	}
+	before := a.outsideNow()
 	b, err := json.Marshal(set)
 	if err != nil {
 		return err
@@ -150,6 +151,12 @@ func (a *App) saveOutside(w http.ResponseWriter, r *http.Request) error {
 	}
 	if err := os.WriteFile(a.outsideFile(), b, 0o600); err != nil {
 		return err
+	}
+	if set.Host != "" && set.Host != before.Host {
+		// Phones signed up on the old address, where nobody can log in any more.
+		if _, err := a.store.db.Exec("DELETE FROM push_devices"); err != nil {
+			return err
+		}
 	}
 	return a.done(w)
 }

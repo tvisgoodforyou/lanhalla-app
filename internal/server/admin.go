@@ -283,8 +283,12 @@ func (a *App) saveAnnouncement(w http.ResponseWriter, r *http.Request) error {
 	if _, err := a.needEdition(); err != nil {
 		return err
 	}
-	if _, err := a.store.db.Exec("UPDATE editions SET announcement = ? WHERE active = 1", text); err != nil {
+	res, err := a.store.db.Exec("UPDATE editions SET announcement = ?1 WHERE active = 1 AND announcement <> ?1", text)
+	if err != nil {
 		return err
+	}
+	if n, _ := res.RowsAffected(); n > 0 && text != "" {
+		a.pushNews()
 	}
 	return a.done(w)
 }

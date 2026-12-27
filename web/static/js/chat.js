@@ -1,6 +1,7 @@
 // Chat between players: one-to-one and in groups.
 import { api, dialog, errorText, face, getLang, h, icon, mount, playerName, shrink, t } from './common.js';
 import { EMOJI, QUICK } from './emoji.js';
+import { canRecord, MAX_SECONDS, record, seconds, stopPlaying, voicePlayer } from './spraak.js';
 
 const MAX_SIDE = 1600;
 const desktop = matchMedia('(hover: hover) and (pointer: fine)');
@@ -30,6 +31,9 @@ export function createChat(onUnread) {
     list = open = null;
     view = 'list';
     error = '';
+    dropVoice();
+    stopPlaying();
+    voices.clear();
     drafts.clear();
     setOpen();
     onUnread(0);
@@ -160,13 +164,15 @@ export function createChat(onUnread) {
   function shortText(m) {
     if (m.kind && m.kind !== 'message') return noteText(m);
     if (m.deleted) return t('chatDeleted');
-    const file = m.file && (m.gif || m.file.gif ? 'GIF' : t('chatPhoto'));
+    const file = m.file && (m.voice || m.file.seconds ? t('voice') : m.gif || m.file.gif ? 'GIF' : t('chatPhoto'));
     return [file, m.text].filter(Boolean).join(': ');
   }
 
   // ---------- screens ----------
 
   function draw() {
+    dropVoice();
+    stopPlaying();
     setOpen();
     if (!list) return;
     const screen = { list: listView, new: newView, group: groupView, chat: chatView, info: infoView }[view];
@@ -305,6 +311,7 @@ export function createChat(onUnread) {
     return [head(titleBox), box, errorBox(), composer];
   }
   function grow() {
+    drawMic();
     input.style.setProperty('height', 'auto');
     input.style.setProperty('height', Math.min(input.scrollHeight + 4, 150) + 'px');
   }
@@ -380,7 +387,8 @@ export function createChat(onUnread) {
       h('div', { class: 'chat-bubble' + (onlyEmoji ? ' only-emoji' : '') },
         showName && h('strong', { class: 'small' }, nameOf(m.playerId)),
         m.reply && quoteBox(m.reply),
-        m.file && h('button', { class: 'chat-photo', 'aria-label': t('chatOpenPhoto'), onclick: () => showPhoto(m.file) }, thumb(m.file, m.file.gif ? 'GIF' : t('chatPhoto'))),
+        m.file?.seconds && voiceOf(m.file),
+        m.file && !m.file.seconds && h('button', { class: 'chat-photo', 'aria-label': t('chatOpenPhoto'), onclick: () => showPhoto(m.file) }, thumb(m.file, m.file.gif ? 'GIF' : t('chatPhoto'))),
         m.deleted ? h('em', {}, t('chatDeleted')) : m.text && h('div', { class: 'chat-text' }, withLinks(m.text)),
         h('div', { class: 'chat-meta' }, m.edited && !m.deleted && t('chatEdited') + ' ', clock(m.created),
           mine && !m.deleted && h('span', { class: seen ? 'seen' : '', role: 'img', 'aria-label': t(seen ? 'chatSeen' : 'chatSent') }, seen ? ' ✓✓' : ' ✓'))),
@@ -389,6 +397,13 @@ export function createChat(onUnread) {
         'aria-pressed': String(ids.includes(self.player)), title: ids.map(nameOf).join(', '), 'aria-label': `${e} ${ids.map(nameOf).join(', ')}`,
         onclick: () => react(m, ids.includes(self.player) ? '' : e),
       }, e, ids.length > 1 && ' ' + ids.length))));
+  }
+  // The same player is used again when a message is drawn again, so that it goes
+  // on playing.
+  const voices = new Map();
+  function voiceOf(f) {
+    if (!voices.has(f.id)) voices.set(f.id, voicePlayer(`/api/files/${f.id}`, f.seconds, fail));
+    return voices.get(f.id);
   }
   const quoteBox = (q) => h('div', { class: 'chat-quote' }, h('strong', {}, nameOf(q.playerId)), h('div', { class: 'chat-cut' }, shortText(q)));
 
@@ -431,7 +446,7 @@ export function createChat(onUnread) {
       h('div', { class: 'chat-quick' }, QUICK.map((e) => h('button', { class: 'chat-emoji', 'aria-pressed': String(e === now), onclick: () => pick(e) }, e)),
         h('button', { class: 'chat-emoji', 'aria-label': t('chatMoreEmoji'), onclick: () => { all.hidden = !all.hidden; } }, icon('plus'))), all,
       item('chatReply', () => { open.reply = m; open.edit = null; drawComposer(); input.focus(); }),
-      mine && Date.now() - new Date(m.created) < 14 * 60e3 && item('chatEdit', () => {
+      mine && !m.file?.seconds && Date.now() - new Date(m.created) < 14 * 60e3 && item('chatEdit', () => {
         Object.assign(open, { edit: m, reply: null, file: null });
         input.value = m.text;
         drawComposer();
@@ -449,6 +464,7 @@ export function createChat(onUnread) {
   // ---------- writing ----------
 
   function drawComposer() {
+    dropVoice();
     const who = open.chat?.kind === 'direct' && other(open.chat);
     if (who && isBlocked(who.id)) {
       return mount(composer, h('div', { class: 'row spread' }, h('span', { class: 'grow' }, t('chatYouBlocked', { x: nameOf(who.id) })),
@@ -464,8 +480,74 @@ export function createChat(onUnread) {
       h('form', { class: 'chat-write', onsubmit: (e) => { e.preventDefault(); send(); } },
         h('button', { type: 'button', class: 'chat-icon', 'data-k': 'smile', 'aria-expanded': String(Boolean(open.panel)), 'aria-label': t('chatEmojiGif'), onclick: () => { open.panel = open.panel ? '' : 'emoji'; drawComposer(); } }, icon('smile')),
         !open.edit && h('button', { type: 'button', class: 'chat-icon', 'data-k': 'file', 'aria-label': t('chatAddPhoto'), onclick: () => file.click() }, icon('photo')), file,
-        input, h('button', { class: 'chat-icon chat-send', 'data-k': 'send', 'aria-label': t('chatSend') }, icon('send'))));
+        input, h('button', { class: 'chat-icon chat-send', 'data-k': 'send', 'aria-label': t('chatSend') }, icon('send')),
+        h('button', { type: 'button', class: 'chat-icon chat-send chat-mic', 'data-k': 'mic', 'aria-label': t('voiceRecord'), onclick: startVoice }, icon('mic'))));
     grow();
+  }
+
+  // ---------- voice messages ----------
+
+  // The microphone takes the place of the send button while there is nothing to send.
+  function drawMic() {
+    const mic = composer.querySelector('.chat-mic');
+    if (!mic) return;
+    mic.hidden = !canRecord() || Boolean(input.value.trim() || open?.file || open?.edit);
+    mic.previousSibling.hidden = !mic.hidden;
+  }
+
+  let voice = null; // the recording that is going on
+  function dropVoice() {
+    const v = voice;
+    voice = null;
+    clearInterval(v?.timer);
+    v?.rec?.end();
+  }
+  async function startVoice() {
+    if (voice || sending) return;
+    dropVoice();
+    stopPlaying();
+    fail('');
+    const o = open;
+    const v = voice = { rec: null, timer: 0 };
+    const time = h('strong', { role: 'timer' }, seconds(0));
+    const state = h('span', { class: 'grow', role: 'status' }, t('voiceWait'));
+    const sendIt = h('button', { type: 'button', class: 'chat-icon chat-send', disabled: true, 'aria-label': t('chatSend'), onclick: () => sendVoice(o, v) }, icon('send'));
+    mount(composer, open.reply && quoteBox(open.reply), h('div', { class: 'chat-write chat-recording' },
+      h('button', { type: 'button', class: 'chat-icon', 'aria-label': t('voiceDrop'), onclick: () => { drawComposer(); input.focus(); } }, icon('trash')), time, state, sendIt));
+    try {
+      const rec = await record(() => {
+        clearInterval(v.timer);
+        composer.classList.remove('live');
+        if (voice === v) state.textContent = t('voiceReady');
+      });
+      if (voice !== v) return rec.end(); // the player went on to something else
+      v.rec = rec;
+      composer.classList.add('live');
+      state.textContent = t('voiceBusy', { x: seconds(MAX_SECONDS) });
+      sendIt.disabled = false;
+      sendIt.focus();
+      v.timer = setInterval(() => {
+        time.textContent = seconds(rec.time);
+        if (!composer.isConnected) drawComposer(); // another page: stop listening
+      }, 200);
+    } catch (e) {
+      if (voice !== v) return;
+      drawComposer();
+      fail(e);
+    }
+  }
+  async function sendVoice(o, v) {
+    if (sending) return;
+    sending = true;
+    composer.classList.add('busy');
+    const ok = await act(async () => {
+      v.file ||= await v.rec.file(); // kept, to try again when the connection fails
+      const { id } = await api('POST', '/api/files', v.file);
+      await api('POST', `/api/chats/${o.id}/messages`, { text: '', file: id, reply: o.reply?.id || 0 });
+    });
+    sending = false;
+    composer.classList.remove('busy');
+    if (ok) await sent(o);
   }
   function dropFile() {
     if (open.file) URL.revokeObjectURL(open.file.url);

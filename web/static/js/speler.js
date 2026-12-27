@@ -7,6 +7,7 @@ import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
 import { profileCard } from './profiel.js';
+import { pushStop, pushSync, pushView } from './push.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
 import { streamList } from './streams.js';
@@ -14,7 +15,7 @@ import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
 const app = document.getElementById('app');
-const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', sso: '', unread: 0, clan: null };
+const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', sso: '', push: '', unread: 0, clan: null };
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
@@ -75,6 +76,7 @@ async function refresh() {
     shown = next;
     render();
   }
+  if (data) pushSync(data.me.id, data.push);
   if (data) firstGuide('player' + data.me.id, guide);
 }
 
@@ -162,6 +164,7 @@ function show(tab) {
   ui.tab = tab;
   ui.error = '';
   ui.sso = '';
+  ui.push = '';
   ui.deleting = false;
   ui.clan = null;
   tools[tab]?.open();
@@ -316,19 +319,30 @@ function profileView() {
     ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
     ssoLinks(data.sso, false, ssoRun),
+    pushView(data.push, ui, act),
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
     h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),
     h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
     colorPicker(data.org, render),
     h('button', { class: 'btn', 'data-k': 'guide', onclick: guide }, t('guideStart')),
-    h('button', { class: 'btn', onclick: () => act(() => api('POST', '/api/logout', {})) }, t('logout')),
+    h('button', { class: 'btn', onclick: () => act(async () => { await pushStop(); await api('POST', '/api/logout', {}); }) }, t('logout')),
     ui.deleting
       ? h('div', { class: 'stack danger-box', role: 'alert' }, h('div', {}, t('deleteMeSure')), h('div', { class: 'row even' },
-        h('button', { class: 'btn danger', onclick: () => { ui.deleting = false; act(() => api('DELETE', '/api/me')); } }, t('deleteYes')),
+        h('button', { class: 'btn danger', onclick: () => { ui.deleting = false; act(async () => { await pushStop(); await api('DELETE', '/api/me'); }); } }, t('deleteYes')),
         h('button', { class: 'btn', onclick: () => { ui.deleting = false; render(); } }, t('cancel'))))
       : h('button', { class: 'btn danger', onclick: () => { ui.deleting = true; render(); } }, t('deleteMe')),
   ];
 }
+
+// A notification opens the page it is about.
+function openFrom(hash) {
+  const tab = new URLSearchParams(hash.replace(/^#/, '')).get('open');
+  if (!tab) return;
+  if (location.hash) history.replaceState(null, '', '/');
+  if (data && ['now', 'chat'].includes(tab)) show(tab);
+}
+addEventListener('hashchange', () => openFrom(location.hash));
+navigator.serviceWorker?.addEventListener('message', (e) => openFrom(String(e.data?.hash || '')));
 
 applyTheme();
 await loadTexts();
@@ -344,6 +358,7 @@ if (code) {
   if (ui.sso) ui.tab = 'profile';
   await refresh();
   if (!data) ui.tab = 'now';
+  openFrom(location.hash);
 }
 reconnect = live(refresh, (on) => {
   if (ui.online !== on) {

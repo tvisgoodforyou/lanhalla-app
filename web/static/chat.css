@@ -73,3 +73,13 @@
   .tabs button span:not(.badge) { font-size: 11px; letter-spacing: -.02em; }
   [data-style='arena'] .tabs button span:not(.badge) { font-size: 14px; }
 }
+.chat-write [hidden] { display: none; }
+.chat-recording { align-items: center; gap: 10px; }
+.chat-recording strong { font-variant-numeric: tabular-nums; }
+.chat-recording [role='status'] { min-width: 0; font-size: 14px; }
+.live .chat-recording strong::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: #d3202e; animation: recording 1.2s infinite; }
+@keyframes recording { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .live .chat-recording strong::before { animation: none; } }
+.voice { display: flex; align-items: center; gap: 6px; width: 230px; max-width: 100%; margin-left: -8px; }
+.voice input { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; accent-color: currentColor; }
+.voice .small { min-width: 32px; font-variant-numeric: tabular-nums; }

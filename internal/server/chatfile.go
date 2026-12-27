@@ -25,12 +25,18 @@ type cleanFile struct {
 	data          []byte
 	typ, hash     string
 	width, height int
+	seconds       int // for sound
 }
 
 // fileMu handles one picture at a time, so that uploads cannot use up the memory.
 var fileMu sync.Mutex
 
-func cleanChatFile(data []byte) (cleanFile, error) { return cleanPicture(data, maxPhotoSide) }
+func cleanChatFile(data []byte) (cleanFile, error) {
+	if isVoice(data) {
+		return cleanVoice(data)
+	}
+	return cleanPicture(data, maxPhotoSide)
+}
 
 // cleanPicture draws an uploaded picture again, no larger than side. What is
 // stored is always our own file: no location, no notes and nothing hidden

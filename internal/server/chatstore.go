@@ -103,6 +103,8 @@ type chatFile struct {
 	Width  int   `json:"width"`
 	Height int   `json:"height"`
 	Gif    bool  `json:"gif"`
+	// The length of a voice message, and 0 for a picture.
+	Seconds int `json:"seconds,omitempty"`
 }
 
 type quote struct {
@@ -111,6 +113,7 @@ type quote struct {
 	Text     string `json:"text"`
 	File     bool   `json:"file"`
 	Gif      bool   `json:"gif"`
+	Voice    bool   `json:"voice,omitempty"`
 	Deleted  bool   `json:"deleted"`
 }
 
@@ -151,7 +154,7 @@ const sees = ` cm.chat_id = m.chat_id AND m.id > cm.from_id
 	AND NOT EXISTS (SELECT 1 FROM blocks b WHERE b.player_id = cm.player_id AND b.blocked_id = m.player_id) `
 
 const messageColumns = `SELECT m.id, m.player_id, m.kind, m.text, COALESCE(m.about_id, 0), m.created, m.edited, m.deleted,
-	COALESCE(f.id, 0), COALESCE(f.width, 0), COALESCE(f.height, 0), COALESCE(f.type, ''), COALESCE(m.reply_id, 0)
+	COALESCE(f.id, 0), COALESCE(f.width, 0), COALESCE(f.height, 0), COALESCE(f.type, ''), COALESCE(f.seconds, 0), COALESCE(m.reply_id, 0)
 	FROM messages m JOIN chat_members cm ON ` + sees + ` LEFT JOIN files f ON f.id = m.file_id WHERE cm.player_id = ? `
 
 func scanMessage(r *sql.Rows, m *message) error {
@@ -159,7 +162,7 @@ func scanMessage(r *sql.Rows, m *message) error {
 	var typ string
 	var reply int64
 	if err := r.Scan(&m.ID, &m.PlayerID, &m.Kind, &m.Text, &m.AboutID, &m.Created, &m.Edited, &m.Deleted,
-		&f.ID, &f.Width, &f.Height, &typ, &reply); err != nil {
+		&f.ID, &f.Width, &f.Height, &typ, &f.Seconds, &reply); err != nil {
 		return err
 	}
 	if f.ID != 0 {
@@ -220,15 +223,16 @@ func (s *Store) chatsOf(player, only int64) ([]chat, error) {
 	}
 	lasts, err := query(s, func(r *sql.Rows, l *last) error {
 		var file int64
+		var seconds int
 		var typ string
-		if err := r.Scan(&l.chat, &l.ID, &l.PlayerID, &l.Kind, &l.Text, &l.AboutID, &l.Created, &l.Deleted, &file, &typ); err != nil {
+		if err := r.Scan(&l.chat, &l.ID, &l.PlayerID, &l.Kind, &l.Text, &l.AboutID, &l.Created, &l.Deleted, &file, &typ, &seconds); err != nil {
 			return err
 		}
 		if file != 0 {
-			l.File = &chatFile{ID: file, Gif: typ == "image/gif"}
+			l.File = &chatFile{ID: file, Gif: typ == "image/gif", Seconds: seconds}
 		}
 		return nil
-	}, `SELECT m.chat_id, m.id, m.player_id, m.kind, substr(m.text, 1, 100), COALESCE(m.about_id, 0), m.created, m.deleted, COALESCE(f.id, 0), COALESCE(f.type, '')
+	}, `SELECT m.chat_id, m.id, m.player_id, m.kind, substr(m.text, 1, 100), COALESCE(m.about_id, 0), m.created, m.deleted, COALESCE(f.id, 0), COALESCE(f.type, ''), COALESCE(f.seconds, 0)
 		FROM messages m LEFT JOIN files f ON f.id = m.file_id WHERE m.id IN (
 			SELECT MAX(m.id) FROM messages m JOIN chat_members cm ON `+sees+` WHERE cm.player_id = ? AND (? = 0 OR m.chat_id = ?) GROUP BY m.chat_id)`,
 		player, only, only)
@@ -317,7 +321,7 @@ func (s *Store) fillMessages(ms []message, player int64) error {
 		if r := []rune(text); len(r) > 120 {
 			text = string(r[:120]) + "…"
 		}
-		quotes[m.ID] = &quote{ID: m.ID, PlayerID: m.PlayerID, Text: text, File: m.File != nil, Gif: m.File != nil && m.File.Gif, Deleted: m.Deleted}
+		quotes[m.ID] = &quote{ID: m.ID, PlayerID: m.PlayerID, Text: text, File: m.File != nil, Gif: m.File != nil && m.File.Gif, Voice: m.File != nil && m.File.Seconds > 0, Deleted: m.Deleted}
 	}
 	for i := range ms {
 		if ms[i].Reply != nil {

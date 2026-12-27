@@ -777,6 +777,7 @@ function outsideView() {
     h('div', { class: 'sub' }, t('outsideHint')),
     !on && h('ol', { class: 'how' }, h('li', {}, h('a', { href: 'https://dash.cloudflare.com', target: '_blank', rel: 'noopener' }, 'dash.cloudflare.com'), h('div', {}, t('outsideDomain'))),
       h('li', {}, t('outsideTunnel')), h('li', {}, t('outsideStep', { x: `http://127.0.0.1:${S.outsidePort}` })), h('li', {}, t('outsideLast'))),
+    h('div', { class: 'sub' }, t('outsideMore')),
     h('div', { class: 'sub' }, t('outsideReads')),
     h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); save(!on); } }, field('outsideHost', input),
       h('div', { class: 'row' }, h('button', { class: 'btn' + (on ? '' : ' primary'), 'data-k': 'outside' }, t(on ? 'turnOff' : 'turnOn')),

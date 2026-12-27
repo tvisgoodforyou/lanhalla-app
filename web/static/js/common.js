@@ -228,6 +228,8 @@ const ICONS = {
   plus: 'M12 5v14M5 12h14',
   album: 'M7 4h13v13H7zM4 8v12h12M7 14l4-4 3 3 2-2 4 4M16 8h.01',
   play: 'M8 5l11 7-11 7z',
+  pause: 'M9 5v14M15 5v14',
+  mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4',
   download: 'M12 4v11M7 11l5 5 5-5M4 20h16',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',

@@ -44,6 +44,7 @@ func newApp(t *testing.T) (*App, http.Handler) {
 	}
 	t.Cleanup(func() { s.Close() })
 	a := New(s, 8420, "test")
+	t.Cleanup(a.Shutdown)
 	return a, a.Handler()
 }
 
