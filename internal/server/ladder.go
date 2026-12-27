@@ -14,7 +14,7 @@ func ladder(players []player, matches []match, gameID int64) []ladderRow {
 	byID := map[int64]*ladderRow{}
 	rows := make([]*ladderRow, 0, len(players))
 	for _, p := range players {
-		r := &ladderRow{ID: p.ID, Name: p.Name}
+		r := &ladderRow{ID: p.ID, Name: p.Name, Clan: p.Clan, Photo: p.Photo}
 		byID[p.ID] = r
 		rows = append(rows, r)
 	}

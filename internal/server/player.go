@@ -175,14 +175,15 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 	return a.done(w)
 }
 
-// deletePlayer erases the name, the code, the sessions, the chat messages, the
-// album items and the food orders. Finished matches stay, without the name, so
-// that the scores of others remain right. Matches that are not finished cannot
-// be played any more and disappear, except in a tournament: there the opponent wins.
+// deletePlayer erases the name, the clan tag, the photo, the code, the sessions,
+// the chat messages, the album items and the food orders. Finished matches stay,
+// without the name, so that the scores of others remain right. Matches that are
+// not finished cannot be played any more and disappear, except in a tournament:
+// there the opponent wins.
 func (s *Store) deletePlayer(id int64) error {
 	var files []string
 	err := s.tx(func(tx *sql.Tx) error {
-		res, err := tx.Exec("UPDATE players SET name = '', name_key = NULL, code_hash = NULL, deleted = 1 WHERE id = ? AND deleted = 0", id)
+		res, err := tx.Exec("UPDATE players SET name = '', clan = '', photo = NULL, photo_version = 0, name_key = NULL, code_hash = NULL, deleted = 1 WHERE id = ? AND deleted = 0", id)
 		if err != nil {
 			return err
 		}

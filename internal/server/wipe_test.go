@@ -33,6 +33,8 @@ func TestDeletePartyErasesEverything(t *testing.T) {
 	noor.call(200, "PUT", fmt.Sprintf("/api/messages/%v/reaction", id), m{"emoji": "👍"})
 	noor.call(200, "POST", fmt.Sprintf("/api/messages/%v/report", id), m{})
 	noor.call(200, "PUT", fmt.Sprintf("/api/blocks/%d", ids[1]), m{"on": true})
+	noor.call(200, "PUT", "/api/me/clan", m{"clan": "GEHEIM"})
+	noor.raw("PUT", "/api/me/photo", "image/jpeg", testFace("GEHEIM"))
 	mate := at(t, h, pcAddr, pcHost)
 	mate.call(200, "POST", "/api/admin/code", m{"code": admin.call(200, "POST", "/api/admin/admins", m{"name": "Mede"})["code"]})
 	photo := addTo(tank, "photo", testPhoto(60, 40))

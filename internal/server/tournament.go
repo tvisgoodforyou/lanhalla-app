@@ -12,7 +12,7 @@ import (
 
 const (
 	maxTournaments = 20
-	maxTeams       = 64
+	maxTourTeams   = 64
 	maxGroups      = 8
 	maxGroupSize   = 10
 	maxAdvance     = 4
@@ -106,8 +106,8 @@ func loadTournaments(q queryer, where string, arg int64) ([]tournament, error) {
 		if err != nil {
 			return nil, err
 		}
-		members, err := list(q, func(r *sql.Rows, m *member) error { return r.Scan(&m.team, &m.ID, &m.Name, &m.Deleted) },
-			`SELECT tp.team_id, p.id, p.name, p.deleted FROM tournament_players tp
+		members, err := list(q, func(r *sql.Rows, m *member) error { return r.Scan(&m.team, &m.ID, &m.Name, &m.Clan, &m.Deleted) },
+			`SELECT tp.team_id, p.id, p.name, p.clan, p.deleted FROM tournament_players tp
 			JOIN tournament_teams tt ON tt.id = tp.team_id JOIN players p ON p.id = tp.player_id
 			WHERE tt.tournament_id = ? ORDER BY tp.rowid`, t.ID)
 		if err != nil {
@@ -323,7 +323,7 @@ func (a *App) addTournament(w http.ResponseWriter, r *http.Request) error {
 		return bad("bad_dates")
 	}
 	n := len(in.Teams)
-	if n < 2 || n > maxTeams {
+	if n < 2 || n > maxTourTeams {
 		return bad("tour_teams")
 	}
 	if !validBestOf(in.BestOf) || !validBestOf(in.BestOfGroup) || in.Minutes < 5 || in.Minutes > 600 || in.Groups < 0 || in.Groups > maxGroups {

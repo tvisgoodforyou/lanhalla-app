@@ -1,9 +1,9 @@
 // Tournaments as everyone sees them: the group tables and the knock-out.
-import { h, playerName, shortWhen, t } from './common.js';
+import { h, shortWhen, sideName, t } from './common.js';
 
 export const groupLetter = (nr) => String.fromCharCode(64 + nr);
 const teamOf = (tour, id) => tour.teams.find((x) => x.id === id);
-export const teamName = (team) => team.players.map(playerName).join(' + ');
+export const teamName = (team) => sideName(team.players);
 const nameOf = (tour, id) => teamName(teamOf(tour, id));
 export const inTournament = (tour, playerId) => tour.teams.some((x) => x.players.some((p) => p.id === playerId));
 

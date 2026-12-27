@@ -1,4 +1,4 @@
-import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, live, loadTexts, logo, mount, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
+import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, live, loadTexts, logo, mount, playerName, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
 import { startSlides } from './dias.js';
 import { teamList, spinningWheel } from './wiel.js';
 import { bracket, champion, groupTable } from './toernooi.js';
@@ -48,7 +48,7 @@ function pages() {
 function ladderRows() {
   const rows = data.ladders[0].slice(0, 10);
   return rows.length ? h('ol', { class: 'rows' }, rows.map((r) => h('li', { class: r.pos === 1 && r.points > 0 ? 'first' : undefined },
-    h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow cut' }, r.name), h('span', {}, String(r.points))))) : h('p', {}, t('noPlayers'));
+    h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow cut' }, playerName(r)), h('span', {}, String(r.points))))) : h('p', {}, t('noPlayers'));
 }
 
 function render() {

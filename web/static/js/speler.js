@@ -1,16 +1,17 @@
 import {
-  api, applyBrand, applyTheme, clock, dateRange, dayOf, errorText, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
+  api, applyBrand, applyTheme, clock, dateRange, dayOf, errorText, face, getLang, h, hasScore, icon, langSelect, live, loadTexts, logo, mount,
   playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { createAlbum } from './album.js';
 import { createChat } from './chat.js';
 import { createFood } from './eten.js';
+import { profileCard } from './profiel.js';
 import { streamList } from './streams.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
 const app = document.getElementById('app');
-const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', unread: 0 };
+const ui = { tab: 'now', ladder: 0, program: 'matches', tour: 0, deleting: false, error: '', online: true, code: '', unread: 0, clan: null };
 let pub = null; // what everyone may see
 let data = null; // what a logged-in player sees
 let shown = '';
@@ -149,6 +150,7 @@ function show(tab) {
   ui.tab = tab;
   ui.error = '';
   ui.deleting = false;
+  ui.clan = null;
   tools[tab]?.open();
   if (tab === 'album') album.refresh();
   render();
@@ -233,10 +235,11 @@ function matchCard(m) {
         h('button', { class: 'btn primary', onclick: () => post('confirm') }, t('right')),
         h('button', { class: 'btn', onclick: () => post('dispute') }, t('wrong')))];
   }
+  const half = (side) => h('div', { class: 'wrap' }, h('div', { class: 'faces' }, side.map((p) => face(p))), sideName(side));
   return h('section', { class: 'card match-card ' + m.status },
     h('div', { class: 'eyebrow' }, m.status === 'planned' ? t('matchNext', { x: shortWhen(m.startsAt) }) : t('matchLive')),
-    h('div', { class: 'faceoff' }, h('span', { class: 'wrap' }, sideName(m.a)),
-      h('span', { class: 'mid' }, hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : t('vs')), h('span', { class: 'wrap' }, sideName(m.b))),
+    h('div', { class: 'faceoff' + ([...m.a, ...m.b].some((p) => p.clan) || m.a.length > 1 ? ' long' : '') }, half(m.a),
+      h('span', { class: 'mid' }, hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : t('vs')), half(m.b)),
     h('div', { class: 'meta' }, `${m.game}, ${t(m.mode)}, ${t('bestOf', { n: m.bestOf })}`),
     m.tournamentId > 0 && h('div', { class: 'meta' }, matchLabel(m)),
     h('div', { class: 'stack' }, action));
@@ -249,7 +252,7 @@ function ladderView() {
     h('select', { 'aria-label': t('chooseLadder'), 'data-k': 'ladder', value: String(ui.ladder), onchange: (e) => { ui.ladder = Number(e.target.value); render(); } },
       h('option', { value: '0' }, t('allGames')), data.games.map((g) => h('option', { value: String(g.id) }, g.name))),
     h('ol', { class: 'ladder' }, rows.map((r) => h('li', { class: r.id === data.me.id ? 'me' : undefined },
-      h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow' }, r.name), h('strong', {}, String(r.points))))),
+      h('span', { class: 'pos' }, String(r.pos)), face(r), h('span', { class: 'grow' }, playerName(r)), h('strong', {}, String(r.points))))),
     h('p', { class: 'sub' }, t('pointsNote')),
   ];
 }
@@ -287,8 +290,7 @@ function profileView() {
   const row = data.ladders[0].find((r) => r.id === data.me.id) || { points: 0, played: 0, won: 0 };
   const num = (n, key) => h('div', {}, h('div', { class: 'number' }, String(n)), t(key));
   return [
-    h('div', { class: 'row' }, h('div', { class: 'avatar', 'aria-hidden': 'true' }, [...data.me.name][0].toUpperCase()),
-      h('div', {}, h('h2', {}, playerName(data.me)), h('div', { class: 'sub' }, t('since', { y: data.me.since })))),
+    profileCard(data.me, ui, act),
     h('div', { class: 'row wide' }, num(row.points, 'points'), num(row.played, 'played'), num(row.won, 'won')),
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
     h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),

@@ -93,7 +93,7 @@ CREATE TABLE streams (
   video_id TEXT NOT NULL,
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
-`, chatTables, adminTables, albumTables, drawTables + foodTables, tournamentTables}
+`, chatTables, adminTables, albumTables, drawTables + foodTables, tournamentTables, profileColumns}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
@@ -192,6 +192,8 @@ type game struct {
 type player struct {
 	ID      int64  `json:"id"`
 	Name    string `json:"name"`
+	Clan    string `json:"clan,omitempty"`
+	Photo   int64  `json:"photo,omitempty"` // 0 means no photo
 	Deleted bool   `json:"deleted,omitempty"`
 	Since   int    `json:"since"`
 }
@@ -226,6 +228,8 @@ type ladderRow struct {
 	Pos    int    `json:"pos"`
 	ID     int64  `json:"id"`
 	Name   string `json:"name"`
+	Clan   string `json:"clan,omitempty"`
+	Photo  int64  `json:"photo,omitempty"`
 	Played int    `json:"played"`
 	Won    int    `json:"won"`
 	Points int    `json:"points"`
@@ -272,7 +276,7 @@ func (s *Store) games(edition int64) ([]game, error) {
 
 func scanPlayer(r *sql.Rows, p *player) error {
 	var created string
-	if err := r.Scan(&p.ID, &p.Name, &p.Deleted, &created); err != nil {
+	if err := r.Scan(&p.ID, &p.Name, &p.Clan, &p.Photo, &p.Deleted, &created); err != nil {
 		return err
 	}
 	if t, err := time.Parse(time.RFC3339, created); err == nil {
@@ -282,7 +286,7 @@ func scanPlayer(r *sql.Rows, p *player) error {
 }
 
 func (s *Store) players(withDeleted bool) ([]player, error) {
-	q := "SELECT id, name, deleted, created FROM players"
+	q := "SELECT id, name, clan, photo_version, deleted, created FROM players"
 	if !withDeleted {
 		q += " WHERE deleted = 0"
 	}

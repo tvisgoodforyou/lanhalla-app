@@ -38,8 +38,10 @@ func (a *App) chatRoutes(mux *http.ServeMux) {
 }
 
 type person struct {
-	ID   int64  `json:"id"`
-	Name string `json:"name"`
+	ID    int64  `json:"id"`
+	Name  string `json:"name"`
+	Clan  string `json:"clan,omitempty"`
+	Photo int64  `json:"photo,omitempty"`
 }
 
 func (a *App) chatList(w http.ResponseWriter, r *http.Request, p *player) error {
@@ -50,8 +52,8 @@ func (a *App) chatList(w http.ResponseWriter, r *http.Request, p *player) error 
 	// Someone who opens a chat with you and says nothing does not show up.
 	chats = slices.DeleteFunc(chats, func(c chat) bool { return c.Kind == "direct" && c.Last == nil })
 	slices.SortFunc(chats, func(x, y chat) int { return int(lastID(y) - lastID(x)) })
-	people, err := query(a.store, func(r *sql.Rows, x *person) error { return r.Scan(&x.ID, &x.Name) },
-		"SELECT id, name FROM players WHERE deleted = 0 AND id <> ? ORDER BY name_key", p.ID)
+	people, err := query(a.store, func(r *sql.Rows, x *person) error { return r.Scan(&x.ID, &x.Name, &x.Clan, &x.Photo) },
+		"SELECT id, name, clan, photo_version FROM players WHERE deleted = 0 AND id <> ? ORDER BY name_key", p.ID)
 	if err != nil {
 		return err
 	}
@@ -59,7 +61,7 @@ func (a *App) chatList(w http.ResponseWriter, r *http.Request, p *player) error 
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"me": p.ID, "chats": chats, "people": people, "blocked": blocked})
+	return writeJSON(w, http.StatusOK, map[string]any{"me": person{p.ID, p.Name, p.Clan, p.Photo}, "chats": chats, "people": people, "blocked": blocked})
 }
 
 func lastID(c chat) int64 {

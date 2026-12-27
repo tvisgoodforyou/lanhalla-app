@@ -1,5 +1,5 @@
 import {
-  api, applyBrand, applyTheme, ask, brandVars, dateRange, errorText, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
+  api, applyBrand, applyTheme, ask, brandVars, dateRange, errorText, face, getLang, h, icon, langLabel, LANGS, langSelect, live, loadTexts, logo,
   mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
 import { backupsView, fromFile } from './backups.js';
@@ -360,6 +360,9 @@ function invites() {
     codes.delete(p.id);
     act(() => api('DELETE', `/api/admin/players/${p.id}`));
   };
+  const clear = async (p) => {
+    if (await ask(t('clearProfileSure', { x: p.name }))) act(() => api('DELETE', `/api/admin/players/${p.id}/profile`));
+  };
   const fresh = S.players.filter((p) => codes.has(p.id));
   return h('div', { class: 'stack gap' },
     h('form', { class: 'row end', onsubmit: add }, field('playerName', name), h('button', { class: 'btn primary' }, t('add'))),
@@ -373,7 +376,8 @@ function invites() {
       })),
       h('button', { class: 'btn', onclick: () => print() }, t('print'))],
     S.players.length === 0 ? h('p', { class: 'sub' }, t('noPlayers')) : h('ul', { class: 'plain-list panel' }, S.players.map((p) => h('li', {},
-      h('span', { class: 'grow' }, p.name),
+      face(p, '', '/api/admin/players'), h('span', { class: 'grow' }, playerName(p)),
+      (p.photo || p.clan) && h('button', { class: 'btn small-btn', 'data-k': 'clear' + p.id, 'aria-label': `${t('clearProfile')}: ${p.name}`, onclick: () => clear(p) }, t('clearProfile')),
       S.owner && h('button', { class: 'btn small-btn', 'data-k': 'renew' + p.id, 'aria-label': `${t('newCode')}: ${p.name}`, onclick: () => renew(p) }, t('newCode')),
       S.owner && trash('del' + p.id, `${t('remove')}: ${p.name}`, () => remove(p))))));
 }
@@ -617,7 +621,7 @@ function ladderView() {
   const rows = S.ladders[0];
   return [h('h2', {}, t('tabLadder')), rows.length ? h('div', { class: 'scroll' }, h('table', {},
     h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, t('place')), h('th', { scope: 'col' }, t('player')), ['played', 'won', 'points'].map((k) => h('th', { scope: 'col', class: 'num' }, t(k))))),
-    h('tbody', {}, rows.map((r) => h('tr', {}, h('td', {}, String(r.pos)), h('th', { scope: 'row' }, r.name), h('td', { class: 'num' }, String(r.played)), h('td', { class: 'num' }, String(r.won)), h('td', { class: 'num' }, h('strong', {}, String(r.points)))))))) : h('p', { class: 'sub' }, t('noPlayers'))];
+    h('tbody', {}, rows.map((r) => h('tr', {}, h('td', {}, String(r.pos)), h('th', { scope: 'row' }, playerName(r)), h('td', { class: 'num' }, String(r.played)), h('td', { class: 'num' }, String(r.won)), h('td', { class: 'num' }, h('strong', {}, String(r.points)))))))) : h('p', { class: 'sub' }, t('noPlayers'))];
 }
 
 // ---------- other admins, and joining from home ----------

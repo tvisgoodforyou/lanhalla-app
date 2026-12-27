@@ -173,7 +173,7 @@ func (s *Store) sessionPlayer(r *http.Request) (*player, error) {
 	if err != nil {
 		return nil, nil
 	}
-	ps, err := query(s, scanPlayer, `SELECT p.id, p.name, p.deleted, p.created FROM sessions s JOIN players p ON p.id = s.player_id
+	ps, err := query(s, scanPlayer, `SELECT p.id, p.name, p.clan, p.photo_version, p.deleted, p.created FROM sessions s JOIN players p ON p.id = s.player_id
 		WHERE s.token_hash = ? AND s.kind = 'player' AND s.expires > ? AND p.deleted = 0`,
 		hashSecret(c.Value), time.Now().Unix())
 	if err != nil || len(ps) == 0 {
