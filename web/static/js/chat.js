@@ -1,5 +1,5 @@
 // Chat between players: one-to-one and in groups.
-import { api, dialog, errorText, face, getLang, h, icon, mount, playerName, shrink, t } from './common.js';
+import { api, dialog, errorText, face, getLang, getLocale, h, icon, mount, playerName, shrink, t } from './common.js';
 import { createBuddies } from './buddies.js';
 import { statusFace, statusLine, statusText } from './status.js';
 import { EMOJI, QUICK } from './emoji.js';
@@ -7,7 +7,7 @@ import { canRecord, MAX_SECONDS, record, seconds, stopPlaying, voicePlayer } fro
 
 const MAX_SIDE = 1600;
 const desktop = matchMedia('(hover: hover) and (pointer: fine)');
-const fmt = (o, d) => new Intl.DateTimeFormat(getLang(), o).format(d);
+const fmt = (o, d) => new Intl.DateTimeFormat(getLocale(), o).format(d);
 const clock = (s) => fmt({ hour: '2-digit', minute: '2-digit' }, new Date(s));
 const dayKey = (s) => new Date(s).toDateString();
 function dayName(s) {

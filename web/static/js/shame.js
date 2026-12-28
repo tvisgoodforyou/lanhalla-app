@@ -1,8 +1,8 @@
 // The Wall of Shame: funny records and blunders. Whoever it is about can take
 // it away, or stay off the wall.
-import { api, ask, errorText, face, getLang, h, icon, mount, playerName, t } from './common.js';
+import { api, ask, errorText, face, getLocale, h, icon, mount, playerName, t } from './common.js';
 
-const when = (s) => new Intl.DateTimeFormat(getLang(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
+const when = (s) => new Intl.DateTimeFormat(getLocale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 
 export function createShame(url) {
   const organiser = url.includes('/admin/');

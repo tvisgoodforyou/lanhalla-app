@@ -1,7 +1,7 @@
 // Chat messages that players have reported, on the management page.
-import { api, getLang, h, t } from './common.js';
+import { api, getLocale, h, t } from './common.js';
 
-const when = (s) => new Intl.DateTimeFormat(getLang(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
+const when = (s) => new Intl.DateTimeFormat(getLocale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 const opened = new Set(); // pictures stay closed until the organiser asks
 
 export function reportsView(reports, act, ask) {

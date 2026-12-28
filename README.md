@@ -2,9 +2,9 @@
 
 Everything for your LAN party in one program: matches, tournaments, a live ladder, a chat, a photo album, a big screen and much more. It runs on one Windows PC of the organiser. Every organisation runs its own, with its own name, logo and colours. Free for everyone, for noncommercial use.
 
-**[See Lanhalla in pictures](docs/in-beeld/README.md)** (Dutch): every screen, who can do what, and what you need for it.
+**[See Lanhalla in pictures](docs/in-pictures/README.md)** ([Nederlands](docs/in-pictures/nl/README.md)): every screen, who can do what, and what you need for it.
 
-[![The management page of Lanhalla with matches, an announcement and the ladder](docs/in-beeld/img/a-matches.webp)](docs/in-beeld/README.md)
+[![The management page of Lanhalla with matches, an announcement and the ladder](docs/in-pictures/img/a-matches.webp)](docs/in-pictures/README.md)
 
 ## What it does
 
@@ -24,19 +24,19 @@ What you do not use, you can turn off: it then disappears from every menu.
 
 ## Good to know
 
-Players install nothing for this. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. That works without internet. Players at home can join through an encrypted web address, if the organiser sets that up: see [VAN-THUIS-UIT.txt](packaging/VAN-THUIS-UIT.txt) (Dutch and English). Every organisation can also let people log in with Google or Discord, with its own keys and without changing any code: **Settings** shows the steps.
+Players install nothing for this. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. That works without internet. Players at home can join through an encrypted web address, if the organiser sets that up: see [FROM-HOME.txt](packaging/FROM-HOME.txt). Every organisation can also let people log in with Google or Discord, with its own keys and without changing any code: **Settings** shows the steps.
 
 Through that address, players can also turn on notifications for a locked phone. On an iPhone, Lanhalla first has to be added to the Home Screen.
 
 The main organiser can also let lamps react to results, under **Settings > Connections**. That works with a Philips Hue Bridge (with every lamp that joined it, also from IKEA, Innr and other Zigbee brands), an IKEA Dirigera hub (not officially supported by IKEA) and Home Assistant, which covers other brands and Matter. Lanhalla cannot talk to Matter lamps or Google Home directly. Lamps that you use in Google Home can still join in through the bridge or hub they are linked to; the page explains how.
 
-People can sign up before the LAN party, under **Players > Signing up in advance**. With the `https` address, they do that through a link. Without it, use an online form such as Google Forms and load the answers as CSV. [LEESMIJ.txt](packaging/LEESMIJ.txt) has the steps (Dutch and English).
+People can sign up before the LAN party, under **Players > Signing up in advance**. With the `https` address, they do that through a link. Without it, use an online form such as Google Forms and load the answers as CSV. [README.txt](packaging/README.txt) has the steps.
 
 Lanhalla can post results, tournament winners and announcements in a Discord channel. That is off until the main organiser enters the link of a webhook in **Settings**, and needs internet on the server PC.
 
 Players can show their game, under **More > My game view**. They download a small program there, open it and pick the window of their game; nothing is installed. The organiser turns it on under **Stream and screen**, where Lanhalla shows who is on screen, switches between players and can pass one OBS broadcast on to both Twitch and YouTube. [MediaMTX](https://github.com/bluenviron/mediamtx) (MIT licence) handles the pictures and comes along in the folder `spelbeeld`.
 
-Ideas for later that are not built yet are in [docs/wensen.md](docs/wensen.md) (Dutch).
+Ideas for later that are not built yet are in [docs/ideas.md](docs/ideas.md).
 
 ## Use it on Windows
 
@@ -44,7 +44,9 @@ Ideas for later that are not built yet are in [docs/wensen.md](docs/wensen.md) (
 2. Allow access on **private networks** when Windows Firewall asks. Without it, phones cannot connect.
 3. Choose a password and follow the wizard.
 
-Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Wachtwoord vergeten.cmd`.
+The guide in the download is [README.txt](packaging/README.txt), and in Dutch [LEESMIJ.txt](packaging/LEESMIJ.txt).
+
+Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Forgot password.cmd`.
 
 To stop, use *Stop Lanhalla* in the settings or close the black window; closing the browser does not stop it. To update, stop Lanhalla and unzip the new version. Your data stays.
 
@@ -75,7 +77,7 @@ For the game view, put `mediamtx.exe` of MediaMTX v1.23.0 in the folder `spelbee
 
 The server is in `internal/server`, the pages are in `web/static`. All texts are in `web/static/i18n.json`, one line per text with the five languages next to each other.
 
-How to add a part is in [docs/bouwen.md](docs/bouwen.md) (Dutch). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+How to add a part is in [docs/building.md](docs/building.md). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Safety
 
@@ -85,4 +87,4 @@ See [SECURITY.md](SECURITY.md) for what is protected, what is not yet, and how t
 
 [PolyForm Noncommercial 1.0.0](LICENSE). In short: you may use, change and share Lanhalla for free, as long as it is not for a commercial purpose. The code is public to read, but this is not an open source licence. The text of the licence itself is what counts.
 
-The software and fonts inside Lanhalla have their own licences: see [LICENTIES.txt](packaging/LICENTIES.txt).
+The software and fonts inside Lanhalla have their own licences: see [LICENCES.txt](packaging/LICENCES.txt).

@@ -4,6 +4,9 @@
 
 - **Licence**: [PolyForm Noncommercial 1.0.0](LICENSE). Lanhalla is free for everyone, but commercial use is not allowed.
 - The page *About Lanhalla* says so too.
+- The guides are in English, with Dutch next to them: `README.txt` and `LEESMIJ.txt`, `FROM-HOME.txt` and `VAN-THUIS-UIT.txt`, and Lanhalla in pictures.
+- `Wachtwoord vergeten.cmd` is now called `Forgot password.cmd`.
+- In English, all times are shown as 24-hour times, like the times of matches already were.
 
 ## 1.0.0
 
@@ -22,4 +25,4 @@ Already in there: matches, tournaments, a live ladder, chat, buddies, statuses, 
 Good to know:
 
 - `lanhalla.exe` has no digital signature yet, so Windows shows a warning at the first start.
-- What could only be tested with imitations so far is in [docs/getest.md](docs/getest.md).
+- What could only be tested with imitations so far is in [docs/tested.md](docs/tested.md).

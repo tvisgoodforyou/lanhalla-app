@@ -12,6 +12,9 @@ export function setLang(l) {
   document.documentElement.lang = lang;
 }
 export const getLang = () => lang;
+// getLocale is for dates, times and amounts: matches show 24-hour times, so
+// English gets them too.
+export const getLocale = () => (lang === 'en' ? 'en-GB' : lang);
 export function t(key, vars = {}) {
   const row = texts[key];
   if (!row) return key;
@@ -284,7 +287,7 @@ export function ask(question) {
 // Dates and times are typed for the place of the LAN party. They are shown as
 // typed, whatever time zone the phone is in.
 const utc = (s) => new Date(s + (s.length === 10 ? 'T00:00:00Z' : ':00Z'));
-const fmt = (o) => new Intl.DateTimeFormat(lang, { ...o, timeZone: 'UTC' });
+const fmt = (o) => new Intl.DateTimeFormat(getLocale(), { ...o, timeZone: 'UTC' });
 export const timeOf = (s) => s.slice(11, 16);
 export const dayOf = (s) => fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(utc(s));
 export const shortWhen = (s) => fmt({ weekday: 'short' }).format(utc(s)) + ' ' + timeOf(s);
@@ -294,7 +297,7 @@ export function dateRange(a, b) {
 }
 
 // clock shows a moment that the server recorded, in the time of this device.
-export const clock = (s) => new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(new Date(s));
+export const clock = (s) => new Intl.DateTimeFormat(getLocale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 
 const withClan = (clan, name) => (clan ? `[${clan}] ${name}` : name);
 export const playerName = (p) => (p.deleted ? t('deletedPlayer') : withClan(p.clan, p.name));

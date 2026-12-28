@@ -1,8 +1,8 @@
 // LAN Bingo: everyone has their own card with funny tasks. Someone else has to
 // have seen it. The organiser picks the tasks.
-import { api, ask, clock, dialog, errorText, face, getLang, h, icon, LANGS, mount, playerName, segmented, t } from './common.js';
+import { api, ask, clock, dialog, errorText, face, getLocale, h, icon, LANGS, mount, playerName, segmented, t } from './common.js';
 
-const when = (s) => `${new Intl.DateTimeFormat(getLang(), { weekday: 'short' }).format(new Date(s))} ${clock(s)}`;
+const when = (s) => `${new Intl.DateTimeFormat(getLocale(), { weekday: 'short' }).format(new Date(s))} ${clock(s)}`;
 
 function standingList(rows, size, me = 0) {
   return h('ol', { class: 'ladder' }, rows.map((r) => h('li', { class: r.player.id === me ? 'me' : undefined },

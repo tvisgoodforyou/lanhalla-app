@@ -1,9 +1,9 @@
 // Sharing costs: someone notes what they paid and for whom, and everyone sees
 // who still owes what to whom. Lanhalla only keeps count; it moves no money.
-import { api, ask, errorText, getLang, h, icon, mount, segmented, t } from './common.js';
+import { api, ask, errorText, getLang, getLocale, h, icon, mount, segmented, t } from './common.js';
 
 const CURRENCIES = ['EUR', 'GBP', 'CHF', 'USD'];
-export const money = (cents, currency) => new Intl.NumberFormat(getLang(), { style: 'currency', currency }).format(cents / 100);
+export const money = (cents, currency) => new Intl.NumberFormat(getLocale(), { style: 'currency', currency }).format(cents / 100);
 
 // toCents reads a typed amount, with a comma or a point. Something unclear,
 // such as 1.250, gives 0 instead of a guess.

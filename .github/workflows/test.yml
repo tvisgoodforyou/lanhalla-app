@@ -37,7 +37,7 @@ jobs:
         run: |
           go build -trimpath -ldflags "-s -w -X main.version=1.0.1" -o dist/lanhalla/lanhalla.exe .
           go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/lanhalla/spelbeeld/spelbeeld.exe ./cmd/spelbeeld
-          cp -r packaging/. docs/in-beeld dist/lanhalla/
+          cp -r packaging/. docs/in-pictures dist/lanhalla/
       - name: Start and stop the program
         timeout-minutes: 2
         run: |

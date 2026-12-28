@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanhalla in pictures</title>
+<style>
+@font-face{font-family:Figtree;src:url(font/figtree.woff2) format('woff2');font-weight:300 900}
+:root{color-scheme:light dark;--blue:#1f3fd1;--deep:#152c9b;--yel:#ffd23f;--bg:light-dark(#fff,#0e1330);--soft:light-dark(#eceffc,#171e45);--ink:light-dark(#14172b,#f1f3ff);--sub:light-dark(#4b5070,#b6bde0);--line:light-dark(#d3d9f5,#2f3870);--link:light-dark(#1f3fd1,#a9b7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1240px;margin-inline:auto}
+h1,h2,h3,p,ul,figure{margin-top:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin-bottom:12px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;font-weight:800;margin-bottom:10px}
+h3{font-size:19px;line-height:1.25;font-weight:800;margin-bottom:4px}
+h2+p,h1+p{font-size:18px;margin-bottom:28px}h2+p,h1+p{padding-right:max(0px,100% - 62ch)}
+p{margin-bottom:8px}img{display:block;width:100%;height:auto}
+a{color:var(--link)}a:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.sub{color:var(--sub)}
+header,.blue{background:var(--blue);color:#fff}header{padding-bottom:0}
+.shelf{display:grid;grid-template-columns:.62fr 1.9fr 1.5fr 1.5fr;gap:clamp(16px,2.4vw,34px);align-items:end}
+.shelf a{color:inherit;text-decoration:none;display:block}
+.shelf b{display:block;font-size:18px;margin-top:14px}.shelf a:hover b{text-decoration:underline}
+.shelf span{display:block;font-size:15px;min-height:4.5em}
+.shelf i{display:block;width:6px;height:34px;background:var(--yel);margin:12px auto 0}
+.phone{border:5px solid #0b1030;border-radius:22px;overflow:hidden;background:#0b1030}
+.lap{border:8px solid #0b1030;border-bottom-width:16px;border-radius:12px 12px 4px 4px;overflow:hidden}
+.tv{border:6px solid #0b1030;border-radius:6px;overflow:hidden}
+.cable{max-width:none;margin-inline:-5vw;background:var(--yel);color:#14172b;font-weight:600;text-align:center;padding:12px 16px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav a{flex:none;padding:10px 14px;border-radius:22px;text-decoration:none;font-weight:600;color:var(--ink)}nav a:hover{background:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 24px;margin-bottom:44px}
+.cards.four{grid-template-columns:repeat(4,1fr)}
+.cards article>img{border-radius:16px;border:1px solid var(--line);margin-bottom:12px}
+.cards p,.wide p,li{font-size:15.5px}
+.cards p{color:var(--sub)}
+.lead{font-size:22px;font-weight:800;margin:0 auto 16px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;list-style:none;padding:0;margin-bottom:40px}
+.steps li{background:var(--blue);color:#fff;padding:14px 18px}.steps li:first-child{border-radius:16px 0 0 16px}.steps li:last-child{border-radius:0 16px 16px 0;background:var(--yel);color:#14172b}.steps b{display:block;font-size:17px}
+.wide{display:grid;grid-template-columns:repeat(2,1fr);gap:36px 28px;margin-bottom:48px}
+.wide img{border-radius:14px;border:1px solid var(--line);margin-bottom:12px}
+.wide p{color:var(--sub)}.blue p,.blue .wide p{color:#e3e8ff}.blue .wide img{border-color:#0b1030}
+.soft{background:var(--soft)}
+.obs{position:relative;border-radius:16px;overflow:hidden;margin-bottom:24px}.obs>svg{display:block;width:100%;height:auto}
+.obs img{position:absolute}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;vertical-align:top;padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}thead th{font-weight:600;color:var(--sub)}tbody th{font-weight:800;font-size:16px}td.no{color:var(--sub)}
+.opt{font-weight:400}
+.need ul,.role ul{padding-left:18px;margin-bottom:0}.need li,.role li{margin-bottom:5px}
+.styles{display:grid;grid-template-columns:1.1fr 2fr;gap:36px;align-items:center}
+.styles .three img{border-radius:18px;border:1px solid var(--line)}figcaption{font-weight:600;margin-top:8px;text-align:center}figure{margin:0}
+footer{background:var(--deep);color:#fff}footer a{color:#fff}footer p{max-width:80ch;margin-inline:0}footer div{max-width:1240px}
+@media(max-width:1000px){.shelf{grid-template-columns:repeat(6,1fr)}.shelf a{grid-column:span 3}.shelf a:nth-child(1){grid-column:span 2}.shelf a:nth-child(2){grid-column:span 4}.shelf i{display:none}.shelf span{min-height:0}.cable{margin-top:28px}.shelf a{align-self:start}.cards.four{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.cards,.cards.four{grid-template-columns:1fr;gap:20px}.cards article{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:start}.cards article>img{margin:0}.cards article>div:only-child{grid-column:1/-1}.wide,.three,.styles,.steps{grid-template-columns:1fr}.styles .three{grid-template-columns:repeat(3,1fr);gap:10px}.steps li:first-child{border-radius:16px 16px 0 0}.steps li:last-child{border-radius:0 0 16px 16px}
+thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}tbody th{display:block;border:0;padding:0 0 4px}td{display:grid;grid-template-columns:8em 1fr;border:0;padding:3px 0}td::before{content:attr(data-l);color:var(--sub)}td.no{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header>
+<h1>Lanhalla in pictures</h1>
+<p>One program on the organiser’s Windows PC. Everyone joins through the browser, on four kinds of screens. Players do not have to install anything.</p>
+<div class="shelf">
+<a href="#player"><div class="phone"><img src="img/hero-phone.webp" width="500" height="1013" alt="The Now screen on a phone, with the match being played"></div><b>Player</b><span>On a phone or PC, with a personal code.</span><i></i></a>
+<a href="#organiser"><div class="lap"><img src="img/a-matches.webp" width="1200" height="750" alt="The management page with matches, an announcement and the ladder"></div><b>Organiser</b><span>The management page, on the PC that runs Lanhalla.</span><i></i></a>
+<a href="#screen"><div class="tv"><img src="img/s-1.webp" width="1200" height="675" alt="The big screen with the ladder and matches"></div><b>Big screen</b><span>For a TV or projector. Keeps up by itself.</span><i></i></a>
+<a href="#obs"><div class="tv obs" style="border-radius:6px;margin:0"><svg viewBox="0 0 1600 900" role="img" aria-label="A game with the ladder and the score on top, in OBS"><use href="#game"/></svg><img src="img/o-match.webp" alt="" style="left:20.6%;top:3%;width:58.8%"><img src="img/o-ladder.webp" alt="" style="left:2.6%;top:32%;width:20.8%"><img src="img/o-next.webp" alt="" style="left:2%;top:86%;width:96%"></div><b>OBS Studio</b><span>Score and ladder on top of your live stream.</span><i></i></a>
+</div>
+<div class="cable">Everything is connected through your own Wi-Fi or network. That works without internet too.</div>
+</header>
+<nav aria-label="Parts"><a href="#player">Player</a><a href="#organiser">Organiser</a><a href="#screen">Big screen</a><a href="#obs">OBS</a><a href="#where">What happens where</a><a href="#who">Who can do what</a><a href="#need">What you need</a><a href="#style">Style and language</a></nav>
+
+<section id="player"><h2>Player</h2><p>Five buttons at the bottom. What you need most comes first, the rest is behind More.</p>
+<p class="lead">The first four buttons</p><div class="cards four" id="c1"></div>
+<p class="lead">Behind the More button</p><div class="cards" id="c2"></div></section>
+
+<section id="organiser" class="soft"><h2>Organiser</h2><p>You set up a new LAN party in four steps. After that you manage everything from one menu at the top.</p>
+<ol class="steps"><li><b>Style</b>Name, logo and colours of your organisation</li><li><b>Date and place</b>Type it, search for it or point to it on a map</li><li><b>Games</b>1 on 1 or in teams</li><li><b>Invite</b>Every player gets a code and a QR code</li></ol>
+<div class="wide" id="c3"></div>
+<h3 style="font-size:26px">Settings, in four groups</h3><div class="wide" id="c4" style="margin-top:18px;margin-bottom:0"></div></section>
+
+<section id="screen" class="blue"><h2>Big screen</h2><p>Open it on a TV or projector. Nobody has to touch it, and anyone with the link can only watch.</p>
+<div class="wide" id="c5" style="margin-bottom:0"></div></section>
+
+<section id="obs"><h2>OBS Studio</h2><p>Three transparent layers for your live stream, plus the game view of your players. You paste each link into OBS as a browser source. Only the person who broadcasts needs OBS.</p>
+<div class="obs"><svg viewBox="0 0 1600 900" role="img" aria-label="Example of a game with the three layers of Lanhalla"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#27346f"/><stop offset="1" stop-color="#d9788a"/></linearGradient><linearGradient id="fl" x2="0" y2="1"><stop stop-color="#2f7d6b"/><stop offset="1" stop-color="#123f44"/></linearGradient><g id="game"><path fill="url(#sky)" d="M0 0h1600v900H0z"/><circle cx="1130" cy="330" r="120" fill="#ffd9a0"/><path fill="#6a4a86" d="M0 470 220 330l190 120 260-190 270 200 230-130 430 190v80H0z"/><path fill="#47356e" d="M0 540 330 420l330 110 330-90 610 110v60H0z"/><path fill="url(#fl)" d="M0 560h1600v340H0z"/><path fill="none" stroke="#bfe8d8" stroke-width="7" opacity=".6" d="M800 560v340M0 640h1600M800 610c190 0 300 50 300 115s-110 115-300 115-300-50-300-115 110-115 300-115z"/><ellipse cx="860" cy="702" rx="80" ry="14" fill="#0c2c30"/><circle cx="860" cy="620" r="78" fill="#e9ecf7"/><path fill="#b9c0dc" d="M860 698a78 78 0 0 0 70-112c-10 60-70 90-138 72a78 78 0 0 0 68 40z"/><path fill="#5b668f" d="m860 590 30 22-12 34h-36l-12-34z"/><ellipse cx="1130" cy="790" rx="170" ry="18" fill="#0c2c30"/><path fill="#e4572e" d="M980 750c10-45 50-50 90-55l60-38h90l40 45c30 6 40 20 40 58l-20 20H995z"/><path fill="#ffd9a0" d="m1095 695 42-26h70l26 30z"/><circle cx="1050" cy="775" r="33" fill="#171b33"/><circle cx="1230" cy="775" r="33" fill="#171b33"/><circle cx="1050" cy="775" r="13" fill="#c9cfe6"/><circle cx="1230" cy="775" r="13" fill="#c9cfe6"/></g></defs><use href="#game"/></svg><img src="img/o-match.webp" alt="" style="left:20.6%;top:3%;width:58.8%"><img src="img/o-ladder.webp" alt="" style="left:2.6%;top:32%;width:20.8%"><img src="img/o-next.webp" alt="" style="left:2%;top:86%;width:96%"></div>
+<div class="three"><div><h3>Current match</h3><p class="sub">Who plays whom and the score, with the winner at the end. You choose which match is shown.</p></div><div><h3>Ladder</h3><p class="sub">The top five of all games together.</p></div><div><h3>Next match and announcement</h3><p class="sub">At the bottom of the picture. An announcement comes before the next match.</p></div></div></section>
+
+<section id="where" class="soft"><h2>What happens where</h2><p>You do something once, and it appears everywhere it is needed. You turn on the columns with a star yourself.</p>
+<table><thead><tr><th>Event</th><th>In the app</th><th>Big screen</th><th>OBS</th><th>Discord *</th><th>Lamps *</th><th>Phone notification *</th></tr></thead><tbody id="t"></tbody></table></section>
+
+<section id="who"><h2>Who can do what</h2><p>Sensitive things stay with one person: the main organiser, on the PC with the password.</p>
+<div class="three role"><div><h3>Player</h3><ul><li>Start their own match, report the winner and confirm the result</li><li>Chat, ask buddies, post photos and memes</li><li>Start orders and costs</li><li>Spin the wheel, vote, play bingo</li><li>Delete their own account</li></ul></div>
+<div><h3>Other admin</h3><p class="sub">Logs in with a personal code.</p><ul><li>Matches, results and tournaments</li><li>Add players and approve sign-ups</li><li>Announcements, streams, OBS and big screen</li><li>Check the album and reported messages</li><li>Change style, games and parts</li></ul></div>
+<div><h3>Main organiser</h3><p class="sub">Everything an admin can do, plus only here:</p><ul><li>Start a new edition, or erase an edition or everything</li><li>Make backups and put them back</li><li>Remove players and renew codes</li><li>Add other admins</li><li>From home, Google and Discord login</li><li>Discord messages, lamps, game view and stream keys</li><li>Stop Lanhalla</li></ul></div></div></section>
+
+<section id="need" class="soft"><h2>What you need</h2><p>The basics work right away. The extras are off until you set them up.</p>
+<div class="cards four need" style="margin-bottom:0"><div><h3>Only your PC and Wi-Fi</h3><ul><li>Matches, ladder and tournaments</li><li>Chat, buddies and status</li><li>Album, food, costs and wheel</li><li>Bingo, Awards and Hall of Fame</li><li>Big screen, and OBS on your network</li><li>Game view of players on Windows</li></ul></div>
+<div><h3>Plus internet</h3><ul><li>Watch streams from YouTube and Twitch, or broadcast yourself</li><li>Search for the place on the map</li><li>Results in a Discord channel, through a webhook</li><li>Signing up through an online form</li></ul></div>
+<div><h3>Plus your own web address</h3><p>Through a free Cloudflare Tunnel.</p><ul><li>Sign up and join from home</li><li>Notifications on a locked phone</li><li>Record voice messages</li><li>Log in with Google or Discord</li><li>Manage from another device</li></ul></div>
+<div><h3>Plus smart lamps</h3><ul><li>Philips Hue Bridge, also with lamps from IKEA, Innr and other Zigbee brands</li><li>IKEA Dirigera, not officially supported</li><li>Home Assistant, for other brands and Matter</li></ul><p>Google Home does not work directly. Lanhalla shows how your lamps from Google Home can still join in.</p></div></div></section>
+
+<section id="style"><div class="styles"><div><h2>Style and language</h2><p>The organisation chooses the logo and colours. After that every player can change it on their own device.</p><ul><li>Three styles: Soft, Clean and Arena</li><li>Light, night or automatic</li><li>Ten ready-made colour combinations</li><li>Dutch, English, French, German and Spanish</li><li>A tour, for players and for the organiser</li></ul></div>
+<div class="three"><figure><img src="img/st-soft.webp" width="460" height="932" alt="The ladder in the Soft style"><figcaption>Soft</figcaption></figure><figure><img src="img/st-clean.webp" width="460" height="932" alt="The ladder in the Clean style"><figcaption>Clean</figcaption></figure><figure><img src="img/st-arena.webp" width="460" height="932" alt="The ladder in the Arena style, in red and black"><figcaption>Arena, night</figcaption></figure></div></div></section>
+
+<footer><div><h3>As of version 1.0.1, 28 December 2026</h3><p>The screens come from the real app, with made-up players and data. The games are drawings.</p><p>Still to be tested for real: iPhone, the map, OBS, joining from home, logging in with Google or Discord, notifications, Discord messages, lamps, real live streams and the game view with real games. Logging in with Apple is not included.</p><p>Free for noncommercial use, under the PolyForm Noncommercial 1.0.0 licence.</p><p><a href="nl/index.html" lang="nl">Nederlands</a></p></div></footer>
+<script>{
+const $=i=>document.getElementById(i);
+const card=(w,h)=>([img,t,x])=>`<article><img src="img/${img}.webp" width="${w}" height="${h}" loading="lazy" alt="Screen: ${t}"><div><h3>${t}</h3><p>${x}</p></div></article>`;
+const P=card(560,791),A=card(1200,750),S=card(1200,675),G=card(760,621);
+$('c1').innerHTML=[
+['p-now','Now','Your match of the moment, or the next one. Start it, say who won, and the other player confirms. Also announcements, streams from YouTube and Twitch, open orders, and who is asleep or eating.'],
+['p-ladder','Ladder','The ranking for all games together or per game. Three points per match won.'],
+['p-tour','Schedule','All matches per day, and the bracket of every tournament with groups and a knock-out.'],
+['p-chat','Chat','One on one or in a group, with photos, gifs, smileys, reactions and voice messages. Your buddies are at the top. You can also block and report.']].map(P).join('');
+$('c2').innerHTML=[
+['p-album','Album','Photos and short videos, with a separate wall for memes. You can react and download everything.'],
+['p-wheel','Random Wheel','Pick someone, make fair teams or draw secret names.'],
+['p-food','Food and drinks','Order together on one list, per dish or per person, with a closing time.'],
+['p-costs','Costs','Who paid for what, and who still owes whom. You pay each other outside the app.'],
+['p-bingo','LAN Bingo','Your own card with funny tasks. Someone else must have seen it.'],
+['p-honours','Awards','A vote at the end of the weekend, such as MVP or Snack champion.'],
+['p-shame','Wall of Shame','Funny blunders and statistics. Anyone can take themselves off it.'],
+['p-fame','Hall of Fame','Champions, scores and photos of all editions together.'],
+['p-profile','Profile','Photo, clan tag, status, your points and editions, language, style and notifications.'],
+].map(P).join('')+'<article><div><h3>Hidden</h3><p>There are secret achievements too. You find those out yourself.</p></div></article>';
+$('c3').innerHTML=[
+['a-matches','Matches','Plan and start matches, enter scores and confirm results. You also send an announcement to everyone here.'],
+['a-tournaments','Tournaments','Lanhalla draws, plans the matches and fills in the bracket by itself. Solo or in teams, with groups or only a knock-out.'],
+['a-players','Players','Add players, make codes and QR codes, and see who is doing what.'],
+['a-signup','Signing up in advance','Share a link or QR code, or load a list from Google Forms, for example. You approve. When it is full, there is a waiting list.'],
+['a-signup-page','The sign-up page','Fill it in, wait for approval, and then pick up your own code. After the LAN party everything is erased.'],
+['a-album','Album','View and download everything, take away what does not belong there, and choose how much space it may use.'],
+['a-extras','Extras','Random Wheel, food and drinks, costs, LAN Bingo, Awards and Wall of Shame, each with its own tab.'],
+['a-show','Stream and screen','Add streams from YouTube and Twitch and choose what goes on the big screen. Also the links for OBS and the big screen.'],
+['a-cast','Game view of players','Show the game of one player, or of two next to each other. Lanhalla switches by itself, or you keep someone on screen. Your broadcast goes to Twitch and YouTube at once.'],
+['a-share','My game view, on the player’s PC','A small program without installation: open it, choose the game, start. Players always see that it is live, and stop whenever they want.']].map(A).join('');
+$('c4').innerHTML=[
+['set-lan','LAN party','Name, logo, colours, date and place. Editions, games, and turning parts on or off.'],
+['set-access','Access','Other admins, joining from home, and logging in with Google or Discord.'],
+['set-links','Connections','Messages in Discord, and a light show with your own lamps.'],
+['set-general','General','Language and style, backups (every half hour by themselves, also to a USB stick), the tour and stopping Lanhalla.']].map(G).join('');
+$('c5').innerHTML=[
+['s-1','Ladder and matches','What is on now, what is next and what just happened. Announcements and open orders are at the bottom.'],
+['s-2','Tournaments','Takes turns with the ladder by itself: first the groups, then the bracket and the winner.'],
+['s-wheel','Draws','When the organiser spins the wheel or draws teams, everyone sees it happen.'],
+['s-award','Winners and bingo','Awards appear one by one, with a little suspense. Every bingo gets the whole screen too. Photos and videos from the album come in between.'],
+['s-wall','Streams','Up to four streams from YouTube and Twitch next to each other. You choose which.'],
+['s-game','Game view','First the players of the match being played, otherwise everyone takes turns.']].map(S).join('');
+const H=['In the app','Big screen','OBS','Discord','Lamps','Phone notification'];
+$('t').innerHTML=[
+['Match starts','Playing, under Now','On now','Current match','','Blue for a moment','Five minutes before'],
+['Result is final','Ladder and schedule','Ladder and Just happened','Winner and ladder','Result','Green for a moment','Before: is the result right?'],
+['Tournament won','Bracket with winner','Bracket with winner','','Winner','Red, then party',''],
+['Announcement','Under Now','At the bottom','At the bottom','Announcement','','Notification'],
+['Order open','Choose, under Now','At the bottom','','','',''],
+['Organiser spins the wheel','Latest draws','The whole screen','','','',''],
+['Someone has bingo','Ranking','The whole screen','','','',''],
+['Award shown','Winners','The whole screen','','','',''],
+['New photo or video','Album','In between','','','',''],
+['New chat message','Counter at Chat','','','','','Notification']
+].map(([e,...c])=>`<tr><th scope="row">${e}</th>${c.map((x,i)=>x?`<td data-l="${H[i]}">${x}</td>`:'<td class="no">–</td>').join('')}</tr>`).join('');
+}</script></body></html>

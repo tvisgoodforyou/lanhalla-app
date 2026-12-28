@@ -1,0 +1,87 @@
+LANHALLA (Nederlands: LEESMIJ.txt)
+
+1. Unzip this folder completely first.
+2. Double-click lanhalla.exe. Your browser opens by itself.
+3. Does Windows Firewall ask for permission? Allow private networks only.
+   Without it, phones cannot connect.
+4. Keep the black window open during the LAN party.
+5. Done? In the management page, open Settings and click "Stop Lanhalla", or
+   close the black window. Closing only the browser does not stop Lanhalla.
+
+Everything in pictures? Open index.html in the folder in-pictures.
+
+Free for noncommercial use. The licence is in LICENCES.txt.
+
+Can a phone not connect?
+- The phone must be on the same Wi-Fi as this PC, not a guest network.
+- Set the network of this PC to "Private" in Windows.
+
+Letting people sign up in advance
+Go to Players > Signing up in advance. You approve everyone.
+A. With a link. People at home can open it when "From home" is on (see
+   FROM-HOME.txt) and this PC is on with Lanhalla open.
+   1. Click Settings. Choose the last day and the number of places.
+   2. Click "Open sign-up" and share the link or the QR code.
+   3. Approve or refuse. When it is full there is a waiting list.
+   4. Whoever is approved opens the same page again to get their own code.
+B. With a list, without a web address of your own.
+   1. Make an online form, for example with Google Forms. Ask for the player
+      name and, if you like, the days, games and allergies.
+   2. Open the answers in Google Sheets and choose File > Download > CSV.
+   3. In Lanhalla, choose "Load a list from an online form", check what is
+      in which column and click Load.
+   4. Approve them and give everyone the code that you see then.
+Lanhalla erases what people filled in the day after the LAN party. Delete the
+form and the list yourself.
+
+Streams from YouTube and Twitch
+Go to "Stream and screen" in the management page.
+1. Paste the link of a YouTube video or a Twitch channel and click Add.
+   You can add up to 10, and mix both.
+2. Click "On the big screen" to show up to 4 together. They start without
+   sound: click the speaker there. You press play yourself on a second
+   YouTube stream; that is a rule of YouTube.
+3. Players choose "Watch here" or "Watch all at once".
+Twitch plays inside Lanhalla only on this PC, or through your own https
+address (see FROM-HOME.txt). Twitch demands that. Other devices get a
+button that opens Twitch. So open the big screen on this PC to show Twitch.
+
+Light show with lamps
+Go to Settings > Connections > Light show in the management page.
+1. Choose what your lamps are connected to: Philips Hue, IKEA or
+   Home Assistant.
+2. Fill in the IP address and click Connect. For Hue and IKEA, then press the
+   button on the bridge or hub. Home Assistant asks for an access token.
+3. Choose the lamps, click Try and turn the light show on.
+Do you use Google Home? That does not work directly. If your lamps are also
+in the Hue app, choose Philips Hue. Nothing changes in Google Home.
+Ask guests with photosensitive epilepsy beforehand if it is all right.
+
+Showing the games of players
+Lanhalla shows one player, or two next to each other, on the big screen and in
+your broadcast, and switches by itself.
+1. Go to "Stream and screen" in the management page and turn on the game view
+   of players. If Windows Firewall asks about MediaMTX, allow private networks
+   only.
+2. Each player opens Lanhalla on their own gaming PC: More > My game view >
+   "Download the program". There is nothing to install. Windows gives a
+   warning, because the program has no digital signature yet: choose "More
+   info" and "Run anyway".
+3. The player sets the game to "borderless window", clicks "Choose your game
+   and start" and picks the window of the game. To stop, click "Stop" or close
+   the window.
+4. Lanhalla first shows who is playing a match, otherwise everyone in turn.
+   You can also pin a player.
+If the picture stays black, that game does not allow it. Stop then, and never
+turn an anti-cheat off. Try each game before the LAN party starts.
+
+Broadcasting to Twitch and YouTube at once
+Only you need OBS Studio for this, on this PC.
+1. In "Stream and screen", paste your stream key of Twitch and of YouTube.
+   Show those keys to nobody.
+2. In OBS, add a browser source with the link for the game view.
+3. Show the details for OBS, copy them into OBS and start the stream there.
+   Set the bitrate to 6000: that needs about 12 Mbps of upload.
+
+Forgot the password? Close Lanhalla and double-click
+"Forgot password.cmd".

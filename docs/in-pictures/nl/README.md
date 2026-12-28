@@ -1,8 +1,10 @@
 # Lanhalla in beeld
 
+[English](../README.md)
+
 Eén programma op de Windows-pc van de organisator. Iedereen doet mee via de browser, op vier soorten schermen. Spelers installeren niets.
 
-Wil je dit als mooie pagina? Download het project en open `docs/in-beeld/index.html`, of open de map `in-beeld` in de download van Lanhalla.
+Wil je dit als mooie pagina? Download het project en open `docs/in-pictures/nl/index.html`, of open de map `in-pictures\nl` in de download van Lanhalla.
 
 ## Speler
 

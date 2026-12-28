@@ -1,9 +1,9 @@
 // The album of the LAN party: photos, short videos and memes.
-import { api, ApiError, dialog, errorText, getLang, h, icon, mount, shrink, t } from './common.js';
+import { api, ApiError, dialog, errorText, getLang, getLocale, h, icon, mount, shrink, t } from './common.js';
 import { QUICK } from './emoji.js';
 
 const MAX_SIDE = 2560;
-const clock = (s, old) => new Intl.DateTimeFormat(getLang(), { ...(old ? { day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short' }), hour: '2-digit', minute: '2-digit' }).format(new Date(s));
+const clock = (s, old) => new Intl.DateTimeFormat(getLocale(), { ...(old ? { day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short' }), hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 const isVideo = (f) => f.type.startsWith('video/') || /\.(mp4|mov|m4v)$/i.test(f.name);
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -361,7 +361,7 @@ export function albumRules(data, act) {
   const choice = (id, key, values, value, name, change, hint) => h('div', { class: 'stack field' }, h('label', { for: id }, t(key)),
     h('select', { id, 'data-k': id, value: String(value), onchange: (e) => save({ [change]: Number(e.target.value) }) },
       [...new Set([...values, value])].sort((a, b) => a - b).map((v) => h('option', { value: String(v) }, name(v)))), hint && h('div', { class: 'sub' }, hint));
-  const gb = new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(used / 2 ** 30);
+  const gb = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(used / 2 ** 30);
   return [h('h2', {}, t('settings')),
     h('div', { class: 'sub' }, t('albumUsed', { n: count, x: gb, y: rules.totalGB })),
     choice('al-video', 'albumMaxVideo', [0, 25, 50, 100, 250, 500], rules.videoMB, (v) => (v ? `${v} MB` : t('albumNoVideos')), 'videoMB', t('albumMaxVideoHint')),

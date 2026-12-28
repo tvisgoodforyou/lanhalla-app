@@ -2,7 +2,7 @@
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lanhalla in beeld</title>
 <style>
-@font-face{font-family:Figtree;src:url(font/figtree.woff2) format('woff2');font-weight:300 900}
+@font-face{font-family:Figtree;src:url(../font/figtree.woff2) format('woff2');font-weight:300 900}
 :root{color-scheme:light dark;--blue:#1f3fd1;--deep:#152c9b;--yel:#ffd23f;--bg:light-dark(#fff,#0e1330);--soft:light-dark(#eceffc,#171e45);--ink:light-dark(#14172b,#f1f3ff);--sub:light-dark(#4b5070,#b6bde0);--line:light-dark(#d3d9f5,#2f3870);--link:light-dark(#1f3fd1,#a9b7ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -50,7 +50,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;
 .need ul,.role ul{padding-left:18px;margin-bottom:0}.need li,.role li{margin-bottom:5px}
 .styles{display:grid;grid-template-columns:1.1fr 2fr;gap:36px;align-items:center}
 .styles .three img{border-radius:18px;border:1px solid var(--line)}figcaption{font-weight:600;margin-top:8px;text-align:center}figure{margin:0}
-footer{background:var(--deep);color:#fff}footer p{max-width:80ch;margin-inline:0}footer div{max-width:1240px}
+footer{background:var(--deep);color:#fff}footer a{color:#fff}footer p{max-width:80ch;margin-inline:0}footer div{max-width:1240px}
 @media(max-width:1000px){.shelf{grid-template-columns:repeat(6,1fr)}.shelf a{grid-column:span 3}.shelf a:nth-child(1){grid-column:span 2}.shelf a:nth-child(2){grid-column:span 4}.shelf i{display:none}.shelf span{min-height:0}.cable{margin-top:28px}.shelf a{align-self:start}.cards.four{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.cards,.cards.four{grid-template-columns:1fr;gap:20px}.cards article{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:start}.cards article>img{margin:0}.cards article>div:only-child{grid-column:1/-1}.wide,.three,.styles,.steps{grid-template-columns:1fr}.styles .three{grid-template-columns:repeat(3,1fr);gap:10px}.steps li:first-child{border-radius:16px 16px 0 0}.steps li:last-child{border-radius:0 0 16px 16px}
 thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}tbody th{display:block;border:0;padding:0 0 4px}td{display:grid;grid-template-columns:8em 1fr;border:0;padding:3px 0}td::before{content:attr(data-l);color:var(--sub)}td.no{display:none}}
@@ -102,7 +102,7 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <section id="stijl"><div class="styles"><div><h2>Stijl en taal</h2><p>De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eigen toestel.</p><ul><li>Drie stijlen: Zacht, Strak en Arena</li><li>Licht, nacht of automatisch</li><li>Tien kant-en-klare kleurcombinaties</li><li>Nederlands, Engels, Frans, Duits en Spaans</li><li>Een rondleiding, voor spelers en voor de organisator</li></ul></div>
 <div class="three"><figure><img src="img/st-soft.webp" width="460" height="932" alt="De ladder in de stijl Zacht"><figcaption>Zacht</figcaption></figure><figure><img src="img/st-clean.webp" width="460" height="932" alt="De ladder in de stijl Strak"><figcaption>Strak</figcaption></figure><figure><img src="img/st-arena.webp" width="460" height="932" alt="De ladder in de stijl Arena, in het rood en zwart"><figcaption>Arena, nacht</figcaption></figure></div></div></section>
 
-<footer><div><h3>Stand van versie 1.0.1, 28 december 2026</h3><p>De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.</p><p>Nog in het echt te testen: iPhone, de kaart, OBS, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.</p><p>Gratis voor niet-commercieel gebruik, onder de licentie PolyForm Noncommercial 1.0.0.</p></div></footer>
+<footer><div><h3>Stand van versie 1.0.1, 28 december 2026</h3><p>De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.</p><p>Nog in het echt te testen: iPhone, de kaart, OBS, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.</p><p>Gratis voor niet-commercieel gebruik, onder de licentie PolyForm Noncommercial 1.0.0.</p><p><a href="../index.html" lang="en">English</a></p></div></footer>
 <script>{
 const $=i=>document.getElementById(i);
 const card=(w,h)=>([img,t,x])=>`<article><img src="img/${img}.webp" width="${w}" height="${h}" loading="lazy" alt="Scherm: ${t}"><div><h3>${t}</h3><p>${x}</p></div></article>`;

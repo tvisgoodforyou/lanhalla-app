@@ -1,10 +1,10 @@
 // SPOILERS: this file holds the hidden features. Whoever wants to find them
 // during the LAN party should stop reading here.
-import { api, clock, getLang, h, LANGS, t } from './common.js';
+import { api, clock, getLang, getLocale, h, LANGS, t } from './common.js';
 
 const say = (row) => row[LANGS.indexOf(getLang())];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const day = (s) => new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'short' }).format(new Date(s));
+const day = (s) => new Intl.DateTimeFormat(getLocale(), { day: 'numeric', month: 'short' }).format(new Date(s));
 
 // ---------- in the profile ----------
 

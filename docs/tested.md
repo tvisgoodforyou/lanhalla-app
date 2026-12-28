@@ -1,0 +1,28 @@
+# What has been tested, and what has not
+
+As of version 1.0.1.
+
+## Tested
+
+- All automatic tests, on Linux and Windows. On Windows the real program also starts and stops.
+- A whole LAN party in a real browser, with made-up players: from the wizard to a new edition, on phone size, PC and big screen, in five languages and three styles.
+- Updating an old version (0.9) while keeping all data.
+- Making a backup and putting it back, erasing a LAN party, and turning every part on and off.
+- For real: playing and joining on an Android phone.
+
+## Tested only with imitations
+
+Try these yourself before you rely on them:
+
+- The game view of players: sharing a window on a real Windows PC, with real games and their anti-cheat. Try each game before the LAN party.
+- Broadcasting through OBS to Twitch and YouTube at once
+- iPhone and iPad
+- OBS Studio
+- From home, through a real Cloudflare tunnel
+- Logging in with Google or Discord
+- Notifications on a locked phone
+- Messages in Discord
+- Lamps: Philips Hue, IKEA and Home Assistant
+- The map and the search of OpenStreetMap
+- Real live streams from YouTube and Twitch
+- A list from Google Forms

@@ -1,6 +1,6 @@
 // The Random Wheel: pick someone, make teams or draw secret names. The server
 // draws; the wheel only shows what came out.
-import { api, clock, errorText, getLang, h, mount, segmented, t, ask, icon } from './common.js';
+import { api, clock, errorText, getLocale, h, mount, segmented, t, ask, icon } from './common.js';
 
 const KINDS = ['pick', 'teams', 'lots'];
 const SPIN = 4500;
@@ -197,7 +197,7 @@ export function createWheel(url) {
 
   function drawLog() {
     if (!data) return;
-    const when = (d) => `${new Intl.DateTimeFormat(getLang(), { weekday: 'short' }).format(new Date(d.created))} ${clock(d.created)}`;
+    const when = (d) => `${new Intl.DateTimeFormat(getLocale(), { weekday: 'short' }).format(new Date(d.created))} ${clock(d.created)}`;
     const info = (d) => [when(d), d.by ? entryName(d.by) : t('organiser')].join(' · ');
     const remove = (d) => organiser && h('button', { class: 'btn quiet square', 'data-k': 'w-del' + d.id, 'aria-label': `${t('remove')}: ${d.title || t('kind_' + d.kind)}`, onclick: async () => {
       if (!(await ask(t('drawDeleteSure')))) return;
