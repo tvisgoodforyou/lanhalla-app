@@ -29,10 +29,6 @@ jobs:
           mkdir -p dist/lanhalla/spelbeeld
           /c/Windows/System32/tar.exe -xf mediamtx.zip -C dist/lanhalla/spelbeeld mediamtx.exe LICENSE # can read zip
           mv dist/lanhalla/spelbeeld/LICENSE dist/lanhalla/spelbeeld/LICENSE-MediaMTX.txt
-      - name: Test
-        run: LANHALLA_MEDIAMTX="$PWD/dist/lanhalla/spelbeeld/mediamtx.exe" sh -c 'go vet ./... && go test ./...'
-      - name: Known vulnerabilities
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - name: Build
         run: |
           go build -trimpath -ldflags "-s -w -X main.version=1.0.1" -o dist/lanhalla/lanhalla.exe .
@@ -74,6 +70,10 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: ./store/test.ps1 -Package dist/lanhalla-store.msix -Zip dist/lanhalla
+      - name: Test
+        run: LANHALLA_MEDIAMTX="$PWD/dist/lanhalla/spelbeeld/mediamtx.exe" sh -c 'go vet ./... && go test ./...'
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: lanhalla-store

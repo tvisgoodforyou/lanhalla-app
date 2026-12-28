@@ -26,13 +26,14 @@
     <Resource Language="es-ES"/>
   </Resources>
   <Applications>
-    <Application Id="Lanhalla" Executable="lanhalla.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="Lanhalla" Executable="lanhalla.exe" EntryPoint="Windows.FullTrustApplication"
+      desktop4:Subsystem="console" desktop4:SupportsMultipleInstances="true">
       <uap:VisualElements DisplayName="Lanhalla" Description="Runs a LAN party from this PC" BackgroundColor="transparent"
         Square150x150Logo="images\Square150x150Logo.png" Square44x44Logo="images\Square44x44Logo.png"/>
       <Extensions>
         <!-- For a forgotten password: lanhalla -reset-password -->
         <uap5:Extension Category="windows.appExecutionAlias" Executable="lanhalla.exe" EntryPoint="Windows.FullTrustApplication">
-          <uap5:AppExecutionAlias desktop4:Subsystem="console">
+          <uap5:AppExecutionAlias>
             <uap5:ExecutionAlias Alias="lanhalla.exe"/>
           </uap5:AppExecutionAlias>
         </uap5:Extension>
