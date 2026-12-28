@@ -22,6 +22,7 @@ import { createPlace } from './kaart.js';
 import { createSignups, newSignups } from './inschrijven-beheer.js';
 import { castKey, castView } from './regie.js';
 import { firstGuide, startGuide } from './rondleiding.js';
+import { createServers } from './servers.js';
 import { createShame } from './shame.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
 import { statusFace, statusLine } from './status.js';
@@ -511,12 +512,12 @@ let board = null; // the parts of the management page that are redrawn separatel
 const VIEWS = [['matches', 'matches'], ['tournaments', 'tournaments'], ['players', 'players'], ['album', 'album'], ['extras', 'extras'], ['show', 'navShow'], ['settings', 'settings']];
 
 // The tools on the page Extra's: [name of the part, title, what to show].
-const EXTRAS = [['wheel', 'tabWheel', () => wheel.el], ['food', 'tabFood', () => food.el], ['costs', 'costs', () => costs.el], ['bingo', 'bingo', () => bingo.el], ['awards', 'tabAwards', () => awards.el], ['shame', 'shame', () => shame.el]];
+const EXTRAS = [['wheel', 'tabWheel', () => wheel.el], ['food', 'tabFood', () => food.el], ['costs', 'costs', () => costs.el], ['servers', 'servers', () => servers.el], ['bingo', 'bingo', () => bingo.el], ['awards', 'tabAwards', () => awards.el], ['shame', 'shame', () => shame.el]];
 const extras = () => onlyOn(S.org, EXTRAS);
 const views = () => onlyOn(S.org, VIEWS).filter(([id]) => id !== 'extras' || extras().length > 0);
 
 function refreshExtras() {
-  extras().forEach(([id]) => ({ wheel, food, costs, bingo, awards, shame })[id].refresh());
+  extras().forEach(([id]) => ({ wheel, food, costs, servers, bingo, awards, shame })[id].refresh());
 }
 
 function drawExtras() {
@@ -526,6 +527,8 @@ function drawExtras() {
   const chooser = list.length > 1 && segmented(list.map(([id, title]) => [id, t(title)]), now[0], (id) => { ui.extra = id; drawExtras(); }, 'extra', t('extras'));
   mount(board.extras, chooser, now[2]());
 }
+
+const servers = createServers({ get: () => S, act, ask, errorBox, clearError: () => setError('') });
 
 const editions = createEditions({ get: () => S, isOn: (part) => partOn(S.org, part), act, errorBox, clearError: () => setError(''), matchList: (list) => h('div', { class: 'panel list' }, list.map((m) => h('article', {},
   h('div', { class: 'time' }, shortWhen(m.startsAt)), h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, m.status === 'done' ? resultLine(m) : versus(m)), h('div', { class: 'sub' }, matchInfo(m)))))) });
@@ -565,7 +568,7 @@ function adminView() {
   board = {
     side: h('nav', { class: 'side', 'aria-label': t('menu') }), matches: box('stack gap'), form: h('dialog', { class: 'sheet' }), ladder: box('panel'), ann: box('panel stack'),
     players: box('stack gap'), streams: box(), cast: box('panel stack'), streamForm: box('panel stack'), obs: box('panel stack'), screen: box('panel stack'), ...settingsBoard(), extras: box('stack gap'), reports: box('stack chat-reports'), albumRules: box('panel stack'),
-    tour: createTournaments({ get: () => S, act, ask, errorBox, clearError: () => setError(''), firstTime }),
+    tour: createTournaments({ get: () => S, serverLine: (x) => partOn(S.org, 'servers') && servers.forTournament(x), act, ask, errorBox, clearError: () => setError(''), firstTime }),
   };
   const page = (id, title, action, ...content) => h('div', { class: 'view', 'data-view': id, hidden: ui.view !== id },
     h('header', { class: 'head' }, h('h1', {}, t(title)), action), content);
@@ -631,6 +634,7 @@ function drawBoard(all) {
   board.reports.hidden = !S.reports.length;
   if (all) [wheel, food, costs, bingo, awards, shame].forEach((x) => x.draw());
   if (all) refreshExtras();
+  servers.draw();
   drawExtras();
   mount(board.matches, matchesView());
   board.tour.draw();

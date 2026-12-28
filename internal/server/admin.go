@@ -127,6 +127,9 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		if out["signup"], err = a.signupState(e); err != nil {
 			return err
 		}
+		if out["servers"], err = a.store.gameServers(out["org"].(org), e.ID, 0); err != nil {
+			return err
+		}
 	} else if players, err = a.store.players(false); err != nil {
 		return err
 	}

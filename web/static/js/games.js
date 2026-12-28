@@ -14,6 +14,7 @@ export function gamesView({ S, act, ask, errorBox, clearError }, ideas) {
   const url = (g) => '/api/admin/games/' + g.id;
   const count = (g) => ({ matches: S.matches.filter((m) => m.gameId === g.id).length, tournaments: S.tournaments.filter((x) => x.gameId === g.id).length });
   const usage = (n) => [n.matches && t(n.matches === 1 ? 'gameMatch' : 'gameMatches', { n: n.matches }), n.tournaments && t(n.tournaments === 1 ? 'gameTour' : 'gameTours', { n: n.tournaments })].filter(Boolean).join(', ');
+  const hasServer = (g) => S.servers?.some((s) => s.gameId === g.id);
   const add = (name, mode) => act(() => api('POST', '/api/admin/games', { name, mode }));
   const save = (g, change) => act(() => api('PUT', url(g), { name: g.name, mode: g.mode, hidden: g.hidden, ...change }));
   const cancel = (d) => h('button', { class: 'btn', type: 'button', onclick: () => d().close() }, t('cancel'));
@@ -38,13 +39,13 @@ export function gamesView({ S, act, ask, errorBox, clearError }, ideas) {
     clearError();
     const n = count(g);
     if (!usage(n)) {
-      if (await ask(t('gameDeleteSure', { x: g.name }))) act(() => api('DELETE', url(g), n));
+      if (await ask([t('gameDeleteSure', { x: g.name }), hasServer(g) && t('serversGoToo')].filter(Boolean).join(' '))) act(() => api('DELETE', url(g), n));
       return;
     }
     const run = async (fn) => { if (await fn()) d.close(); };
     const d = dialog(t('gameDelete', { x: g.name }), h('h2', { class: 'wrap' }, t('gameDelete', { x: g.name })), h('p', {}, t('gameHas', { x: usage(n) })),
       !g.hidden && h('div', { class: 'stack' }, h('div', { class: 'sub' }, t('gameHideHint')), h('div', {}, h('button', { class: 'btn primary', 'data-k': 'ghide', onclick: () => run(() => save(g, { hidden: true })) }, t('gameHide')))),
-      S.owner ? h('div', { class: 'stack' }, h('div', { class: 'sub' }, t('gameEraseHint', { x: usage(n) })), h('div', {}, h('button', { class: 'btn danger', 'data-k': 'gerase', onclick: () => run(() => act(() => api('DELETE', url(g), n))) }, t('gameErase'))))
+      S.owner ? h('div', { class: 'stack' }, h('div', { class: 'sub' }, t('gameEraseHint', { x: usage(n) }), hasServer(g) && ` ${t('serversGoToo')}`), h('div', {}, h('button', { class: 'btn danger', 'data-k': 'gerase', onclick: () => run(() => act(() => api('DELETE', url(g), n))) }, t('gameErase'))))
         : h('div', { class: 'sub' }, t('gameEraseOwner')),
       errorBox(), h('div', { class: 'row' }, cancel(() => d)));
   };

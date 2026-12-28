@@ -144,7 +144,7 @@ func editionNameFree(tx *sql.Tx, id int64, name string) error {
 }
 
 // newEdition closes the active edition and starts the next one, with the same
-// games and the players who come along. Nothing of the old one changes.
+// games, their servers and the players who come along. Nothing of the old one changes.
 func (a *App) newEdition(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		editionInput
@@ -200,6 +200,9 @@ func (a *App) newEdition(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		if _, err := tx.Exec("INSERT INTO games (edition_id, name, mode) SELECT ?, name, mode FROM games WHERE edition_id = ? AND hidden = 0 ORDER BY id", id, in.After); err != nil {
+			return err
+		}
+		if err := copyGameServers(tx, in.After, id); err != nil {
 			return err
 		}
 		for _, p := range in.Players {

@@ -18,6 +18,7 @@ func fillParty(t *testing.T, s *Store, h http.Handler) (admin, noor *client, ids
 	admin.call(200, "POST", "/api/admin/matches", m{"gameId": 1, "bestOf": 1, "startsAt": "2027-02-19T20:00", "a": ids[:1], "b": ids[1:2]})
 	admin.call(200, "POST", "/api/admin/tournaments", tourInput(1, 0, 0, ids...))
 	admin.call(200, "POST", "/api/admin/streams", m{"title": "GEHEIMstream", "link": "https://youtu.be/dQw4w9WgXcQ", "visibility": "link"})
+	admin.call(200, "POST", "/api/admin/servers", m{"gameId": 1, "name": "GEHEIMserver", "address": "GEHEIMip", "password": "GEHEIMww", "note": ""})
 	admin.call(200, "PUT", "/api/admin/announcement", m{"text": "GEHEIMpizza"})
 	noor = login(t, h, codes[0])
 	tank := login(t, h, codes[1])
@@ -167,7 +168,7 @@ func TestDeleteFullEdition(t *testing.T) {
 	admin.call(200, "POST", "/api/admin/editions", next("Zomer", 1, ids...))
 	admin.call(200, "DELETE", "/api/admin/editions/1", m{"name": "Winter"})
 	checkKeys(t, s)
-	stays := []string{"org", "sessions", "admins", "admin_sessions", "sso_links", "push_devices", "players", "editions", "edition_players", "games",
+	stays := []string{"org", "sessions", "admins", "admin_sessions", "sso_links", "push_devices", "players", "editions", "edition_players", "games", "game_servers",
 		"chats", "chat_members", "messages", "reactions", "reports", "files", "blocks", "buddies", "shame_off"}
 	var tables []string
 	if err := s.tx(func(tx *sql.Tx) (err error) { tables, err = tableNames(tx); return }); err != nil {

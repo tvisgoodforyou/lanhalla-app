@@ -261,6 +261,7 @@ func (a *App) Handler() http.Handler {
 	a.foodRoutes(mux)
 	a.costRoutes(mux)
 	a.hallRoutes(mux)
+	a.gameServerRoutes(mux)
 	a.bingoRoutes(mux)
 	a.eggRoutes(mux)
 	a.awardRoutes(mux)

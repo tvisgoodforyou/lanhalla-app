@@ -34,6 +34,17 @@ B. With a list, without a web address of your own.
 Lanhalla erases what people filled in the day after the LAN party. Delete the
 form and the list yourself.
 
+Game servers
+Go to Extras > Game servers in the management page, or click "Add server" at
+a tournament.
+1. Choose what the server is for: all matches of a game, or one tournament.
+2. Fill in the name and the address, or the name of the lobby. Add the
+   password to join if there is one, never the admin password (rcon).
+3. Players see it with their match and under More > Game servers. A server
+   of a tournament is only visible to the people who play in it.
+The next edition takes the servers of the games along. Lanhalla only shows
+what you typed: it does not start, check or control a server.
+
 Streams from YouTube and Twitch
 Go to "Stream and screen" in the management page.
 1. Paste the link of a YouTube video or a Twitch channel and click Add.

@@ -41,8 +41,9 @@ function measure(n, groups, advance, third) {
 }
 
 // createTournaments makes the page and the form. get() gives the fresh state,
-// act() runs a change on the server, and ask() asks if someone is sure.
-export function createTournaments({ get, act, ask, errorBox, clearError, firstTime }) {
+// act() runs a change on the server, ask() asks if someone is sure, and
+// serverLine() draws the game servers of a tournament.
+export function createTournaments({ get, serverLine, act, ask, errorBox, clearError, firstTime }) {
   const list = h('section', { class: 'stack gap' });
   const form = h('dialog', { class: 'sheet' });
   const stopping = new Set(); // tournaments of which the list of teams is open
@@ -153,7 +154,8 @@ export function createTournaments({ get, act, ask, errorBox, clearError, firstTi
         h('div', { class: 'row' },
           !tour.started && active.length === tour.teams.length && h('button', { class: 'btn small-btn', 'data-k': 'tdraw' + tour.id, onclick: () => act(() => api('POST', url + '/draw', {})) }, t('tourRedraw')),
           h('button', { class: 'btn quiet square', 'data-k': 'tdel' + tour.id, title: t('remove'), 'aria-label': `${t('remove')}: ${tour.name}`,
-            onclick: async () => { if (await ask(t('tourRemoveSure', { x: tour.name }))) act(() => api('DELETE', url)); } }, icon('trash')))),
+            onclick: async () => { if (await ask([t('tourRemoveSure', { x: tour.name }), get().servers.some((s) => s.tournamentId === tour.id) && t('serversGoToo')].filter(Boolean).join(' '))) act(() => api('DELETE', url)); } }, icon('trash')))),
+      !tour.finished && serverLine(tour),
       tournamentView(tour),
       !tour.finished && h('details', { class: 'tour-more', open: stopping.has(tour.id), ontoggle: (e) => { if (e.target.open) stopping.add(tour.id); else stopping.delete(tour.id); } },
         h('summary', {}, t('tourStop')), h('p', { class: 'sub' }, t('tourStopHint')),

@@ -20,6 +20,7 @@ import { firstGuide, startGuide } from './rondleiding.js';
 import { ssoLinks, ssoLogin, ssoResult, ssoText } from './sso.js';
 import { myStatus, statusCard, statusFace } from './status.js';
 import { createMyCast } from './regie.js';
+import { serverBox, serversFor, serversPage } from './servers.js';
 import { streamList } from './streams.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
@@ -144,7 +145,7 @@ function drawUnread() {
 
 function render() {
   // The chat draws itself, so that nothing someone is typing gets lost.
-  if (data && (!partOn(data.org, ui.tab) || (ui.tab === 'cast' && !data.cast.on))) ui.tab = 'now'; // it was just turned off
+  if (data && (!partOn(data.org, ui.tab) || (ui.tab === 'cast' && !data.cast.on) || (ui.tab === 'servers' && !data.servers.length))) ui.tab = 'now'; // it was just turned off
   if (data && ui.tab === 'chat' && chat.el.isConnected) return chat.online(ui.online);
   // These too: only their lists change by themselves.
   if (data && ui.online === shownOnline && tools[ui.tab]?.el.isConnected) return;
@@ -179,9 +180,9 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['rules', 'rules', 'rulesHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['servers', 'servers', 'serversHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['rules', 'rules', 'rulesHint'], ['about', 'about', 'aboutHint']];
 const tabs = () => onlyOn(data.org, TABS);
-const more = () => onlyOn(data.org, MORE).filter(([id]) => id !== 'cast' || data.cast.on);
+const more = () => onlyOn(data.org, MORE).filter(([id]) => (id !== 'cast' || data.cast.on) && (id !== 'servers' || data.servers.length > 0));
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -223,7 +224,7 @@ function fameView() {
 }
 
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', fame: 'guideFame', cast: 'guideCast', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', servers: 'guideServers', fame: 'guideFame', cast: 'guideCast', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
@@ -238,7 +239,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, rules: () => h('div', { class: 'card' }, rulesView()), about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, servers: () => serversPage(data.servers), fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, rules: () => h('div', { class: 'card' }, rulesView()), about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
@@ -324,18 +325,21 @@ function matchCard(m) {
       h('span', { class: 'mid' }, hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : t('vs')), half(m.b)),
     h('div', { class: 'meta' }, `${m.game}, ${t(m.mode)}, ${t('bestOf', { n: m.bestOf })}`),
     m.tournamentId > 0 && h('div', { class: 'meta' }, matchLabel(m)),
+    serverBox(serversFor(data.servers, m)),
     h('div', { class: 'stack' }, action));
 }
 
 function ladderView() {
   if (!data.ladders[ui.ladder]) ui.ladder = 0;
   const rows = data.ladders[ui.ladder];
+  const game = data.games.find((g) => g.id === ui.ladder);
   return [
     h('select', { 'aria-label': t('chooseLadder'), 'data-k': 'ladder', value: String(ui.ladder), onchange: (e) => { ui.ladder = Number(e.target.value); render(); } },
       h('option', { value: '0' }, t('allGames')), data.games.map((g) => h('option', { value: String(g.id) }, g.name))),
     h('ol', { class: 'ladder' }, rows.map((r) => h('li', { class: r.id === data.me.id ? 'me' : undefined },
       h('span', { class: 'pos' }, String(r.pos)), statusFace(r, data.statuses[r.id]), h('span', { class: 'grow' }, playerName(r)), h('strong', {}, String(r.points))))),
     h('p', { class: 'sub' }, t('pointsNote')),
+    game && serverBox(serversFor(data.servers, { gameId: game.id })),
   ];
 }
 
@@ -347,7 +351,8 @@ function programView() {
   return [seg,
     data.tournaments.length > 1 && h('select', { 'aria-label': t('tournaments'), 'data-k': 'tour', value: String(tour.id), onchange: (e) => { ui.tour = Number(e.target.value); render(); } },
       data.tournaments.map((x) => h('option', { value: String(x.id) }, x.name))),
-    h('section', { class: 'tour' }, h('h2', {}, tour.name), h('div', { class: 'sub' }, `${tour.game}, ${shortWhen(tour.startsAt)}`), tournamentView(tour, data.me.id))];
+    h('section', { class: 'tour' }, h('h2', {}, tour.name), h('div', { class: 'sub' }, `${tour.game}, ${shortWhen(tour.startsAt)}`),
+      inTournament(tour, data.me.id) && !tour.finished && serverBox(serversFor(data.servers, { gameId: tour.gameId, tournamentId: tour.id })), tournamentView(tour, data.me.id))];
 }
 
 function matchList(matches) {

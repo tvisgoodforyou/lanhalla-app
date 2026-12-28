@@ -139,6 +139,11 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 			return err
 		}
 	}
+	if e != nil {
+		if out["servers"], err = a.store.gameServers(o, e.ID, p.ID); err != nil {
+			return err
+		}
+	}
 	if out["sso"], err = a.linked(r, "player_id", p.ID); err != nil {
 		return err
 	}

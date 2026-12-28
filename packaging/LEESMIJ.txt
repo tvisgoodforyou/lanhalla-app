@@ -36,6 +36,18 @@ B. Met een lijst, zonder eigen webadres.
 De dag na de lanparty wist Lanhalla wat mensen invulden. Het formulier en de
 lijst zelf wis je zelf.
 
+Gameservers
+Ga in het beheer naar Extra's > Gameservers, of klik bij een toernooi op
+"Server toevoegen".
+1. Kies waarvoor de server is: alle matchen van een game, of een toernooi.
+2. Vul de naam en het adres in, of de naam van de lobby. Zet er het
+   wachtwoord om mee te spelen bij als er een is, nooit dat van het beheer
+   (rcon).
+3. Spelers zien het bij hun match en onder Meer > Gameservers. Een server
+   van een toernooi is enkel zichtbaar voor wie daarin meespeelt.
+De volgende editie neemt de servers van de games over. Lanhalla toont enkel
+wat jij invult: het start, controleert of bestuurt geen server.
+
 Streams van YouTube en Twitch
 Ga in het beheer naar "Stream en scherm".
 1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op
