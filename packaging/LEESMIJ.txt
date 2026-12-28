@@ -75,7 +75,7 @@ Het spel van spelers tonen
 Lanhalla toont een speler, of twee naast elkaar, op het grote scherm en in je
 uitzending, en wisselt vanzelf.
 1. Ga in het beheer naar "Stream en scherm" en zet "Spelbeeld van spelers"
-   aan. Vraagt Windows Firewall toestemming voor MediaMTX? Sta enkel
+   aan. Vraagt de firewall toestemming voor MediaMTX? Sta enkel
    privenetwerken toe.
 2. Elke speler opent Lanhalla op de eigen game-pc: Meer > Mijn spelbeeld >
    "Installeren uit de Microsoft Store" (eenmalig), en daarna "Openen met

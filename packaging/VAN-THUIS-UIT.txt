@@ -30,7 +30,8 @@ Werkt er iets niet? Zet bij je aanbieder de oude nameservers terug.
 
 STAP 2. De tunnel (eenmalig, op de pc waarop Lanhalla draait)
 1. Kies in Cloudflare: Networking > Tunnels > Create Tunnel.
-2. Kies Windows en volg de uitleg daar om cloudflared te installeren.
+2. Kies het systeem van deze pc (Windows, of jouw Linux) en volg de uitleg
+   daar om cloudflared te installeren.
    Het commando bevat een geheime sleutel. Deel die met niemand.
 3. Kies bij de tunnel: Add route > Published application.
    Hostname:     lan, met je eigen domein erachter

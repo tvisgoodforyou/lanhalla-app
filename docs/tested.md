@@ -4,7 +4,7 @@ As of version 1.1.0.
 
 ## Tested
 
-- All automatic tests, on Linux and Windows. On Windows the real program also starts and stops, and the package for the Microsoft Store is installed, used and removed.
+- All automatic tests, on Linux and Windows. On Windows and Linux the real program also starts and stops, and the package for the Microsoft Store is installed, used and removed.
 - A whole LAN party in a real browser, with made-up players: from the wizard to a new edition, on phone size, PC and big screen, in five languages and three styles.
 - Updating an old version (0.9) while keeping all data.
 - Making a backup and putting it back, erasing a LAN party, and turning every part on and off.
@@ -16,6 +16,7 @@ Try these yourself before you rely on them:
 
 - The game view of players: sharing a window on a real Windows PC, with real games and their anti-cheat. Try each game before the LAN party.
 - Broadcasting through OBS to Twitch and YouTube at once
+- The version for Linux on the PC of an organiser, with its desktop, its firewall and phones that join
 - iPhone and iPad
 - OBS Studio
 - A phone that joins the version from the Microsoft Store

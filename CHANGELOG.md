@@ -2,6 +2,8 @@
 
 ## Next version
 
+- **Linux**: a download for a PC with a 64-bit Intel or AMD processor. It has everything of the Windows version, also the game view. Players share their game from Windows, like before.
+- The addresses for players no longer include the inner networks of Docker and virtual machines.
 - Lanhalla is [in the Microsoft Store](https://apps.microsoft.com/detail/9PB8N7RMPRRM). The version from the zip now also shows players the button for the Store, so they can show their game without the warning of Windows.
 - **Game servers**: fill in where you play, per game or for one tournament, with the address, a password and extra info. Players see it with their match. A server of a tournament is only visible to the people who play in it, and nothing of it is ever on the big screen, in OBS or in Discord.
 

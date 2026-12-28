@@ -72,8 +72,7 @@ Showing the games of players
 Lanhalla shows one player, or two next to each other, on the big screen and in
 your broadcast, and switches by itself.
 1. Go to "Stream and screen" in the management page and turn on the game view
-   of players. If Windows Firewall asks about MediaMTX, allow private networks
-   only.
+   of players. If the firewall asks about MediaMTX, allow private networks only.
 2. Each player opens Lanhalla on their own gaming PC: More > My game view >
    "Install from the Microsoft Store", once, and then "Open with Lanhalla".
    Without the Store: "Download the program". There is nothing to install, but

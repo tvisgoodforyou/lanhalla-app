@@ -2,10 +2,19 @@ package server
 
 import (
 	"os"
+	"os/exec"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
+
+// startTied starts a helper program that stops when Lanhalla stops.
+func startTied(cmd *exec.Cmd) (release func(), err error) {
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	return tieToUs(cmd.Process), nil
+}
 
 // tieToUs makes Windows stop a helper program when Lanhalla stops, also after a
 // crash or when someone ends it in the Task Manager.

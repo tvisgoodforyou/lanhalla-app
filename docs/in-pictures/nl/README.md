@@ -2,7 +2,7 @@
 
 [English](../README.md)
 
-Eén programma op de Windows-pc van de organisator. Iedereen doet mee via de browser, op vier soorten schermen. Spelers installeren niets.
+Eén programma op de pc van de organisator, met Windows of Linux. Iedereen doet mee via de browser, op vier soorten schermen. Spelers installeren niets.
 
 Wil je dit als mooie pagina? Download het project en open `docs/in-pictures/nl/index.html`, of open de map `in-pictures\nl` in de download van Lanhalla.
 

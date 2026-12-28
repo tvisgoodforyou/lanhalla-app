@@ -2,7 +2,7 @@
 
 [Nederlands](nl/README.md)
 
-One program on the organiser’s Windows PC. Everyone joins through the browser, on four kinds of screens. Players do not have to install anything.
+One program on the organiser’s PC, with Windows or Linux. Everyone joins through the browser, on four kinds of screens. Players do not have to install anything.
 
 Would you rather have this as a page? Download the project and open `docs/in-pictures/index.html`, or open the folder `in-pictures` in the download of Lanhalla.
 

@@ -29,7 +29,8 @@ Something broken? Put the old nameservers back at your provider.
 
 STEP 2. The tunnel (once, on the PC that runs Lanhalla)
 1. In Cloudflare: Networking > Tunnels > Create Tunnel.
-2. Pick Windows and follow the steps there to install cloudflared.
+2. Pick the system of this PC (Windows, or your Linux) and follow the steps
+   there to install cloudflared.
    The command holds a secret key. Do not share it.
 3. At the tunnel: Add route > Published application.
    Hostname:     lan, followed by your own domain

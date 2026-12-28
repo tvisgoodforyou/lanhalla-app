@@ -4,6 +4,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"regexp"
 	"slices"
 )
 
@@ -47,13 +48,17 @@ func allowedHost(r *http.Request) bool {
 	return err == nil && isLocalNetwork(a.Unmap())
 }
 
+// A Linux PC with Docker or virtual machines has networks that only exist inside
+// that PC. Players cannot reach those addresses.
+var innerNetwork = regexp.MustCompile(`^(docker\d+|br-[0-9a-f]{12}|veth.*|virbr\d+|podman\d+|lxcbr\d+|lxdbr\d+)$`)
+
 // LANAddresses lists the addresses of this PC on the local network, the most
 // likely one first.
 func LANAddresses() []string {
 	out := []string{}
 	ifs, _ := net.Interfaces()
 	for _, i := range ifs {
-		if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagLoopback != 0 {
+		if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagLoopback != 0 || innerNetwork.MatchString(i.Name) {
 			continue
 		}
 		addrs, _ := i.Addrs()

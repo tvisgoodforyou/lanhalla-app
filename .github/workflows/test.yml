@@ -8,7 +8,37 @@ on:
 permissions:
   contents: read
 
+env:
+  VERSION: 1.1.0 # the same for every download
+
 jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: linux/build.sh "$VERSION" dist/lanhalla-linux.tar.gz
+      - name: Use the download
+        timeout-minutes: 3
+        run: linux/test.sh dist/lanhalla-linux.tar.gz
+      - name: Test
+        run: |
+          tar -xzf dist/lanhalla-linux.tar.gz -C "$RUNNER_TEMP"
+          go vet ./...
+          LANHALLA_MEDIAMTX="$RUNNER_TEMP/lanhalla/spelbeeld/mediamtx" go test ./...
+      # A .tar.gz, because an artifact does not remember which files are programs.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lanhalla-linux
+          path: dist/lanhalla-linux.tar.gz
+          if-no-files-found: error
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 25
@@ -31,7 +61,7 @@ jobs:
           mv dist/lanhalla/spelbeeld/LICENSE dist/lanhalla/spelbeeld/LICENSE-MediaMTX.txt
       - name: Build
         run: |
-          go build -trimpath -ldflags "-s -w -X main.version=1.1.0" -o dist/lanhalla/lanhalla.exe .
+          go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o dist/lanhalla/lanhalla.exe .
           go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/lanhalla/spelbeeld/spelbeeld.exe ./cmd/spelbeeld
           cp -r packaging/. docs/in-pictures dist/lanhalla/
       - name: Start and stop the program
@@ -65,7 +95,7 @@ jobs:
           wait $SERVER # fails when the program does not stop, or stops with an error
       - name: Package for the Microsoft Store
         shell: pwsh
-        run: ./store/build.ps1 -From dist/lanhalla -Version 1.1.0 -Out dist/lanhalla-store.msix
+        run: ./store/build.ps1 -From dist/lanhalla -Version $env:VERSION -Out dist/lanhalla-store.msix
       - name: Install and use the package
         shell: pwsh
         timeout-minutes: 5

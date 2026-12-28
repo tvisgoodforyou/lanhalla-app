@@ -1,4 +1,5 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 packaging/*.txt text eol=crlf
+*.sh text eol=lf
 *.woff2 binary

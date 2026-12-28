@@ -173,10 +173,10 @@ func (a *App) runMedia(ctx context.Context) error {
 	out, in := io.Pipe()
 	cmd.Stdout, cmd.Stderr = in, in
 	cmd.WaitDelay = 2 * time.Second
-	if err := cmd.Start(); err != nil {
+	release, err := startTied(cmd)
+	if err != nil {
 		return err
 	}
-	release := tieToUs(cmd.Process)
 	defer release()
 	go c.logMedia(out)
 	ended := make(chan error, 1)

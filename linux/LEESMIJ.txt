@@ -1,0 +1,49 @@
+LANHALLA VOOR LINUX (English: README.txt)
+
+Voor een pc met een 64-bits processor van Intel of AMD. Je hoeft niets te
+installeren.
+
+1. Pak de download eerst uit, bijvoorbeeld met:
+     tar -xzf lanhalla-linux.tar.gz
+2. Open een terminal in de map lanhalla en typ:
+     ./lanhalla
+   Gebruik geen sudo: Lanhalla heeft dat niet nodig. Je browser opent vanzelf.
+3. Staat er een firewall op deze pc? Zet dan poort 8420 open voor je eigen
+   netwerk. Anders kunnen telefoons niet verbinden. Zie hieronder.
+4. Laat de terminal open tijdens de lanparty.
+5. Klaar? Klik in het beheer op Instellingen, "Lanhalla afsluiten", of druk op
+   Ctrl+C in de terminal. Enkel de browser sluiten stopt Lanhalla niet.
+
+Alle mogelijkheden in beeld? Open index.html in de map in-pictures/nl.
+
+Gratis voor niet-commercieel gebruik. De licentie staat in LICENCES.txt.
+
+Kan een telefoon niet verbinden?
+De telefoon moet op dezelfde wifi zitten als deze pc, geen gastnetwerk. Klopt
+dat, dan ligt het vaak aan de firewall. Neem de regels voor jouw systeem.
+UDP 8432 is enkel voor het spelbeeld van spelers.
+- Ubuntu, Mint en andere met ufw. Begint je adres niet met 192.168? Neem dan
+  10.0.0.0/8 of 172.16.0.0/12.
+     sudo ufw allow from 192.168.0.0/16 to any port 8420 proto tcp
+     sudo ufw allow from 192.168.0.0/16 to any port 8432 proto udp
+- Fedora, openSUSE en andere met firewalld. Dit geldt tot je opnieuw opstart.
+     sudo firewall-cmd --add-port=8420/tcp
+     sudo firewall-cmd --add-port=8432/udp
+Zet deze poorten nooit open in je router.
+
+Een server zonder scherm
+De hoofdorganisator kan Lanhalla enkel op deze pc zelf beheren. Vanaf een
+andere pc kan dat via ssh. Typ daar dit, met je eigen naam en adres, en open
+daarna http://localhost:8420/beheer in de browser op die pc:
+     ssh -L 8420:localhost:8420 naam@192.168.1.10
+Moet Lanhalla blijven draaien als je de terminal sluit? Start dan met:
+     nohup ./lanhalla -no-browser > lanhalla.log 2>&1 &
+
+Je gegevens
+Alles staat in de map .config/Lanhalla in je persoonlijke map, ook de
+back-ups. Bijwerken? Sluit Lanhalla af en pak de nieuwe versie uit. Je
+gegevens blijven staan.
+
+Wachtwoord vergeten? Sluit Lanhalla af en typ:
+     ./lanhalla -reset-password
+

@@ -1,8 +1,8 @@
-//go:build !windows
+//go:build !windows && !linux
 
 package server
 
-import "os"
+import "os/exec"
 
-// tieToUs is only needed on Windows, where Lanhalla runs for real.
-func tieToUs(*os.Process) (release func()) { return func() {} }
+// startTied is only complete on Windows and Linux, where Lanhalla runs for real.
+func startTied(cmd *exec.Cmd) (release func(), err error) { return func() {}, cmd.Start() }
