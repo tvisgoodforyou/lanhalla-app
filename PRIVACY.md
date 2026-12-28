@@ -19,7 +19,8 @@ The organiser of your LAN party decides what is stored and for how long. So go t
 - What you fill in to sign up in advance, such as days, games and, if the organiser asks, allergies. Only organisers see that. Lanhalla erases it the day after the LAN party, or the next time it starts.
 - If you link Google or Discord to log in: a hash of your account number there. No e-mail address and no password.
 - If you turn on notifications: the address of your browser at its push service.
-- Your invite code and your login, both as a hash. Your browser keeps a cookie to stay logged in, and your choices for language and colours.
+- Your invite code and your login, both as a hash. Your browser keeps a cookie to stay logged in, your choices for language and colours, and the key of a sign-up that you sent.
+- If you help to organise: your name, and your code as a hash.
 
 Lanhalla takes the location out of photos and videos. It keeps no location of players and does not follow who is online.
 
@@ -27,7 +28,7 @@ Lanhalla takes the location out of photos and videos. It keeps no location of pl
 
 ## Who can see it
 
-Other players see what you post for everyone. Chats are for the people in them. The files on the organiser's PC are not encrypted, so whoever manages that PC can technically read them, chats included.
+Other players see what you post for everyone. Chats are for the people in them. If someone reports a message, the organiser gets a copy of that one message and sees who reported it. The files on the organiser's PC are not encrypted, so whoever manages that PC can technically read them, chats included.
 
 ## When something goes over the internet
 

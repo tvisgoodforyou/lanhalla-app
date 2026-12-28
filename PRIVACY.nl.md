@@ -19,7 +19,8 @@ De organisator van je lanparty bepaalt wat er bewaard wordt en hoelang. Vragen o
 - Wat je invult om vooraf in te schrijven, zoals dagen, games en, als de organisator het vraagt, allergieën. Enkel organisatoren zien dat. Lanhalla wist het de dag na de lanparty, of de volgende keer dat het start.
 - Als je Google of Discord koppelt om in te loggen: een hash van je accountnummer daar. Geen e-mailadres en geen wachtwoord.
 - Als je meldingen aanzet: het adres van je browser bij zijn pushdienst.
-- Je uitnodigingscode en je login, allebei als hash. Je browser bewaart een cookie om ingelogd te blijven, en je keuzes voor taal en kleuren.
+- Je uitnodigingscode en je login, allebei als hash. Je browser bewaart een cookie om ingelogd te blijven, je keuzes voor taal en kleuren, en de sleutel van een inschrijving die je verstuurde.
+- Als je mee organiseert: je naam, en je code als hash.
 
 Lanhalla haalt de locatie uit foto's en video's. Het bewaart geen locatie van spelers en houdt niet bij wie online is.
 
@@ -27,7 +28,7 @@ Lanhalla haalt de locatie uit foto's en video's. Het bewaart geen locatie van sp
 
 ## Wie het kan zien
 
-Andere spelers zien wat je voor iedereen plaatst. Gesprekken zijn voor wie erin zit. De bestanden op de pc van de organisator zijn niet versleuteld, dus wie die pc beheert, kan ze technisch gezien lezen, ook de chats.
+Andere spelers zien wat je voor iedereen plaatst. Gesprekken zijn voor wie erin zit. Meldt iemand een bericht, dan krijgt de organisator een kopie van dat ene bericht en ziet die wie het meldde. De bestanden op de pc van de organisator zijn niet versleuteld, dus wie die pc beheert, kan ze technisch gezien lezen, ook de chats.
 
 ## Wanneer er iets over het internet gaat
 
