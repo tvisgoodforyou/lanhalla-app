@@ -152,6 +152,7 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 	out["port"] = a.port
 	out["version"] = a.version
 	out["outsideURL"] = a.outsideURL()
+	out["outsideTemporary"] = a.outsideURL() != a.ownURL()
 	owner, err := a.isOwner(r)
 	if err != nil {
 		return err
@@ -166,6 +167,7 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		out["outside"] = a.outsideNow()
+		out["quick"] = a.quickState()
 		out["outsidePort"] = a.OutsidePort()
 		out["ssoKeys"] = a.ssoIDs()
 		out["discord"] = a.discordState()

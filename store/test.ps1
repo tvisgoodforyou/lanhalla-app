@@ -83,6 +83,13 @@ Admin POST '/api/admin/setup-done' @{} | Out-Null
 Admin PUT '/api/admin/cast' @{ on = $true } | Out-Null
 WaitFor 'MediaMTX runs from the package' { (Admin GET '/api/admin/state').cast.running }
 
+# A temporary address for players at home. Cloudflare may refuse one, so only
+# starting the program from the package counts.
+Admin PUT '/api/admin/outside/quick' @{ on = $true } | Out-Null
+WaitFor 'cloudflared runs from the package' { (FamilyOf (Get-Process cloudflared)) -eq $family }
+Admin PUT '/api/admin/outside/quick' @{ on = $false } | Out-Null
+Check (-not (Get-Process cloudflared -ErrorAction SilentlyContinue)) 'it stops again'
+
 # A player opens the link on the page.
 $code = (Admin POST '/api/admin/players' @{ name = 'Test' }).code
 $player = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
@@ -103,7 +110,7 @@ Get-Process msedge | Stop-Process -Force -ErrorAction SilentlyContinue
 WaitFor 'it stops when its page is closed' { -not (Get-Process spelbeeld -ErrorAction SilentlyContinue) }
 
 Admin POST '/api/admin/quit' @{} | Out-Null
-WaitFor 'Lanhalla stops' { -not (Get-Process lanhalla, mediamtx -ErrorAction SilentlyContinue) }
+WaitFor 'Lanhalla stops' { -not (Get-Process lanhalla, mediamtx, cloudflared -ErrorAction SilentlyContinue) }
 
 # A forgotten password: what the guide says to type.
 Start-Process "$env:LOCALAPPDATA\Microsoft\WindowsApps\lanhalla.exe" -ArgumentList '-reset-password', '-no-browser'

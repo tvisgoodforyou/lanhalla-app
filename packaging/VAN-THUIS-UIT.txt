@@ -11,6 +11,28 @@ Goed om te weten
 - Iedereen kan het webadres openen en ziet dan de naam en het logo van je
   lanparty, en streams die je openbaar zette. De rest vraagt een code.
 
+Er zijn twee manieren. Er kan er maar één tegelijk aanstaan.
+
+MANIER 1. EEN TIJDELIJK ADRES, MET ÉÉN KNOP
+Je hebt geen domein en geen account nodig.
+1. Ga in het beheer naar Instellingen > Van thuis uit en klik op Tijdelijk
+   adres maken. Je ziet het adres, dat eindigt op .trycloudflare.com,
+   zodra het werkt. Cloudflare heeft daar soms een minuut en soms twintig
+   minuten voor nodig. Doe dit dus ruim voor de lanparty begint, en laat
+   Lanhalla openstaan.
+2. Kies bij Spelers dit adres voor de QR-codes van wie thuis zit.
+Goed om te weten
+- Het adres stopt als je Lanhalla sluit of op Uitzetten klikt. Het komt
+  nooit vanzelf terug. Een nieuw adres is anders, dus deel het opnieuw; wie
+  thuis zit, logt dan opnieuw in met dezelfde code.
+- Cloudflare bedoelt dit om te testen en belooft niet dat het blijft
+  werken. Door het te gebruiken ga je akkoord met de voorwaarden van
+  Cloudflare: https://www.cloudflare.com/website-terms/
+- Voor meldingen op een vergrendelde gsm en inloggen met Google of Discord
+  heb je manier 2 nodig. Ook inschrijven over meerdere dagen gaat beter met
+  manier 2.
+
+MANIER 2. EEN VAST ADRES, MET JE EIGEN DOMEIN
 Wat je nodig hebt
 - Een eigen domeinnaam. In de voorbeelden: example.com.
 - Een gratis account op https://dash.cloudflare.com
@@ -39,12 +61,13 @@ STAP 2. De tunnel (eenmalig, op de pc waarop Lanhalla draait)
    Neem precies deze poort, 8421 en niet 8420.
 
 STAP 3. Aanzetten in Lanhalla
-1. Ga in het beheer naar Instellingen > Van thuis uit.
+1. Ga in het beheer naar Instellingen > Van thuis uit > Vast adres met een
+   eigen domein.
 2. Vul het webadres in, bijvoorbeeld lan.example.com, en klik Aanzetten.
 3. Klik op Verbinding testen.
 4. Kies bij Spelers dit webadres voor de QR-codes van wie thuis zit.
 
-Extra: inloggen met Google of Discord (mag, moet niet)
+Extra: inloggen met Google of Discord (mag, moet niet; enkel manier 2)
 Iedereen logt eerst in met een code en koppelt daarna zelf een account.
 Wie geen gekoppeld account heeft, komt niet binnen.
 1. Doe eerst stap 1 tot 3 hierboven.
@@ -68,8 +91,9 @@ zich inschrijven.
 - Komt de link op een verkeerde plek terecht? Klik op "Nieuwe link maken".
 
 Extra: spraakberichten en meldingen
-Via dit adres kunnen spelers ook spraakberichten opnemen, en meldingen
-krijgen op een vergrendelde gsm. Ze zetten die zelf aan bij Profiel.
+Met beide manieren kunnen spelers ook spraakberichten opnemen. Met manier 2
+kunnen ze ook meldingen krijgen op een vergrendelde gsm. Ze zetten die zelf
+aan bij Profiel.
 - iPhone of iPad: zet Lanhalla eerst op het beginscherm (Safari > Deel).
 - In een melding staat nooit wie schreef of wat. Google, Apple, Mozilla of
   Microsoft bezorgt ze, en ziet wel dat en wanneer er een komt.

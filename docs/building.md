@@ -11,4 +11,6 @@ This is how Lanhalla stays clear, even with many parts.
 7. **Texts** in five languages in `i18n.json`. Check at 320 pixels wide, in the three styles, by day and night.
 8. **Editions.** What belongs to one LAN party gets `edition_id`; new things go to the active edition and old editions are only for viewing. How that works is at the top of `internal/server/editions.go`.
 
+Live updates come over a stream of events (`/api/events`). A temporary address of Cloudflare does not pass that on, so there `live` in `common.js` asks `/api/events/next` instead. Use `live`, never an `EventSource` of your own.
+
 Everything on the local network works without internet. Whatever erases results or data is only for the main organiser.

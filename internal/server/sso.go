@@ -129,7 +129,7 @@ func (s *sso) client(name string) (ssoClient, bool) {
 // offered lists the ways to log in that this visitor can use.
 func (a *App) offered(r *http.Request) []string {
 	out := []string{}
-	if isOutside(r) {
+	if isOutside(r) && a.ownURL() != "" {
 		for _, name := range []string{"google", "discord"} {
 			if _, ok := a.sso.client(name); ok {
 				out = append(out, name)
@@ -217,7 +217,7 @@ func (a *App) ssoStart(w http.ResponseWriter, r *http.Request) error {
 	}
 	name := r.PathValue("provider")
 	c, ok := a.sso.client(name)
-	if !isOutside(r) || !ok {
+	if !isOutside(r) || a.ownURL() == "" || !ok {
 		return errNotFound
 	}
 	if !a.ssoTries.take(clientIP(r).String()) {
@@ -307,7 +307,7 @@ func (s *sso) take(r *http.Request, state string) (ssoAttempt, bool) {
 // ssoCallback is where Google or Discord sends the browser back to. It always
 // ends on one of our own pages, with one word about how it went.
 func (a *App) ssoCallback(w http.ResponseWriter, r *http.Request) error {
-	if !isOutside(r) {
+	if !isOutside(r) || a.ownURL() == "" {
 		return errNotFound
 	}
 	q := r.URL.Query()
@@ -446,7 +446,7 @@ func tokenRequest(ctx context.Context, c ssoClient, try ssoAttempt, code string)
 func (a *App) testSSO(w http.ResponseWriter, r *http.Request) error {
 	name := r.PathValue("provider")
 	c, ok := a.sso.client(name)
-	if !ok || a.outsideURL() == "" {
+	if !ok || a.ownURL() == "" {
 		return errNotFound
 	}
 	req, err := tokenRequest(r.Context(), c, ssoAttempt{provider: name, redirect: a.ssoRedirect(name), verifier: rand.Text() + rand.Text()}, "test")
@@ -476,7 +476,7 @@ func (a *App) testSSO(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (a *App) ssoRedirect(name string) string {
-	return a.outsideURL() + "/api/sso/" + name + "/callback"
+	return a.ownURL() + "/api/sso/" + name + "/callback"
 }
 
 func (s *sso) getJSON(req *http.Request, v any) error {

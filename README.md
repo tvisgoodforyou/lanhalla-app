@@ -24,7 +24,7 @@ What you do not use, you can turn off: it then disappears from every menu.
 
 ## Good to know
 
-Players install nothing for this. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. That works without internet. Players at home can join through an encrypted web address, if the organiser sets that up: see [FROM-HOME.txt](packaging/FROM-HOME.txt). Every organisation can also let people log in with Google or Discord, with its own keys and without changing any code: **Settings** shows the steps.
+Players install nothing for this. They open the app in the browser of their phone or PC, on the same network as the organiser's PC. That works without internet. Players at home can join through an encrypted web address, if the organiser turns that on, with one button or with an own domain: see [FROM-HOME.txt](packaging/FROM-HOME.txt). Every organisation can also let people log in with Google or Discord, with its own keys and without changing any code: **Settings** shows the steps.
 
 Through that address, players can also turn on notifications for a locked phone. On an iPhone, Lanhalla first has to be added to the Home Screen.
 
@@ -96,6 +96,8 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o spelbee
 `linux/build.sh 1.1.0 dist/lanhalla-linux.tar.gz` makes the whole download for Linux. With `pi` behind it, it is the one for a Raspberry Pi.
 
 For the game view, put `mediamtx.exe` of MediaMTX v1.23.0 in the folder `spelbeeld` too; [test.yml](.github/workflows/test.yml) has the address and the checksum. With `LANHALLA_MEDIAMTX` set to its path, the tests start it for real.
+
+For a temporary address, put `cloudflared.exe` (on Linux `cloudflared`) in the folder `tunnel` next to Lanhalla; [test.yml](.github/workflows/test.yml) has the address and the checksum. With `LANHALLA_CLOUDFLARED` set to its path, the tests make a real address.
 
 The server is in `internal/server`, the pages are in `web/static`. All texts are in `web/static/i18n.json`, one line per text with the five languages next to each other.
 

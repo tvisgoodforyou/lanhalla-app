@@ -162,8 +162,8 @@ func (a *App) pushInfo(r *http.Request) (map[string]any, error) {
 	if o, err := a.store.org(); err != nil || o.off("push") {
 		return nil, err
 	}
-	out := map[string]any{"url": a.outsideURL(), "on": nil}
-	if !isOutside(r) {
+	out := map[string]any{"url": a.ownURL(), "on": nil}
+	if !isOutside(r) || a.ownURL() == "" {
 		return out, nil
 	}
 	key, err := a.push.publicKey()
@@ -194,7 +194,7 @@ func (a *App) pushSave(w http.ResponseWriter, r *http.Request, p *player) error 
 	if err := readJSON(w, r, &in); err != nil {
 		return err
 	}
-	if !isOutside(r) {
+	if !isOutside(r) || a.ownURL() == "" {
 		return fail(http.StatusConflict, "push_https")
 	}
 	if !a.profiles.take(strconv.FormatInt(p.ID, 10)) {
@@ -240,7 +240,7 @@ func (a *App) pushTest(w http.ResponseWriter, r *http.Request, p *player) error 
 	if err != nil {
 		return err
 	}
-	if len(subs) == 0 || a.outsideURL() == "" {
+	if len(subs) == 0 || a.ownURL() == "" {
 		return fail(http.StatusConflict, "push_off")
 	}
 	if err := a.pushTo(subs[0], "pushTest", "now", 10*time.Minute); err != nil {
@@ -263,7 +263,7 @@ func (a *App) pushSubs(where string, args ...any) ([]pushSub, error) {
 
 // pushTo sends one text to one device. open is the page behind it.
 func (a *App) pushTo(s pushSub, text, open string, life time.Duration) error {
-	base := a.outsideURL()
+	base := a.ownURL()
 	if base == "" {
 		return nil
 	}
@@ -325,7 +325,7 @@ func (a *App) pushAll(kind string, players []int64, text, open string, life time
 
 // pushChat tells the players who have not read a chat after a few seconds.
 func (a *App) pushChat(chat int64) {
-	if a.outsideURL() == "" {
+	if a.ownURL() == "" {
 		return
 	}
 	time.AfterFunc(chatPushWait, func() {
@@ -382,7 +382,7 @@ func (a *App) pushUnread(chat int64) error {
 
 // pushReported asks the other side whether a result is right.
 func (a *App) pushReported(match int64) {
-	if a.outsideURL() == "" {
+	if a.ownURL() == "" {
 		return
 	}
 	players, err := query(a.store, func(r *sql.Rows, id *int64) error { return r.Scan(id) },
@@ -398,7 +398,7 @@ func (a *App) pushReported(match int64) {
 }
 
 func (a *App) pushNews() {
-	if a.outsideURL() != "" {
+	if a.ownURL() != "" {
 		go a.pushAll("news", nil, "pushNews", "now", 4*time.Hour)
 	}
 }
@@ -413,7 +413,7 @@ func (a *App) watchMatches(ctx context.Context) {
 			return
 		case <-tick.C:
 		}
-		if a.outsideURL() == "" {
+		if a.ownURL() == "" {
 			continue
 		}
 		if err := a.pushMatchesAt(time.Now()); err != nil {

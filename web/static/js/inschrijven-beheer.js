@@ -78,14 +78,15 @@ export function createSignups({ get, act, setError, makeCode, copyButton, root }
   }
 
   function drawTop() {
-    const { signup, outsideURL } = get();
+    const { signup, outsideURL, outsideTemporary } = get();
     const { takes, over, set } = signup;
     mount(top, h('div', { class: 'row spread' }, h('h2', {}, t('suPanel')), h('span', { class: 'tag ' + (takes ? 'live' : '') }, t(takes ? 'suIsOpen' : 'suIsClosed'))),
       h('div', { class: 'sub' }, over ? t('err_signup_over') : takes ? t('suOpenUntil', { x: dayOf(set.until) }) : t('suHint')),
       takes && h('div', { class: 'row' }, copyButton(link(), t('suPanel'), !root()),
         h('button', { class: 'btn small-btn', 'data-k': 'suqr', disabled: !root(), onclick: showQR }, t('suQR')),
         h('button', { class: 'btn small-btn', 'data-k': 'sukey', onclick: async () => { if (await ask(t('suNewLinkSure'))) act(() => api('POST', '/api/admin/signup/key', {})); } }, t('renewLink'))),
-      takes && !outsideURL && h('p', { class: 'notice' }, t('suLocal')));
+      takes && !outsideURL && h('p', { class: 'notice' }, t('suLocal')),
+      takes && outsideTemporary && h('p', { class: 'notice' }, t('suTemporary')));
   }
 
   function drawLists() {

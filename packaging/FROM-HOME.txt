@@ -11,6 +11,27 @@ Good to know
 - Anyone can open the web address and then sees the name and logo of your
   LAN party, and streams that you made public. The rest needs a code.
 
+There are two ways. Only one can be on at a time.
+
+WAY 1. A TEMPORARY ADDRESS, WITH ONE BUTTON
+No domain and no account needed.
+1. On the management page, go to Settings > From home and press Make a
+   temporary address. You see the address, which ends in
+   .trycloudflare.com, as soon as it works. Cloudflare sometimes needs a
+   minute for that and sometimes twenty minutes, so do this well before the
+   LAN party starts, and leave Lanhalla open.
+2. Under Players, pick this address for the QR codes of people at home.
+Good to know
+- The address stops when you close Lanhalla or press Turn off. It never
+  comes back by itself. A new one is different, so share it again; everyone
+  at home then logs in again with the same code.
+- Cloudflare means this for testing, and does not promise that it keeps
+  working. By using it you agree to the terms of Cloudflare:
+  https://www.cloudflare.com/website-terms/
+- Notifications on a locked phone and logging in with Google or Discord
+  need way 2. Signing up over several days works better with way 2 too.
+
+WAY 2. A FIXED ADDRESS, WITH YOUR OWN DOMAIN
 You need your own domain name and a free account on
 https://dash.cloudflare.com
 
@@ -38,12 +59,13 @@ STEP 2. The tunnel (once, on the PC that runs Lanhalla)
    Use exactly this port, 8421 and not 8420.
 
 STEP 3. Turn it on in Lanhalla
-1. On the management page, go to Settings > From home.
+1. On the management page, go to Settings > From home > Fixed address with
+   your own domain.
 2. Enter the web address, such as lan.example.com, and press Turn on.
 3. Press Test connection.
 4. Under Players, pick this address for the QR codes of people at home.
 
-Extra: logging in with Google or Discord (optional)
+Extra: logging in with Google or Discord (optional, only with way 2)
 Everyone first logs in with a code and then links an account. Someone
 without a linked account does not get in.
 1. First do steps 1 to 3 above.
@@ -67,8 +89,9 @@ nobody can sign up.
 - Did the link end up in the wrong place? Make a new link there.
 
 Extra: voice messages and notifications
-Through this address players can also record voice messages, and get
-notifications on a locked phone. They turn those on under Profile.
+Through both kinds of address players can also record voice messages. With
+way 2 they can get notifications on a locked phone too. They turn those on
+under Profile.
 - iPhone or iPad: first add Lanhalla to the Home Screen (Safari > Share).
 - A notification never says who wrote or what. Google, Apple, Mozilla or
   Microsoft delivers it, and does see that and when there is one.

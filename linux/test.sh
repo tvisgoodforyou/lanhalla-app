@@ -11,6 +11,7 @@ home=$work/lanhalla
 if [ -d "$home/program" ]; then home=$home/program/${2:-64}; fi
 if [ "${2:-}" = 32 ]; then app=$home/lanhalla; fi
 media=$home/spelbeeld/mediamtx
+tunnel=$home/tunnel/cloudflared
 data="$work/data with a space"
 SERVER=
 trap '[ -z "$SERVER" ] || kill -9 $SERVER 2>/dev/null || true; rm -rf "$work"' EXIT
@@ -24,6 +25,8 @@ start() {
 stopped() { ! kill -0 $SERVER 2>/dev/null; }
 media_runs() { pgrep -f "$media " ; }
 media_gone() { ! media_runs; }
+tunnel_runs() { pgrep -f "$tunnel " ; }
+tunnel_gone() { ! tunnel_runs; }
 
 J='Content-Type: application/json'
 admin() { curl -sf -b "$work/c" -H "$J" "$@"; }
@@ -64,12 +67,17 @@ wait $SERVER || fail "it stopped with an error"
 media_gone || fail "MediaMTX is still running"
 echo "ok: closing the terminal"
 
+# Cloudflare may refuse an address, so only the program itself counts here.
 start; login login
+tunnel_gone || fail "cloudflared runs before anyone asked for it"
 until_ok cast_runs
+admin -X PUT -d '{"on":true}' http://localhost:8420/api/admin/outside/quick > /dev/null
+until_ok tunnel_runs
 kill -9 $SERVER
 wait $SERVER 2>/dev/null || true
 until_ok media_gone
-echo "ok: MediaMTX also stops after a crash"
+until_ok tunnel_gone
+echo "ok: MediaMTX and cloudflared also stop after a crash"
 
 setsid "$app" -no-browser -data "$data" -reset-password > "$work/log" 2>&1 & SERVER=$!
 until_ok curl -sf http://127.0.0.1:8420/api/public

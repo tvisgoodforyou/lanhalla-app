@@ -19,7 +19,7 @@ Fill in the questionnaire truthfully. What matters here: people can send each ot
 
 ## Why runFullTrust
 
-> Lanhalla is a desktop program (Win32) that runs a small web server on the PC of the organiser of a LAN party, so that phones and PCs on the same private network can join in a browser. It also starts MediaMTX, which is in the package, for the game view. It installs no driver or service and never asks for administrator rights.
+> Lanhalla is a desktop program (Win32) that runs a small web server on the PC of the organiser of a LAN party, so that phones and PCs on the same private network can join in a browser. It also starts MediaMTX, which is in the package, for the game view, and cloudflared, also in the package, when the organiser makes a temporary web address for players at home. It installs no driver or service and never asks for administrator rights.
 
 ## Notes for certification
 

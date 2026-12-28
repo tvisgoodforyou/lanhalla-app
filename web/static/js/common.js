@@ -79,6 +79,7 @@ export async function api(method, url, body, headers = {}) {
 // there is news in a chat of this player. The server looks at the login when
 // the connection starts, so call the returned function after logging in or out.
 export function live(refresh, onState = () => {}, onChat = () => {}) {
+  if (location.hostname.endsWith('.trycloudflare.com')) return livePoll(refresh, onState, onChat);
   let timer = 0;
   let es = null;
   const connect = () => {
@@ -91,6 +92,42 @@ export function live(refresh, onState = () => {}, onChat = () => {}) {
       timer = setTimeout(refresh, 60);
     };
     es.addEventListener('chat', onChat);
+  };
+  connect();
+  return connect;
+}
+
+// livePoll does the same for a temporary address of Cloudflare, which does not
+// pass on a stream of events. The server answers as soon as there is news.
+function livePoll(refresh, onState, onChat) {
+  const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+  let current = 0;
+  const connect = async () => {
+    const mine = ++current;
+    let seen = null;
+    while (mine === current) {
+      let wait = 60;
+      try {
+        // A phone that changes networks may never hear that a question got lost.
+        const r = await fetch('/api/events/next' + (seen ? `?changes=${seen.changes}&chat=${seen.chat}` : ''), { signal: AbortSignal.timeout(40000) });
+        if (!r.ok) throw new ApiError('busy', r.status);
+        const now = await r.json();
+        if (mine !== current) return;
+        onState(true);
+        if (now.changes !== seen?.changes) refresh();
+        if (seen && now.chat !== seen.chat) onChat();
+        seen = now;
+      } catch (e) {
+        if (mine !== current) return;
+        seen = null;
+        wait = 5000;
+        if (e.status === 503) {
+          refresh(); // too many people are waiting: look now and then instead
+          wait = 15000;
+        } else onState(false);
+      }
+      await pause(wait);
+    }
   };
   connect();
   return connect;

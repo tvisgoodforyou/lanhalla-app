@@ -44,7 +44,7 @@ const food = createFood('/api/admin/food', { canSplit: () => partOn(S.org, 'cost
 const bingo = createBingoAdmin('/api/admin/bingo', () => S.org.lang);
 const awards = createAwards('/api/admin/awards');
 const shame = createShame('/api/admin/shame');
-const ui = { group: 'lan', extra: 'wheel', home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', sso: '', ssoForm: { name: 'google', id: '', secret: '' }, discord: discordForm() }; // step 0 is the management page, or the main menu when there is no LAN party
+const ui = { group: 'lan', extra: 'wheel', home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', ownOpen: false, sso: '', ssoForm: { name: 'google', id: '', secret: '' }, discord: discordForm() }; // step 0 is the management page, or the main menu when there is no LAN party
 let draft = null; // what is typed in the wizard
 
 function chooseLang(l) {
@@ -692,13 +692,13 @@ function drawSettings(all) {
     board.backups.querySelector('details').open = Boolean(open);
   }
   backupsKey = bk;
-  const ak = JSON.stringify([S.owner, S.admins, S.outside, [...adminCodes], getLang()]);
+  const ak = JSON.stringify([S.owner, S.admins, S.outside, S.quick, S.outsideURL, ui.copied, [...adminCodes], getLang()]);
   if (S.owner && (all || ak !== adminsKey)) {
     mount(board.admins, adminsView());
     mount(board.outside, outsideView());
   }
   adminsKey = ak;
-  const sk = JSON.stringify([S.ssoKeys, S.sso, S.outside, ui.ssoForm.name, ui.sso, ui.copied, getLang()]);
+  const sk = JSON.stringify([S.ssoKeys, S.sso, S.outside, S.outsideTemporary, ui.ssoForm.name, ui.sso, ui.copied, getLang()]);
   if (all || sk !== ssoKey) mount(board.sso, S.owner ? ssoOwnerView() : [ui.sso && h('p', { class: 'notice', role: 'status' }, ssoText(ui.sso)), ssoLinks(S.sso || {}, true, ssoRun)]);
   ssoKey = sk;
   const dk = JSON.stringify([S.discord, ui.discord.replace, getLang()]);
@@ -840,7 +840,7 @@ function adminsView() {
   const name = h('input', { id: 'f-admin', 'data-k': 'f-admin', maxlength: '24', required: true, autocomplete: 'off' });
   const keep = async (r) => {
     const link = S.outsideURL && `${S.outsideURL}/beheer#code=${r.code}`;
-    adminCodes.set(r.id, { code: r.code, qr: link ? await api('POST', '/api/admin/qr', { text: link }) : null });
+    adminCodes.set(r.id, { code: r.code, link, qr: link ? await api('POST', '/api/admin/qr', { text: link }) : null });
   };
   const add = async (e) => {
     e.preventDefault();
@@ -863,7 +863,7 @@ function adminsView() {
         trash('adel' + p.id, `${t('remove')}: ${p.name}`, () => remove(p)),
         c && h('div', { class: 'admin-code' }, h('p', { class: 'notice' }, t('adminCodeOnce', { x: p.name })),
           h('div', { class: 'invite' }, h('strong', {}, p.name),
-            c.qr && h('svg', { class: 'qr', viewBox: `-3 -3 ${c.qr.size + 6} ${c.qr.size + 6}`, role: 'img', 'aria-label': t('qrFor', { x: p.name }) }, h('path', { d: c.qr.path })),
+            c.qr && c.link === `${S.outsideURL}/beheer#code=${c.code}` && h('svg', { class: 'qr', viewBox: `-3 -3 ${c.qr.size + 6} ${c.qr.size + 6}`, role: 'img', 'aria-label': t('qrFor', { x: p.name }) }, h('path', { d: c.qr.path })),
             h('div', { class: 'code' }, c.code), h('div', { class: 'small' }, S.outsideURL ? `${S.outsideURL}/beheer` : `http://localhost:${S.port}/beheer`))));
     })),
     h('form', { class: 'row end', onsubmit: add }, field('adminName', name), h('button', { class: 'btn' }, t('add')))];
@@ -883,9 +883,39 @@ async function runTest(button, result, url, ok) {
   button.disabled = false;
 }
 
-const ssoOwnerView = () => ssoSetup({ keys: S.ssoKeys, base: S.outsideURL, form: ui.ssoForm, act, redraw: () => drawBoard(false), copyButton, runTest });
+const ssoOwnerView = () => ssoSetup({ keys: S.ssoKeys, base: S.outsideTemporary ? '' : S.outsideURL, form: ui.ssoForm, act, redraw: () => drawBoard(false), copyButton, runTest });
 
+// outsideView offers two ways, one at a time: a temporary address with one
+// button, and the own domain.
 function outsideView() {
+  const own = S.outside.on;
+  const { state, problem } = S.quick;
+  const on = own || state === 'on';
+  return [h('div', { class: 'row spread' }, h('h2', {}, t('outside')), h('span', { class: 'tag ' + (on ? 'live' : '') }, t(on ? 'outsideOn' : state === 'off' ? 'outsideOff' : 'quickStarting'))),
+    h('div', { class: 'sub' }, t('outsideHint')),
+    h('div', { class: 'sub' }, t('outsideReads')),
+    !own && quickView(state, problem),
+    own ? ownView() : state === 'off' && h('details', { open: ui.ownOpen, ontoggle: (e) => { ui.ownOpen = e.target.open; } },
+      h('summary', { 'data-k': 'own-more' }, t('outsideOwn')), h('div', { class: 'stack' }, ownView()))];
+}
+
+function quickView(state, problem) {
+  const set = (on) => act(() => api('PUT', '/api/admin/outside/quick', { on }));
+  const result = h('div', { class: 'sub', role: 'status' });
+  if (state === 'off') {
+    return h('div', { class: 'stack' }, h('strong', {}, t('quick')), h('div', { class: 'sub' }, t('quickHint')),
+      h('div', { class: 'sub' }, t('quickTerms'), ' ', h('a', { href: 'https://www.cloudflare.com/website-terms/', target: '_blank', rel: 'noopener' }, 'cloudflare.com/website-terms')),
+      problem && h('p', { class: 'notice', role: 'alert' }, t('err_' + problem)),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', 'data-k': 'quick', onclick: () => set(true) }, t('quickStart'))));
+  }
+  const stop = h('button', { class: 'btn', 'data-k': 'quick', onclick: () => set(false) }, t('turnOff'));
+  if (state !== 'on') return h('div', { class: 'stack' }, h('p', { role: 'status' }, t(state === 'waiting' ? 'quickWaiting' : 'quickBusy')), h('div', { class: 'row' }, stop));
+  return h('div', { class: 'stack' }, h('code', { class: 'wrap' }, S.outsideURL), h('div', {}, copyButton(S.outsideURL, t('outsideHost'))),
+    h('div', { class: 'sub' }, t('quickNext')), h('p', { class: 'notice' }, t('quickEnds')),
+    h('div', { class: 'row' }, stop, h('button', { class: 'btn', type: 'button', 'data-k': 'qtest', onclick: (e) => runTest(e.target, result, '/api/admin/outside/test', 'outsideOk') }, t('outsideTest'))), result);
+}
+
+function ownView() {
   const { on, host } = S.outside;
   const input = h('input', {
     id: 'f-host', 'data-k': 'f-host', maxlength: '260', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: 'lan.example.com', disabled: on,
@@ -893,12 +923,10 @@ function outsideView() {
   });
   const result = h('div', { class: 'sub', role: 'status' });
   const save = (next) => act(() => api('PUT', '/api/admin/outside', { on: next, host: fold(input.value.trim()) }));
-  return [h('div', { class: 'row spread' }, h('h2', {}, t('outside')), h('span', { class: 'tag ' + (on ? 'live' : '') }, t(on ? 'outsideOn' : 'outsideOff'))),
-    h('div', { class: 'sub' }, t('outsideHint')),
+  return [!on && h('div', { class: 'sub' }, t('outsideNeeds')),
     !on && h('ol', { class: 'how' }, h('li', {}, h('a', { href: 'https://dash.cloudflare.com', target: '_blank', rel: 'noopener' }, 'dash.cloudflare.com'), h('div', {}, t('outsideDomain'))),
       h('li', {}, t('outsideTunnel')), h('li', {}, t('outsideStep', { x: `http://127.0.0.1:${S.outsidePort}` })), h('li', {}, t('outsideLast'))),
     h('div', { class: 'sub' }, t('outsideMore')),
-    h('div', { class: 'sub' }, t('outsideReads')),
     h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); save(!on); } }, field('outsideHost', input),
       h('div', { class: 'row' }, h('button', { class: 'btn' + (on ? '' : ' primary'), 'data-k': 'outside' }, t(on ? 'turnOff' : 'turnOn')),
         on && h('button', { class: 'btn', type: 'button', 'data-k': 'otest', onclick: (e) => runTest(e.target, result, '/api/admin/outside/test', 'outsideOk') }, t('outsideTest'))), result)];

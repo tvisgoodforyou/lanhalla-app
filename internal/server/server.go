@@ -95,6 +95,7 @@ func New(store *Store, port int, version string) *App {
 		crossOrigin:  http.NewCrossOriginProtection(),
 		albumUploads: make(chan struct{}, 8), albumZips: make(chan struct{}, 3),
 	}
+	a.outside.quick.exe, a.outside.quick.ready = quickExe(), a.quickReady
 	a.maps = loadMaps(a.mapFile(), version)
 	a.machine = loadMachine(a.machineFile())
 	if err := a.watchAllFood(); err != nil {
@@ -124,6 +125,10 @@ func New(store *Store, port int, version string) *App {
 func (a *App) Shutdown() {
 	a.stop()
 	a.hub.close()
+	a.outside.mu.Lock()
+	a.outside.closed = true // no new tunnel from here on
+	a.outside.mu.Unlock()
+	a.stopQuick()
 	done := make(chan struct{})
 	go func() { a.background.Wait(); close(done) }()
 	select { // puts the lamps back when a light show is on
@@ -136,9 +141,7 @@ func (a *App) Shutdown() {
 	}
 	a.outside.mu.Lock()
 	defer a.outside.mu.Unlock()
-	if a.outside.srv != nil {
-		a.outside.srv.Close()
-	}
+	a.closeDoor()
 }
 
 // apiError is an error the page may show. The code is translated in the browser.
@@ -239,6 +242,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /api/public", a.wrap(a.public))
 	mux.HandleFunc("GET /api/logo", a.wrap(a.logo))
 	mux.HandleFunc("GET /api/events", a.wrap(a.events))
+	mux.HandleFunc("GET /api/events/next", a.wrap(a.nextEvent))
 	mux.HandleFunc("POST /api/login", a.wrap(a.login))
 	mux.HandleFunc("POST /api/logout", a.wrap(a.logout))
 	// Needs the secret link of the big screen.
@@ -297,6 +301,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/admins/{id}/code", a.owner(a.renewAdminCode))
 	mux.HandleFunc("DELETE /api/admin/admins/{id}", a.owner(a.removeAdmin))
 	mux.HandleFunc("PUT /api/admin/outside", a.owner(a.saveOutside))
+	mux.HandleFunc("PUT /api/admin/outside/quick", a.owner(a.saveQuick))
 	mux.HandleFunc("PUT /api/admin/sso/{provider}", a.owner(a.saveSSO))
 	mux.HandleFunc("DELETE /api/admin/sso/{provider}", a.owner(a.deleteSSO))
 	mux.HandleFunc("POST /api/admin/sso/{provider}/test", a.owner(a.testSSO))

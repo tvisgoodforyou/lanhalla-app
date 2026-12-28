@@ -5,6 +5,7 @@
 - **Linux**: a download for a PC with a 64-bit Intel or AMD processor. It has everything of the Windows version, also the game view. Players share their game from Windows, like before.
 - **Raspberry Pi**: one download for every model, with a 32-bit or 64-bit system. Lanhalla recognises the model. On an older one it shows what is too much, such as the game view, and turns that off if you agree. You can turn it on again.
 - The addresses for players no longer include the inner networks of Docker and virtual machines.
+- **Join from home without a domain**: one button in Settings > From home makes a temporary web address through Cloudflare. No account, no port in the router. Cloudflare sometimes needs some minutes for it; the address appears once it works. It is off until you press the button and stops with Lanhalla. Your own domain stays the way for a fixed address. The download is about 19 MB larger, because the program of Cloudflare comes along.
 - Lanhalla is [in the Microsoft Store](https://apps.microsoft.com/detail/9PB8N7RMPRRM). The version from the zip now also shows players the button for the Store, so they can show their game without the warning of Windows.
 - **Game servers**: fill in where you play, per game or for one tournament, with the address, a password and extra info. Players see it with their match. A server of a tournament is only visible to the people who play in it, and nothing of it is ever on the big screen, in OBS or in Discord.
 

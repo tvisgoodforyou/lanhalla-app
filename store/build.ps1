@@ -11,7 +11,7 @@ $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeap
 $kit = $sdk.DirectoryName
 $work = Join-Path ([IO.Path]::GetTempPath()) ('lanhalla-' + [guid]::NewGuid())
 $root = Join-Path $work 'package'
-New-Item -ItemType Directory "$root\spelbeeld", "$root\images" | Out-Null
+New-Item -ItemType Directory "$root\spelbeeld", "$root\tunnel", "$root\images" | Out-Null
 
 $id = Get-Content "$PSScriptRoot\identity.json" -Raw | ConvertFrom-Json
 Copy-Item "$From\LICENCES.txt" $root
@@ -22,6 +22,7 @@ $built = $LASTEXITCODE
 Pop-Location
 if ($built) { throw 'go build failed' }
 Copy-Item "$From\spelbeeld\*" "$root\spelbeeld"
+Copy-Item "$From\tunnel\*" "$root\tunnel"
 Copy-Item "$PSScriptRoot\images\*.png" "$root\images"
 
 $manifest = Get-Content "$PSScriptRoot\AppxManifest.xml" -Raw

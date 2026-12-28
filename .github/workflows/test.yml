@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # by hand: also makes a real temporary address
 
 permissions:
   contents: read
@@ -21,7 +22,7 @@ jobs:
           - { kind: pi, runner: ubuntu-24.04-arm, programs: program/64, name: lanhalla-raspberry-pi }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       FILE: dist/${{ matrix.name }}.tar.gz
     steps:
@@ -41,6 +42,9 @@ jobs:
           tar -xzf "$FILE" -C "$RUNNER_TEMP"
           go vet ./...
           LANHALLA_MEDIAMTX="$RUNNER_TEMP/lanhalla/${{ matrix.programs }}/spelbeeld/mediamtx" go test ./...
+      - name: A real temporary address
+        if: github.event_name == 'workflow_dispatch' # Cloudflare can take twenty minutes
+        run: LANHALLA_CLOUDFLARED="$RUNNER_TEMP/lanhalla/${{ matrix.programs }}/tunnel/cloudflared" go test ./internal/server -count=1 -timeout 25m -v -run TestQuickTunnelForReal
       # A .tar.gz, because an artifact does not remember which files are programs.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -50,7 +54,7 @@ jobs:
 
   raspberry-pi-32-bit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       QEMU_CPU: arm1176 # the processor of the first Raspberry Pi and the Zero
     steps:
@@ -72,7 +76,7 @@ jobs:
 
   windows:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -90,6 +94,13 @@ jobs:
           mkdir -p dist/lanhalla/spelbeeld
           /c/Windows/System32/tar.exe -xf mediamtx.zip -C dist/lanhalla/spelbeeld mediamtx.exe LICENSE # can read zip
           mv dist/lanhalla/spelbeeld/LICENSE dist/lanhalla/spelbeeld/LICENSE-MediaMTX.txt
+      - name: cloudflared, for a temporary address
+        run: |
+          mkdir -p dist/lanhalla/tunnel
+          curl -sSfL --retry 5 --retry-all-errors -o dist/lanhalla/tunnel/cloudflared.exe https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-windows-amd64.exe
+          echo "6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264  dist/lanhalla/tunnel/cloudflared.exe" | sha256sum -c -
+          curl -sSfL --retry 5 --retry-all-errors -o dist/lanhalla/tunnel/LICENSE-cloudflared.txt https://raw.githubusercontent.com/cloudflare/cloudflared/2026.12.2/LICENSE
+          powershell -NoProfile -Command '$s = Get-AuthenticodeSignature dist/lanhalla/tunnel/cloudflared.exe; "$($s.Status) $($s.SignerCertificate.Subject)"; if ($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch "O=.?Cloudflare, Inc") { exit 1 }'
       - name: Build
         run: |
           go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o dist/lanhalla/lanhalla.exe .
@@ -133,6 +144,9 @@ jobs:
         run: ./store/test.ps1 -Package dist/lanhalla-store.msix -Zip dist/lanhalla
       - name: Test
         run: LANHALLA_MEDIAMTX="$PWD/dist/lanhalla/spelbeeld/mediamtx.exe" sh -c 'go vet ./... && go test ./...'
+      - name: A real temporary address
+        if: github.event_name == 'workflow_dispatch' # Cloudflare can take twenty minutes
+        run: LANHALLA_CLOUDFLARED="$PWD/dist/lanhalla/tunnel/cloudflared.exe" go test ./internal/server -count=1 -timeout 25m -v -run TestQuickTunnelForReal
       - name: Known vulnerabilities
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

@@ -33,8 +33,11 @@ type outsideSettings struct {
 
 type outside struct {
 	mu  sync.Mutex
-	set outsideSettings
-	srv *http.Server // nil while the door is closed
+	set outsideSettings // the own domain
+	srv *http.Server    // nil while the door is closed
+
+	quick  quick // the other way: see quick.go
+	closed bool  // Lanhalla is stopping
 }
 
 type outsideKey struct{}
@@ -84,25 +87,45 @@ func (a *App) applyOutside(set outsideSettings) error {
 	if set.On && set.Host == "" {
 		return bad("bad_host")
 	}
-	if set.On && o.srv == nil {
-		// Only this PC can reach this port, so only the tunnel program can.
-		ln, err := net.Listen("tcp4", "127.0.0.1:"+strconv.Itoa(a.OutsidePort()))
-		if err != nil {
-			log.Println("outside:", err)
-			o.set = outsideSettings{Host: set.Host}
-			return fail(http.StatusConflict, "outside_port")
+	if set.On {
+		if o.quick.run != nil {
+			return fail(http.StatusConflict, "outside_one")
 		}
-		srv := NewHTTPServer(a.Handler())
-		srv.BaseContext = func(net.Listener) context.Context { return context.WithValue(context.Background(), outsideKey{}, true) }
-		go srv.Serve(ln)
-		o.srv = srv
-	}
-	if !set.On && o.srv != nil {
-		o.srv.Close() // also ends the connections that are open now
-		o.srv = nil
+		if err := a.openDoor(); err != nil {
+			o.set = outsideSettings{Host: set.Host}
+			return err
+		}
+	} else if o.quick.run == nil {
+		a.closeDoor()
 	}
 	o.set = set
 	return nil
+}
+
+// openDoor needs the lock, and so does closeDoor.
+func (a *App) openDoor() error {
+	o := &a.outside
+	if o.srv != nil {
+		return nil
+	}
+	// Only this PC can reach this port, so only the tunnel program can.
+	ln, err := net.Listen("tcp4", "127.0.0.1:"+strconv.Itoa(a.OutsidePort()))
+	if err != nil {
+		log.Println("outside:", err)
+		return fail(http.StatusConflict, "outside_port")
+	}
+	srv := NewHTTPServer(a.Handler())
+	srv.BaseContext = func(net.Listener) context.Context { return context.WithValue(context.Background(), outsideKey{}, true) }
+	go srv.Serve(ln)
+	o.srv = srv
+	return nil
+}
+
+func (a *App) closeDoor() {
+	if o := &a.outside; o.srv != nil {
+		o.srv.Close() // also ends the connections that are open now
+		o.srv = nil
+	}
 }
 
 func (a *App) outsideNow() outsideSettings {
@@ -111,8 +134,37 @@ func (a *App) outsideNow() outsideSettings {
 	return a.outside.set
 }
 
-// outsideURL is the address for players at home, or "" while that is off.
+// outsideHost is the name that visitors from outside have to use now. It is ""
+// while nobody can come in.
+func (a *App) outsideHost() string {
+	o := &a.outside
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	switch {
+	case o.quick.run != nil:
+		return o.quick.run.host
+	case o.set.On:
+		return o.set.Host
+	}
+	return ""
+}
+
+// outsideURL is the address for players at home, or "" while that is off. It can
+// be a temporary one: see ownURL.
 func (a *App) outsideURL() string {
+	if a.quickState()["state"] == "waiting" {
+		return "" // it does not work yet
+	}
+	if host := a.outsideHost(); host != "" {
+		return "https://" + host
+	}
+	return ""
+}
+
+// ownURL is the address on the own domain, or "" while that is off. What has to
+// keep working after a restart needs this one: notifications, and logging in
+// with Google or Discord.
+func (a *App) ownURL() string {
 	if set := a.outsideNow(); set.On {
 		return "https://" + set.Host
 	}
@@ -219,10 +271,10 @@ func clientIP(r *http.Request) netip.Addr {
 
 // guardOutside checks a request from the tunnel. It reports whether to go on.
 func (a *App) guardOutside(w http.ResponseWriter, r *http.Request) bool {
-	set := a.outsideNow()
+	host := a.outsideHost()
 	h := w.Header()
 	h.Set("X-Robots-Tag", "noindex, nofollow")
-	if !set.On || strings.ToLower(hostOnly(r.Host)) != set.Host || !clientIP(r).IsValid() {
+	if host == "" || strings.ToLower(hostOnly(r.Host)) != host || !clientIP(r).IsValid() {
 		http.Error(w, "Lanhalla: wrong address", http.StatusForbidden)
 		return false
 	}
@@ -232,7 +284,7 @@ func (a *App) guardOutside(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	case "http":
 		if r.Method == http.MethodGet {
-			http.Redirect(w, r, "https://"+set.Host+"/", http.StatusPermanentRedirect)
+			http.Redirect(w, r, "https://"+host+"/", http.StatusPermanentRedirect)
 			return false
 		}
 	}

@@ -41,7 +41,7 @@ Lanhalla works without internet. These things use it, and only when someone turn
 | Logging in with Google or Discord | Google or Discord: that you log in to this LAN party |
 | Messages in Discord | Discord: names, results and announcements that the organiser chose to post |
 | Notifications | The push service of your browser (Google, Apple, Mozilla or Microsoft): that there is a notification, not what it says |
-| Joining from home | The tunnel service that the organiser chose, such as Cloudflare: it passes on all traffic and can technically read it |
+| Joining from home | The tunnel service that the organiser chose, such as Cloudflare (always Cloudflare for a temporary address): it passes on all traffic and can technically read it |
 | Broadcasting | Twitch or YouTube: the picture and sound of the broadcast, with the names in it |
 | Finding a Philips Hue Bridge | Philips Hue: the internet address of the organiser's PC |
 | The coffee link | Buy Me a Coffee: only when you open it |

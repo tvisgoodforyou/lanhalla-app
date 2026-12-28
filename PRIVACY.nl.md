@@ -41,7 +41,7 @@ Lanhalla werkt zonder internet. Dit gebruikt het wel, en enkel als iemand het aa
 | Inloggen met Google of Discord | Google of Discord: dat je inlogt op deze lanparty |
 | Berichten in Discord | Discord: namen, uitslagen en aankondigingen die de organisator wil plaatsen |
 | Meldingen | De pushdienst van je browser (Google, Apple, Mozilla of Microsoft): dat er een melding is, niet wat erin staat |
-| Van thuis uit meedoen | De tunneldienst die de organisator koos, zoals Cloudflare: die geeft al het verkeer door en kan het technisch gezien lezen |
+| Van thuis uit meedoen | De tunneldienst die de organisator koos, zoals Cloudflare (altijd Cloudflare bij een tijdelijk adres): die geeft al het verkeer door en kan het technisch gezien lezen |
 | Uitzenden | Twitch of YouTube: beeld en geluid van de uitzending, met de namen erin |
 | Een Philips Hue Bridge zoeken | Philips Hue: het internetadres van de pc van de organisator |
 | De koffielink | Buy Me a Coffee: enkel als je hem opent |
