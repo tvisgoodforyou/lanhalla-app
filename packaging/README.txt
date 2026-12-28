@@ -75,9 +75,10 @@ your broadcast, and switches by itself.
    of players. If Windows Firewall asks about MediaMTX, allow private networks
    only.
 2. Each player opens Lanhalla on their own gaming PC: More > My game view >
-   "Download the program". There is nothing to install. Windows gives a
-   warning, because the program has no digital signature yet: choose "More
-   info" and "Run anyway".
+   "Install from the Microsoft Store", once, and then "Open with Lanhalla".
+   Without the Store: "Download the program". There is nothing to install, but
+   Windows gives a warning, because that program has no digital signature:
+   choose "More info" and "Run anyway".
 3. The player sets the game to "borderless window", clicks "Choose your game
    and start" and picks the window of the game. To stop, click "Stop" or close
    the window.

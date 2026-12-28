@@ -78,9 +78,10 @@ uitzending, en wisselt vanzelf.
    aan. Vraagt Windows Firewall toestemming voor MediaMTX? Sta enkel
    privenetwerken toe.
 2. Elke speler opent Lanhalla op de eigen game-pc: Meer > Mijn spelbeeld >
-   "Programma downloaden". Er is geen installatie. Windows waarschuwt, want
-   het programma heeft nog geen digitale handtekening: kies "Meer informatie"
-   en "Toch uitvoeren".
+   "Installeren uit de Microsoft Store" (eenmalig), en daarna "Openen met
+   Lanhalla". Zonder de Store: "Programma downloaden". Er is geen installatie,
+   maar Windows waarschuwt, want dat programma heeft geen digitale
+   handtekening: kies "Meer informatie" en "Toch uitvoeren".
 3. De speler zet het spel op "randloos venster", klikt op "Kies je spel en
    start" en kiest het venster van het spel. Stoppen kan altijd: klik op
    "Stoppen" of sluit het venster.

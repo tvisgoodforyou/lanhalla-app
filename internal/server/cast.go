@@ -70,9 +70,9 @@ type castConfig struct {
 	Keys     map[string]string `json:"keys"`     // the stream keys, by platform
 }
 
-// storeID is the number of Lanhalla in the Microsoft Store. The build of the
-// Store package fills it in. While it is empty, players only get the download.
-var storeID = ""
+// storeID is the number of Lanhalla in the Microsoft Store, the same as in
+// store/identity.json. When it is empty, players only get the download.
+var storeID = "9PB8N7RMPRRM"
 
 type cast struct {
 	file    string

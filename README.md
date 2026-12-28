@@ -34,7 +34,7 @@ People can sign up before the LAN party, under **Players > Signing up in advance
 
 Lanhalla can post results, tournament winners and announcements in a Discord channel. That is off until the main organiser enters the link of a webhook in **Settings**, and needs internet on the server PC.
 
-Players can show their game, under **More > My game view**. They download a small program there, open it and pick the window of their game; nothing is installed. The organiser turns it on under **Stream and screen**, where Lanhalla shows who is on screen, switches between players and can pass one OBS broadcast on to both Twitch and YouTube. [MediaMTX](https://github.com/bluenviron/mediamtx) (MIT licence) handles the pictures and comes along in the folder `spelbeeld`.
+Players can show their game, under **More > My game view**. They open Lanhalla from the Microsoft Store there, or download a small program that needs no installation, and pick the window of their game. The organiser turns it on under **Stream and screen**, where Lanhalla shows who is on screen, switches between players and can pass one OBS broadcast on to both Twitch and YouTube. [MediaMTX](https://github.com/bluenviron/mediamtx) (MIT licence) handles the pictures and comes along in the folder `spelbeeld`.
 
 What happens with personal data is in [PRIVACY.md](PRIVACY.md).
 
@@ -42,13 +42,17 @@ Ideas for later that are not built yet are in [docs/ideas.md](docs/ideas.md).
 
 ## Use it on Windows
 
-1. Unzip `lanhalla-windows.zip` and double-click `lanhalla.exe`. Your browser opens by itself.
+**[Install Lanhalla from the Microsoft Store](https://apps.microsoft.com/detail/9PB8N7RMPRRM)**. It is free, and Windows gives no warning. Open it, choose a password and follow the wizard. Removing the app also erases its data, so make a backup first.
+
+Or use it without installing:
+
+1. Download `lanhalla-windows.zip` from [Releases](https://github.com/tvisgoodforyou/lanhalla-app/releases/latest), unzip it and double-click `lanhalla.exe`. Your browser opens by itself. Windows gives a warning at the first start, because the zip has no digital signature.
 2. Allow access on **private networks** when Windows Firewall asks. Without it, phones cannot connect.
 3. Choose a password and follow the wizard.
 
 The guide in the download is [README.txt](packaging/README.txt), and in Dutch [LEESMIJ.txt](packaging/LEESMIJ.txt).
 
-Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Forgot password.cmd`.
+Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Forgot password.cmd`. In the version from the Store, [both are different](docs/store.md).
 
 To stop, use *Stop Lanhalla* in the settings or close the black window; closing the browser does not stop it. To update, stop Lanhalla and unzip the new version. Your data stays.
 

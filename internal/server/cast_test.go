@@ -161,13 +161,8 @@ func TestCastProgram(t *testing.T) {
 	if err != nil || ticket.Key != mine["key"] || ticket.Server != "http://"+lanHost || ticket.Lang != "fr" || !strings.HasPrefix(ticket.Key, fmt.Sprint(ids[0], ".")) {
 		t.Fatal(ticket, err)
 	}
-	if mine["store"] != nil || mine["link"] != nil {
-		t.Fatal("the Store is offered before Lanhalla is there")
-	}
-	storeID = "9TEST"
-	defer func() { storeID = "" }()
 	mine = noor.call(200, "GET", "/api/cast?lang=fr", nil)
-	if fromLink, err := helper.FromLink(mine["link"].(string)); err != nil || fromLink != ticket || mine["store"] != "https://apps.microsoft.com/detail/9TEST" {
+	if fromLink, err := helper.FromLink(mine["link"].(string)); err != nil || fromLink != ticket || mine["store"] != "https://apps.microsoft.com/detail/9PB8N7RMPRRM" {
 		t.Fatal(mine, err)
 	}
 	at(t, h, lanAddr, lanHost).call(401, "GET", "/api/cast/program", nil)

@@ -17,7 +17,7 @@ $id = Get-Content "$PSScriptRoot\identity.json" -Raw | ConvertFrom-Json
 Copy-Item "$From\LICENCES.txt" $root
 # This one knows its place in the Store, so it shows players the button for it.
 Push-Location (Split-Path $PSScriptRoot)
-go build -trimpath -ldflags "-s -w -X main.version=$Version -X lanhalla/internal/server.storeID=$($id.storeID)" -o "$root\lanhalla.exe" . | Out-Host
+go build -trimpath -ldflags "-s -w -X main.version=$Version" -o "$root\lanhalla.exe" . | Out-Host
 $built = $LASTEXITCODE
 Pop-Location
 if ($built) { throw 'go build failed' }
