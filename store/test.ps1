@@ -23,7 +23,7 @@ function Admin($method, $path, $body) {
 function Status { Invoke-RestMethod "$web/api/admin/status" }
 $admin = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
 Add-Type -Namespace Win -Name Pkg -MemberDefinition @'
-[DllImport("kernel32.dll")] public static extern int GetPackageFamilyName(IntPtr process, ref int size, System.Text.StringBuilder name);
+[DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern int GetPackageFamilyName(IntPtr process, ref int size, System.Text.StringBuilder name);
 '@
 function FamilyOf($process) {
   $size = 256; $name = [Text.StringBuilder]::new(256)
@@ -65,7 +65,7 @@ Check (@($rules) -contains 'Inbound Allow Private TCP 8420' -and @($rules) -cont
 # The first start, from the Start menu.
 Start-Process "shell:AppsFolder\$family!Lanhalla"
 WaitFor 'it starts from the Start menu, with the data of the zip' { (Status).passwordSet }
-$server = Get-Process lanhalla
+$server = Get-Process lanhalla; Write-Host "$(FamilyOf $server) $($server.Path)"
 Check ((FamilyOf $server) -eq $family) 'it runs as the Store version'
 Check (Test-Path "$data\lanhalla.db") 'the data is in the folder of the Store version'
 Check ((Invoke-RestMethod "$web/api/public").org.name -eq 'From the zip') 'the name of the organisation came along'
