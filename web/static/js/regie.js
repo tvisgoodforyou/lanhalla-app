@@ -2,6 +2,7 @@
 //  the organisers. The pictures themselves are in spelbeeld.js.
 import { api, ask, errorText, getLang, h, icon, playerName, segmented, t } from './common.js';
 import { canShare, createSharing, shareView } from './delen.js';
+import { heavyNote } from './parts.js';
 
 const secret = (label, value) => h('div', { class: 'stack' }, h('span', { class: 'sub' }, label), h('code', { class: 'secret-line' }, value));
 const steps = (keys) => h('ol', { class: 'how' }, keys.map((k) => h('li', {}, t(k))));
@@ -69,7 +70,7 @@ export const castKey = (S) => JSON.stringify([S.cast, S.players, form.platform, 
 
 export function castView({ S, act, redraw, here }) {
   const now = S.cast;
-  const head = [h('div', { class: 'row spread' }, h('h2', {}, t('cast')), h('span', { class: 'tag ' + (now.on ? 'live' : '') }, t(now.on ? 'outsideOn' : 'outsideOff'))), h('div', { class: 'sub' }, t('castHint'))];
+  const head = [h('div', { class: 'row spread' }, h('h2', {}, t('cast')), h('span', { class: 'tag ' + (now.on ? 'live' : '') }, t(now.on ? 'outsideOn' : 'outsideOff'))), h('div', { class: 'sub' }, t('castHint')), heavyNote(S.machine, 'cast')];
   const flip = (on) => act(() => api('PUT', '/api/admin/cast', { on }));
   if (!now.on) {
     return [head, S.owner && !now.ready && h('p', { class: 'notice' }, t('err_cast_missing')),

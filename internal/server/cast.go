@@ -463,6 +463,18 @@ func (a *App) changeCast(w http.ResponseWriter, change func(*castConfig)) error 
 	return a.done(w)
 }
 
+func (c *cast) turnOff() error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.cfg.On {
+		return nil
+	}
+	next := c.cfg
+	next.On = false
+	defer poke(c.wake)
+	return c.save(next)
+}
+
 func castPlatform(r *http.Request) (string, error) {
 	name := r.PathValue("platform")
 	for _, p := range castPlatforms {

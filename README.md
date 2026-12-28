@@ -58,7 +58,7 @@ To stop, use *Stop Lanhalla* in the settings or close the black window; closing 
 
 ## Use it on Linux
 
-For a PC with a 64-bit Intel or AMD processor, or a Raspberry Pi with a 64-bit system (`uname -m` says `aarch64`). There is nothing to install.
+For a PC with a 64-bit Intel or AMD processor, or any Raspberry Pi. On an older Pi, Lanhalla shows what is too much for that model and offers to turn it off. There is nothing to install.
 
 1. Download `lanhalla-linux.tar.gz`, or `lanhalla-raspberry-pi.tar.gz` for a Raspberry Pi, from [Releases](https://github.com/tvisgoodforyou/lanhalla-app/releases/latest) and unpack it. They are there from the version after 1.1.0.
 2. Open a terminal in the folder `lanhalla` and type `./lanhalla`, without `sudo`. Your browser opens by itself.
@@ -93,7 +93,7 @@ GOOS=windows GOARCH=amd64 go build -trimpath -o lanhalla.exe .
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o spelbeeld/spelbeeld.exe ./cmd/spelbeeld
 ```
 
-`linux/build.sh 1.1.0 dist/lanhalla-linux.tar.gz` makes the whole download for Linux. With `arm64` behind it, it is the one for a Raspberry Pi.
+`linux/build.sh 1.1.0 dist/lanhalla-linux.tar.gz` makes the whole download for Linux. With `pi` behind it, it is the one for a Raspberry Pi.
 
 For the game view, put `mediamtx.exe` of MediaMTX v1.23.0 in the folder `spelbeeld` too; [test.yml](.github/workflows/test.yml) has the address and the checksum. With `LANHALLA_MEDIAMTX` set to its path, the tests start it for real.
 

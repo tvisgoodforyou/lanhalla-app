@@ -167,6 +167,22 @@ function passwordView() {
     !first && h('button', { class: 'btn quiet', onclick: () => { ui.byCode = true; setError(''); render(); } }, t('withCode')));
 }
 
+// ---------- a light Raspberry Pi ----------
+
+// machineView comes before anything else on a Pi that is too light for a part.
+function machineView() {
+  const answer = (off) => act(() => api('POST', '/api/admin/machine', { off }));
+  return h('main', { class: 'join' },
+    h('div', { class: 'row spread top' }, logo({}), langSelect(getLang(), chooseLang)),
+    h('h1', { tabindex: '-1' }, t('machineTitle')),
+    h('p', {}, t('machineIntro', { x: S.machine.model })),
+    h('ul', { class: 'plain-list' }, S.machine.heavy.map((name) => h('li', {}, h('div', { class: 'grow' }, h('strong', {}, t(name)), h('div', { class: 'sub' }, t(name === 'cast' ? 'machineCast' : 'machineAlbum')))))),
+    h('p', { class: 'sub' }, t('machineLater')),
+    errorBox(),
+    h('button', { class: 'btn primary big', 'data-k': 'machineoff', onclick: () => answer(true) }, t('machineOff')),
+    h('button', { class: 'btn quiet', 'data-k': 'machinekeep', onclick: () => answer(false) }, t('machineKeep')));
+}
+
 // ---------- wizard ----------
 
 const STEPS = ['stepStyle', 'stepDate', 'stepGames', 'stepInvite'];
@@ -668,7 +684,7 @@ function drawBoard(all) {
 
 function drawSettings(all) {
   drawGroups();
-  mount(board.parts, partsView(S.org, act));
+  mount(board.parts, partsView(S.org, act, S.machine));
   const bk = JSON.stringify([S.backups, getLang()]);
   if (S.owner && (all || bk !== backupsKey)) {
     const open = board.backups.querySelector('details')?.open;
@@ -956,6 +972,7 @@ function screenView() {
 let drawn = '';
 function wanted() {
   if (!S) return 'login' + status.passwordSet;
+  if (S.owner && S.machine.ask) return 'machine';
   if (ui.step) return 'wizard';
   return S.org.setupDone ? 'manage' : 'home' + ui.home;
 }
@@ -964,7 +981,7 @@ function render() {
   document.title = 'Lanhalla · ' + t('admin');
   if (ui.stopped) return mount(app, stoppedView());
   drawn = wanted();
-  mount(app, !S ? passwordView() : ui.step ? wizardView() : S.org.setupDone ? adminView() : homeView());
+  mount(app, !S ? passwordView() : drawn === 'machine' ? machineView() : ui.step ? wizardView() : S.org.setupDone ? adminView() : homeView());
   if (drawn === 'manage') firstGuide('admin', guide);
 }
 // update is the gentle version of render, for a change that came in by itself.

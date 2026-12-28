@@ -160,6 +160,7 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 	out["discordAnnouncements"] = a.discord.now().Announcements // whoever types one should know
 	out["lights"] = a.lightsNow(owner)
 	out["cast"] = a.castAdmin(owner)
+	out["machine"] = a.machineNow()
 	if owner {
 		if out["admins"], err = a.store.admins(); err != nil {
 			return err

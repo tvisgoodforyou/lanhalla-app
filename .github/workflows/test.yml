@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: amd64, runner: ubuntu-24.04, name: lanhalla-linux }
-          - { arch: arm64, runner: ubuntu-24.04-arm, name: lanhalla-raspberry-pi }
+          - { kind: pc, runner: ubuntu-24.04, programs: ., name: lanhalla-linux }
+          - { kind: pi, runner: ubuntu-24.04-arm, programs: program/64, name: lanhalla-raspberry-pi }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
@@ -32,7 +32,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Build
-        run: linux/build.sh "$VERSION" "$FILE" ${{ matrix.arch }}
+        run: linux/build.sh "$VERSION" "$FILE" ${{ matrix.kind }}
       - name: Use the download
         timeout-minutes: 3
         run: linux/test.sh "$FILE"
@@ -40,13 +40,35 @@ jobs:
         run: |
           tar -xzf "$FILE" -C "$RUNNER_TEMP"
           go vet ./...
-          LANHALLA_MEDIAMTX="$RUNNER_TEMP/lanhalla/spelbeeld/mediamtx" go test ./...
+          LANHALLA_MEDIAMTX="$RUNNER_TEMP/lanhalla/${{ matrix.programs }}/spelbeeld/mediamtx" go test ./...
       # A .tar.gz, because an artifact does not remember which files are programs.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ${{ matrix.name }}
           path: ${{ env.FILE }}
           if-no-files-found: error
+
+  raspberry-pi-32-bit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      QEMU_CPU: arm1176 # the processor of the first Raspberry Pi and the Zero
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: linux/build.sh "$VERSION" dist/pi.tar.gz pi
+      - name: Use the download on an imitated processor
+        timeout-minutes: 8
+        run: |
+          sudo apt-get update && sudo apt-get install -y qemu-user-static
+          linux/test.sh dist/pi.tar.gz 32
+      - name: Test as a 32-bit program
+        run: GOARCH=386 go test ./...
 
   windows:
     runs-on: windows-latest

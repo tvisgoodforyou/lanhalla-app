@@ -1,23 +1,28 @@
 #!/bin/bash
-# Uses the download for Linux the way an organiser does: linux/test.sh <file.tar.gz>
+# Uses the download for Linux the way an organiser does: linux/test.sh <file.tar.gz> [32]
+# With 32 it tests the 32-bit program for a Raspberry Pi. On another processor,
+# Linux then needs qemu-user-static.
 # It needs curl and ss, and the ports 8420 and 8430 to 8433.
 set -euo pipefail
 work=$(mktemp -d)
 tar -xzf "$1" -C "$work"
 app=$work/lanhalla/lanhalla
-media=$work/lanhalla/spelbeeld/mediamtx
+home=$work/lanhalla
+if [ -d "$home/program" ]; then home=$home/program/${2:-64}; fi
+if [ "${2:-}" = 32 ]; then app=$home/lanhalla; fi
+media=$home/spelbeeld/mediamtx
 data="$work/data with a space"
 SERVER=
 trap '[ -z "$SERVER" ] || kill -9 $SERVER 2>/dev/null || true; rm -rf "$work"' EXIT
 fail() { echo "FAILED: $*" >&2; [ ! -f "$work/log" ] || cat "$work/log" >&2; exit 1; }
-until_ok() { for _ in $(seq 100); do if "$@" >/dev/null 2>&1; then return; fi; sleep 0.1; done; fail "$*"; }
+until_ok() { for _ in $(seq 300); do if "$@" >/dev/null 2>&1; then return; fi; sleep 0.1; done; fail "$*"; }
 start() {
   # setsid: a group of its own, like a program that was started in a terminal
   setsid "$app" -no-browser -data "$data" > "$work/log" 2>&1 & SERVER=$!
   until_ok curl -sf http://127.0.0.1:8420/api/public
 }
 stopped() { ! kill -0 $SERVER 2>/dev/null; }
-media_runs() { pgrep -f "^$media " ; }
+media_runs() { pgrep -f "$media " ; }
 media_gone() { ! media_runs; }
 
 J='Content-Type: application/json'

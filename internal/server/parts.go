@@ -83,8 +83,13 @@ func (a *App) saveParts(w http.ResponseWriter, r *http.Request) error {
 			return bad("bad_request")
 		}
 	}
-	if _, err := a.store.db.Exec("UPDATE org SET parts_off = ?", strings.Join(in.Off, ",")); err != nil {
+	if err := a.store.setPartsOff(in.Off); err != nil {
 		return err
 	}
 	return a.done(w)
+}
+
+func (s *Store) setPartsOff(names []string) error {
+	_, err := s.db.Exec("UPDATE org SET parts_off = ?", strings.Join(names, ","))
+	return err
 }

@@ -1,34 +1,44 @@
 #!/bin/sh
-# Makes a download for Linux: linux/build.sh <version> <file.tar.gz> [amd64|arm64]
-# amd64 is for a PC, arm64 for a Raspberry Pi with a 64-bit system.
+# Makes a download for Linux: linux/build.sh <version> <file.tar.gz> [pc|pi]
+# pc is for Intel and AMD, pi for every Raspberry Pi.
 # It needs Go, curl and GNU tar.
 set -eu
 version=$1
-arch=${3:-amd64}
-# MediaMTX, for the game view. A new version also needs new checksums.
-case $arch in
-  amd64) sum=cd82c51ba450f2a495a54e3a2780c63cfe06fc2686ef453171b71759f1c30bbc ;;
-  arm64) sum=012019f4a4b63f3b6a0fded157ec849b0731e16a650e074ce0111f6769dbb8ef ;;
-  *) echo "unknown processor: $arch" >&2; exit 1 ;;
-esac
+kind=${3:-pc}
 mkdir -p "$(dirname "$2")"
 out=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 dir=$work/lanhalla
-mkdir -p "$dir/spelbeeld" "$work/mediamtx"
+mkdir -p "$dir"
 
-curl -sSfL -o "$work/mediamtx.tar.gz" https://github.com/bluenviron/mediamtx/releases/download/v1.23.0/mediamtx_v1.23.0_linux_$arch.tar.gz
-echo "$sum  $work/mediamtx.tar.gz" | sha256sum -c -
-tar -xzf "$work/mediamtx.tar.gz" -C "$work/mediamtx" mediamtx LICENSE
-mv "$work/mediamtx/mediamtx" "$dir/spelbeeld/"
-mv "$work/mediamtx/LICENSE" "$dir/spelbeeld/LICENSE-MediaMTX.txt"
-
-# Without cgo the program does not depend on the libraries of one distribution.
-CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=$version" -o "$dir/lanhalla" .
 # Players download this one, and their gaming PC runs Windows.
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o "$dir/spelbeeld/spelbeeld.exe" ./cmd/spelbeeld
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o "$work/spelbeeld.exe" ./cmd/spelbeeld
+
+# programs fills a folder with everything for one kind of processor.
+programs() { # folder, processor for Go, name and checksum of MediaMTX
+  mkdir -p "$1/spelbeeld" "$work/$3"
+  # Without cgo the program does not depend on the libraries of one distribution.
+  # GOARM=6 also runs on the first Raspberry Pi.
+  CGO_ENABLED=0 GOOS=linux GOARCH=$2 GOARM=6 go build -trimpath -ldflags "-s -w -X main.version=$version" -o "$1/lanhalla" .
+  cp "$work/spelbeeld.exe" "$1/spelbeeld/"
+  # MediaMTX, for the game view. A new version also needs new checksums.
+  curl -sSfL -o "$work/$3.tar.gz" "https://github.com/bluenviron/mediamtx/releases/download/v1.23.0/mediamtx_v1.23.0_linux_$3.tar.gz"
+  echo "$4  $work/$3.tar.gz" | sha256sum -c -
+  tar -xzf "$work/$3.tar.gz" -C "$work/$3" mediamtx LICENSE
+  mv "$work/$3/mediamtx" "$1/spelbeeld/"
+  mv "$work/$3/LICENSE" "$1/spelbeeld/LICENSE-MediaMTX.txt"
+}
+case $kind in
+  pc) programs "$dir" amd64 amd64 cd82c51ba450f2a495a54e3a2780c63cfe06fc2686ef453171b71759f1c30bbc ;;
+  pi)
+    programs "$dir/program/64" arm64 arm64 012019f4a4b63f3b6a0fded157ec849b0731e16a650e074ce0111f6769dbb8ef
+    programs "$dir/program/32" arm armv6 46e6d17ab07e13557116c609568a67dedea674c17e5581faad1d6fd69b181e79
+    cp linux/start-pi.sh "$dir/lanhalla"
+    ;;
+  *) echo "unknown kind: $kind" >&2; exit 1 ;;
+esac
 
 # guide joins the start for Linux and the part of the guide that is the same.
 guide() {
@@ -43,5 +53,5 @@ cp -r docs/in-pictures "$dir/"
 
 find "$dir" -type d -exec chmod 755 {} +
 find "$dir" -type f -exec chmod 644 {} +
-chmod 755 "$dir/lanhalla" "$dir/spelbeeld/mediamtx"
+find "$dir" -type f \( -name lanhalla -o -name mediamtx \) -exec chmod 755 {} +
 tar -czf "$out" --owner=0 --group=0 --numeric-owner --sort=name -C "$work" lanhalla

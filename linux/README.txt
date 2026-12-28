@@ -2,8 +2,7 @@ LANHALLA FOR LINUX (Nederlands: LEESMIJ.txt)
 
 There is nothing to install, but there are two downloads:
 - lanhalla-linux.tar.gz for a PC with a 64-bit Intel or AMD processor.
-- lanhalla-raspberry-pi.tar.gz for a Raspberry Pi. See below which ones.
-Does it say "Exec format error"? Then you have the other one.
+- lanhalla-raspberry-pi.tar.gz for every Raspberry Pi.
 
 1. Unpack the download first, for example with:
      tar -xzf lanhalla-linux.tar.gz
@@ -36,17 +35,18 @@ only for the game view of players.
 Never open these ports in your router.
 
 Raspberry Pi
-Lanhalla needs a 64-bit system. To check yours, type:
-     uname -m
-- aarch64: this works.
-- armv6l or armv7l: this does not work. On a Pi 3, 4, 5, 400, 500 or Zero 2 W
-  you can put the 64-bit version of Raspberry Pi OS on the card. The first Pi,
-  the Zero and the Zero W cannot run it, and neither can most Pi 2 models.
-Which model do you have? Type:
-     tr -d '\0' < /proc/device-tree/model; echo
-The game view of players and broadcasting ask much more of a Pi than the rest.
-Try them before the LAN party. A cable to the router helps. Use a USB stick
-for the backups, in Settings: a memory card can wear out.
+Every model works, with a 32-bit or a 64-bit system: ./lanhalla picks the
+right program by itself. Some things are too much for the older models. When
+you open the management page the first time, Lanhalla shows which model you
+have and what is too much, and turns that off if you agree:
+- Pi 1, Zero and Zero W: the game view of players, and the album.
+- Pi 2, Pi 3 and Zero 2 W: the game view of players.
+- Pi 4, Pi 5, 400, 500 and newer: nothing.
+You can turn it on again later, under "Stream and screen" or in Settings.
+- Try the game view before the LAN party, also on a Pi 4 or 5.
+- Is the browser slow on the Pi itself? Manage it from another PC, as below.
+- A cable to the router works better than Wi-Fi.
+- Use a USB stick for the backups, in Settings: a memory card can wear out.
 
 A server without a screen
 The main organiser can only manage Lanhalla on this PC itself. From another PC

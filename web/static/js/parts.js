@@ -10,10 +10,13 @@ export const partOn = (org, name) => (PAGES[name] || [name]).some((x) => !org.of
 // onlyOn drops the menu lines of parts that are off. A line starts with its name.
 export const onlyOn = (org, lines) => lines.filter(([name]) => partOn(org, name));
 
-export function partsView(org, act) {
+// heavyNote warns at what is too much for the Raspberry Pi that Lanhalla runs on.
+export const heavyNote = (machine, name) => machine.heavy.includes(name) && h('div', { class: 'sub' }, t('machineHeavy', { x: machine.model }));
+
+export function partsView(org, act, machine) {
   const flip = (name) => act(() => api('PUT', '/api/admin/parts', { off: partOn(org, name) ? [...org.off, name] : org.off.filter((x) => x !== name) }));
   return [h('h2', {}, t('parts')), h('div', { class: 'sub' }, t('partsHint')),
     h('ul', { class: 'plain-list' }, PARTS.map(([name, title, hint]) => h('li', {}, icon(name),
-      h('div', { class: 'grow' }, t(title), h('div', { class: 'sub' }, t(hint))),
+      h('div', { class: 'grow' }, t(title), h('div', { class: 'sub' }, t(hint)), heavyNote(machine, name)),
       h('button', { class: 'switch', type: 'button', role: 'switch', 'data-k': 'part' + name, 'aria-checked': String(partOn(org, name)), 'aria-label': t(title), onclick: () => flip(name) }))))];
 }

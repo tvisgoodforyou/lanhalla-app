@@ -2,8 +2,7 @@ LANHALLA VOOR LINUX (English: README.txt)
 
 Je hoeft niets te installeren, maar er zijn twee downloads:
 - lanhalla-linux.tar.gz voor een pc met een 64-bits Intel- of AMD-processor.
-- lanhalla-raspberry-pi.tar.gz voor een Raspberry Pi. Welke, staat hieronder.
-Staat er "Exec format error"? Dan heb je de andere nodig.
+- lanhalla-raspberry-pi.tar.gz voor elke Raspberry Pi.
 
 1. Pak de download eerst uit, bijvoorbeeld met:
      tar -xzf lanhalla-linux.tar.gz
@@ -35,18 +34,20 @@ UDP 8432 is enkel voor het spelbeeld van spelers.
 Zet deze poorten nooit open in je router.
 
 Raspberry Pi
-Lanhalla heeft een 64-bits systeem nodig. Kijk dat na met:
-     uname -m
-- aarch64: dit werkt.
-- armv6l of armv7l: dit werkt niet. Op een Pi 3, 4, 5, 400, 500 of Zero 2 W
-  kan je de 64-bits versie van Raspberry Pi OS op de kaart zetten. De eerste
-  Pi, de Zero en de Zero W kunnen dat niet, en de meeste Pi 2's ook niet.
-Welk model heb je? Typ:
-     tr -d '\0' < /proc/device-tree/model; echo
-Het spelbeeld van spelers en uitzenden vragen veel meer van een Pi dan de
-rest. Probeer ze uit voor de lanparty. Een kabel naar de router helpt. Neem
-een USB-stick voor de back-ups, bij Instellingen: een geheugenkaart kan
-verslijten.
+Elk model werkt, met een 32-bits of een 64-bits systeem: ./lanhalla kiest zelf
+het juiste programma. Voor de oudere modellen zijn sommige dingen te zwaar.
+Als je het beheer voor het eerst opent, toont Lanhalla welk model je hebt en
+wat te zwaar is, en zet dat uit als je dat goed vindt:
+- Pi 1, Zero en Zero W: het spelbeeld van spelers, en het album.
+- Pi 2, Pi 3 en Zero 2 W: het spelbeeld van spelers.
+- Pi 4, Pi 5, 400, 500 en nieuwer: niets.
+Je kan het later weer aanzetten, bij "Stream en scherm" of bij Instellingen.
+- Probeer het spelbeeld uit voor de lanparty, ook op een Pi 4 of 5.
+- Is de browser traag op de Pi zelf? Beheer hem vanaf een andere pc, zie
+  hieronder.
+- Een kabel naar de router werkt beter dan wifi.
+- Neem een USB-stick voor de back-ups, bij Instellingen: een geheugenkaart
+  kan verslijten.
 
 Een server zonder scherm
 De hoofdorganisator kan Lanhalla enkel op deze pc zelf beheren. Vanaf een

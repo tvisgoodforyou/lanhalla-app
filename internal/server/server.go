@@ -32,6 +32,7 @@ type App struct {
 	moments     *moments
 	lights      *lights
 	cast        *cast
+	machine     *machine
 	backups     *backups
 	stop        context.CancelFunc
 	quit        chan struct{}
@@ -95,6 +96,7 @@ func New(store *Store, port int, version string) *App {
 		albumUploads: make(chan struct{}, 8), albumZips: make(chan struct{}, 3),
 	}
 	a.maps = loadMaps(a.mapFile(), version)
+	a.machine = loadMachine(a.machineFile())
 	if err := a.watchAllFood(); err != nil {
 		log.Printf("open food orders: %v", err)
 	}
@@ -308,6 +310,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/admin/logo", a.admin(a.saveLogo))
 	mux.HandleFunc("DELETE /api/admin/logo", a.admin(a.deleteLogo))
 	mux.HandleFunc("PUT /api/admin/parts", a.admin(a.saveParts))
+	mux.HandleFunc("POST /api/admin/machine", a.owner(a.answerMachine))
 	mux.HandleFunc("PUT /api/admin/edition", a.admin(a.saveEdition))
 	mux.HandleFunc("POST /api/admin/map/search", a.admin(a.mapSearch))
 	mux.HandleFunc("POST /api/admin/map/name", a.admin(a.mapName))
