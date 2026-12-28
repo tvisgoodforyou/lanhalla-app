@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- build.ps1 fills in the values between @ signs. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 uap5 desktop2 desktop4 rescap">
+  <Identity Name="@NAME@" Publisher="@PUBLISHER@" Version="@VERSION@" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>Lanhalla</DisplayName>
+    <PublisherDisplayName>@PUBLISHERNAME@</PublisherDisplayName>
+    <Logo>images\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US"/>
+    <Resource Language="nl-NL"/>
+    <Resource Language="fr-FR"/>
+    <Resource Language="de-DE"/>
+    <Resource Language="es-ES"/>
+  </Resources>
+  <Applications>
+    <Application Id="Lanhalla" Executable="lanhalla.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Lanhalla" Description="Runs a LAN party from this PC" BackgroundColor="transparent"
+        Square150x150Logo="images\Square150x150Logo.png" Square44x44Logo="images\Square44x44Logo.png"/>
+      <Extensions>
+        <!-- For a forgotten password: lanhalla -reset-password -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="lanhalla.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias desktop4:Subsystem="console">
+            <uap5:ExecutionAlias Alias="lanhalla.exe"/>
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+    <!-- For players: only a link on the page of Lanhalla opens this. -->
+    <Application Id="GameView" Executable="spelbeeld\spelbeeld.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Lanhalla game view" Description="Shows your game at the LAN party" BackgroundColor="transparent"
+        Square150x150Logo="images\Square150x150Logo.png" Square44x44Logo="images\Square44x44Logo.png" AppListEntry="none"/>
+      <Extensions>
+        <uap3:Extension Category="windows.protocol">
+          <uap3:Protocol Name="lanhalla-game" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>Lanhalla game view</uap:DisplayName>
+          </uap3:Protocol>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Extensions>
+    <!-- Phones and other PCs on a private network. Never on a public one. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="lanhalla.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" LocalPortMin="8420" LocalPortMax="8420" Profile="private"/>
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="spelbeeld\mediamtx.exe">
+        <desktop2:Rule Direction="in" IPProtocol="UDP" LocalPortMin="8432" LocalPortMax="8432" Profile="private"/>
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust"/>
+  </Capabilities>
+</Package>

@@ -11,7 +11,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         shell: bash
@@ -67,6 +67,18 @@ jobs:
           wait $PROGRAM # it stops by itself when its page is closed
           curl -sf -b "$RUNNER_TEMP/c" -H "$J" -d '{}' http://localhost:8420/api/admin/quit
           wait $SERVER # fails when the program does not stop, or stops with an error
+      - name: Package for the Microsoft Store
+        shell: pwsh
+        run: ./store/build.ps1 -From dist/lanhalla -Version 1.0.1 -Out dist/lanhalla-store.msix
+      - name: Install and use the package
+        shell: pwsh
+        timeout-minutes: 5
+        run: ./store/test.ps1 -Package dist/lanhalla-store.msix -Zip dist/lanhalla
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lanhalla-store
+          path: dist/lanhalla-store.msix
+          if-no-files-found: error
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: lanhalla-windows

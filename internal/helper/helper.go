@@ -5,6 +5,7 @@ package helper
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -12,6 +13,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"strings"
 )
 
 // Ticket says where a program sends to, and for whom.
@@ -66,6 +68,37 @@ func Open(file string) (t Ticket, err error) {
 	}
 	if json.Unmarshal(b, &t) != nil || !t.valid() {
 		return t, ErrNoTicket
+	}
+	return t, nil
+}
+
+// Scheme is the kind of link that opens the program of the Microsoft Store.
+const Scheme = "lanhalla-game:"
+
+// Link holds the ticket for someone who has Lanhalla from the Microsoft Store:
+// that program cannot change, so the ticket does not fit behind it.
+func Link(t Ticket) (string, error) {
+	b, err := json.Marshal(t)
+	if err != nil {
+		return "", err
+	}
+	if !t.valid() || len(b) > maxTicket {
+		return "", ErrNoTicket
+	}
+	return Scheme + base64.RawURLEncoding.EncodeToString(b), nil
+}
+
+// FromLink reads the ticket of a link. Any website can make such a link, so it
+// has the same limits as a ticket behind the program: only a server on the
+// local network, and nothing is shared before the player picks a window.
+func FromLink(link string) (t Ticket, err error) {
+	code, ok := strings.CutPrefix(link, Scheme)
+	if !ok || len(code) > base64.RawURLEncoding.EncodedLen(maxTicket) {
+		return t, ErrNoTicket
+	}
+	b, err := base64.RawURLEncoding.DecodeString(code)
+	if err != nil || json.Unmarshal(b, &t) != nil || !t.valid() {
+		return Ticket{}, ErrNoTicket
 	}
 	return t, nil
 }

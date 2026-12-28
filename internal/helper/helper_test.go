@@ -2,6 +2,7 @@ package helper
 
 import (
 	"bytes"
+	"encoding/base64"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,6 +22,13 @@ func TestTicket(t *testing.T) {
 	seal, err := Seal(want)
 	if err != nil {
 		t.Fatal(err)
+	}
+	link, err := Link(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := FromLink(link); err != nil || got != want {
+		t.Fatal(got, err)
 	}
 	program := bytes.Repeat([]byte("MZ"), 5000)
 	if got, err := open(t, append(program, seal...)); err != nil || got != want {
@@ -46,5 +54,16 @@ func TestTicketServer(t *testing.T) {
 	}
 	if _, err := Seal(Ticket{Server: "http://10.0.0.2", Name: strings.Repeat("x", maxTicket)}); err == nil {
 		t.Error("a ticket that Open refuses was made")
+	}
+}
+
+// Any website can make a link, so it is not trusted.
+func TestStrangeLinks(t *testing.T) {
+	link := func(s string) string { return Scheme + base64.RawURLEncoding.EncodeToString([]byte(s)) }
+	for _, s := range []string{"", Scheme, "https://example.com", Scheme + "%%", link("x"), link("{}"), link(`{"server":"http://8.8.8.8"}`), link(`{"server":"http://example.com"}`),
+		"-x", link(`{"server":"http://10.0.0.2","name":"` + strings.Repeat("x", maxTicket) + `"}`)} {
+		if got, err := FromLink(s); err == nil {
+			t.Errorf("%.60q was accepted: %v", s, got)
+		}
 	}
 }

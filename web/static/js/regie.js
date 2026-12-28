@@ -13,11 +13,12 @@ export function createMyCast(redraw) {
   let error = '';
   let busy = false;
   let obs = false;
+  let plain = false; // the download, for who does not use the Store
   // The key follows the invite code, so ask for it again each time.
   async function load() {
     busy = true;
     try {
-      info = await api('GET', '/api/cast');
+      info = await api('GET', '/api/cast?lang=' + getLang());
       error = '';
     } catch (e) {
       error = errorText(e);
@@ -28,10 +29,18 @@ export function createMyCast(redraw) {
   const share = createSharing({ changed: redraw, auth: async () => ({ Authorization: 'Bearer ' + (await api('GET', '/api/cast')).key }) });
   const windows = /Windows/.test(navigator.userAgent);
 
+  // From the Microsoft Store there is no warning, so that comes first.
+  const download = () => h('div', { class: 'stack' },
+    h('div', {}, h('a', { class: info.store ? 'btn' : 'btn primary big', 'data-k': 'castget', href: '/api/cast/program?lang=' + getLang(), download: true }, icon('download'), t('castGet'))),
+    h('div', { class: 'sub' }, t('castWarning')), h('div', { class: 'sub' }, t('castKeyHint')));
+  const fromStore = () => [
+    h('div', { class: 'row' },
+      h('a', { class: 'btn primary big', 'data-k': 'castopen', href: info.link }, t('castOpen')),
+      h('a', { class: 'btn', 'data-k': 'caststore', href: info.store, target: '_blank', rel: 'noopener noreferrer' }, t('castStore'))),
+    info.program && h('details', { open: plain, ontoggle: (e) => { plain = e.target.open; } }, h('summary', {}, t('castNoStore')), download())];
   const program = () => h('section', { class: 'card stack' }, h('h2', {}, t('castHow')), !windows && h('p', { class: 'notice' }, t('castOnPC')),
-    steps(['castStep1', 'castStep2', 'castStep3']),
-    !windows ? null : info?.program ? h('div', {}, h('a', { class: 'btn primary big', 'data-k': 'castget', href: '/api/cast/program?lang=' + getLang(), download: true }, icon('download'), t('castGet'))) : info && h('p', { class: 'notice' }, t('castNoProgram')),
-    windows && h('div', { class: 'sub' }, t('castWarning')), h('div', { class: 'sub' }, t('castKeyHint')));
+    steps(info?.store ? ['castStoreStep1', 'castStoreStep2', 'castStep3'] : ['castStep1', 'castStep2', 'castStep3']),
+    windows && info && (info.store ? fromStore() : info.program ? download() : h('p', { class: 'notice' }, t('castNoProgram'))));
 
   return {
     open() { info = null; error = ''; },

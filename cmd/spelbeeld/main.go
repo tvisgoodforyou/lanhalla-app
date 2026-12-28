@@ -1,6 +1,7 @@
 // Spelbeeld is the small program that players download from Lanhalla to show
 // their game. It opens a page on this PC, because browsers only share a window
-// from a page on the PC itself or over https. The browser makes the picture
+// from a page on the PC itself or over https. In the version of the Microsoft
+// Store it is part of Lanhalla, and a link on the page of Lanhalla opens it. The browser makes the picture
 // with the capture function of Windows; nothing gets into the game.
 package main
 
@@ -30,20 +31,27 @@ const (
 )
 
 func main() {
-	exe, err := os.Executable()
-	if err == nil {
-		err = run(exe)
-	}
-	if err != nil {
+	if err := run(); err != nil {
 		tell(err.Error())
 		os.Exit(1)
 	}
 }
 
-func run(exe string) error {
-	ticket, err := helper.Open(exe)
+func readTicket() (helper.Ticket, error) {
+	if len(os.Args) > 1 {
+		return helper.FromLink(os.Args[1])
+	}
+	exe, err := os.Executable()
 	if err != nil {
-		return fmt.Errorf("Download dit programma opnieuw via Lanhalla. / Download this program again from Lanhalla.\n\n%w", err)
+		return helper.Ticket{}, err
+	}
+	return helper.Open(exe)
+}
+
+func run() error {
+	ticket, err := readTicket()
+	if err != nil {
+		return fmt.Errorf("Open of download dit programma opnieuw via de pagina van Lanhalla. / Open or download this program again from the page of Lanhalla.\n\n%w", err)
 	}
 	ln, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {

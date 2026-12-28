@@ -1,5 +1,10 @@
 # Changes
 
+## Next
+
+- Lanhalla can be made into an app for the Microsoft Store, without the warning of Windows at the start. See [docs/store.md](docs/store.md). It takes over the data of the version from the zip.
+- Players can then open the program for the game view with a link, without a download.
+
 ## 1.0.1
 
 - **Licence**: [PolyForm Noncommercial 1.0.0](LICENSE). Lanhalla is free for everyone, but commercial use is not allowed.

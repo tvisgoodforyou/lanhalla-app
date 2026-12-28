@@ -10,7 +10,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"runtime"
@@ -20,6 +19,7 @@ import (
 	"time"
 
 	"lanhalla/internal/server"
+	"lanhalla/internal/winstore"
 )
 
 var version = "dev"
@@ -65,6 +65,16 @@ func run() error {
 	}
 	defer ln.Close()
 
+	if winstore.Dir() != "" && *dataDir == defaultDataDir() {
+		old := zipDataDir()
+		copied, err := winstore.ImportOld(old, *dataDir)
+		if err != nil {
+			return fmt.Errorf("de gegevens van de vorige versie kopiëren lukt niet / copying the data of the earlier version failed: %w", err)
+		}
+		if copied {
+			fmt.Println("Je gegevens zijn overgenomen. De oude map blijft staan. / Your data was copied. The old folder stays:", old)
+		}
+	}
 	if err := os.MkdirAll(*dataDir, 0o700); err != nil {
 		return err
 	}
@@ -130,6 +140,13 @@ func alreadyRunning(port int) bool {
 }
 
 func defaultDataDir() string {
+	if d := winstore.Dir(); d != "" {
+		return filepath.Join(d, "Lanhalla")
+	}
+	return zipDataDir()
+}
+
+func zipDataDir() string {
 	if runtime.GOOS == "windows" {
 		if d := os.Getenv("LOCALAPPDATA"); d != "" {
 			return filepath.Join(d, "Lanhalla")
@@ -143,18 +160,7 @@ func defaultDataDir() string {
 }
 
 func openBrowser(url string) {
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "windows":
-		cmd = exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "rundll32.exe"), "url.dll,FileProtocolHandler", url)
-	case "darwin":
-		cmd = exec.Command("open", url)
-	default:
-		cmd = exec.Command("xdg-open", url)
-	}
-	if err := cmd.Start(); err != nil {
+	if err := startBrowser(url); err != nil {
 		log.Println("Open zelf / open this yourself:", url)
-		return
 	}
-	go cmd.Wait()
 }

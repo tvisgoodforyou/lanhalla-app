@@ -70,6 +70,10 @@ type castConfig struct {
 	Keys     map[string]string `json:"keys"`     // the stream keys, by platform
 }
 
+// storeID is the number of Lanhalla in the Microsoft Store. While it is empty,
+// players only get the download.
+var storeID = ""
+
 type cast struct {
 	file    string
 	exe     string // MediaMTX
@@ -185,8 +189,32 @@ func (a *App) myCast(w http.ResponseWriter, r *http.Request, p *player) error {
 	if hash == "" || !a.cast.isOn() {
 		return errNotFound
 	}
+	key := a.cast.key(p.ID, hash)
 	_, err = os.Stat(a.cast.program)
-	return writeJSON(w, http.StatusOK, map[string]any{"key": a.cast.key(p.ID, hash), "program": err == nil && !isOutside(r)})
+	out := map[string]any{"key": key, "program": err == nil && !isOutside(r)}
+	if storeID != "" && !isOutside(r) {
+		lang, err := a.castLang(r)
+		if err != nil {
+			return err
+		}
+		// Only an address on this network fits in a link.
+		if link, err := helper.Link(helper.Ticket{Server: "http://" + r.Host, Key: key, Name: p.Name, Lang: lang}); err == nil {
+			out["link"], out["store"] = link, "https://apps.microsoft.com/detail/"+storeID
+		}
+	}
+	return writeJSON(w, http.StatusOK, out)
+}
+
+// castLang is the language that the page of the player has now.
+func (a *App) castLang(r *http.Request) (string, error) {
+	if lang := r.URL.Query().Get("lang"); langs[lang] {
+		return lang, nil
+	}
+	o, err := a.store.org()
+	if err != nil {
+		return "", err
+	}
+	return o.Lang, nil
 }
 
 // castProgram is the small program for this player. The address and the key are
@@ -199,13 +227,9 @@ func (a *App) castProgram(w http.ResponseWriter, r *http.Request, p *player) err
 	if hash == "" || !a.cast.isOn() || isOutside(r) {
 		return errNotFound
 	}
-	o, err := a.store.org()
+	lang, err := a.castLang(r)
 	if err != nil {
 		return err
-	}
-	lang := r.URL.Query().Get("lang")
-	if !langs[lang] {
-		lang = o.Lang
 	}
 	ticket, err := helper.Seal(helper.Ticket{Server: "http://" + r.Host, Key: a.cast.key(p.ID, hash), Name: p.Name, Lang: lang})
 	if err != nil {
