@@ -37,14 +37,9 @@
             <uap5:ExecutionAlias Alias="lanhalla.exe"/>
           </uap5:AppExecutionAlias>
         </uap5:Extension>
-      </Extensions>
-    </Application>
-    <!-- For players: only a link on the page of Lanhalla opens this. -->
-    <Application Id="GameView" Executable="spelbeeld\spelbeeld.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="Lanhalla game view" Description="Shows your game at the LAN party" BackgroundColor="transparent"
-        Square150x150Logo="images\Square150x150Logo.png" Square44x44Logo="images\Square44x44Logo.png" AppListEntry="none"/>
-      <Extensions>
-        <uap3:Extension Category="windows.protocol">
+        <!-- For players: a link on the page of Lanhalla opens the game view. It is not an
+             Application of its own: the Store refuses one that is not in the Start menu. -->
+        <uap3:Extension Category="windows.protocol" Executable="spelbeeld\spelbeeld.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:Protocol Name="lanhalla-game" Parameters="&quot;%1&quot;">
             <uap:DisplayName>Lanhalla game view</uap:DisplayName>
           </uap3:Protocol>

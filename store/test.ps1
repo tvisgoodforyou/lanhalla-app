@@ -55,6 +55,10 @@ Check $app 'Windows installs the package'
 $family = $app.PackageFamilyName
 $data = "$env:LOCALAPPDATA\Packages\$family\LocalState\Lanhalla"
 
+# Partner Center refuses a package with an application that is not in the Start menu.
+$apps = @((Get-AppxPackageManifest $app).Package.Applications.Application)
+Check ($apps.Count -eq 1 -and $apps[0].VisualElements.AppListEntry -ne 'none') 'every application is in the Start menu'
+
 $rules = Get-NetFirewallApplicationFilter -PolicyStore ActiveStore | Where-Object Program -like "*$($app.PackageFullName)*" | Get-NetFirewallRule | ForEach-Object {
   $port = $_ | Get-NetFirewallPortFilter
   "$($_.Direction) $($_.Action) $($_.Profile) $($port.Protocol) $($port.LocalPort)"
@@ -89,6 +93,7 @@ $link = $cast.link
 Start-Process $link
 WaitFor 'the link opens the program for players' { Get-Process spelbeeld }
 Check ((FamilyOf (Get-Process spelbeeld)) -eq $family) 'it comes from the package'
+Check (@(Get-Process lanhalla).Count -eq 1) 'the link does not start Lanhalla again'
 WaitFor 'it opens its page' { Get-Process msedge }
 Start-Sleep 3
 Check (Get-Process spelbeeld) 'it keeps running while its page is open'

@@ -29,7 +29,7 @@ Fill in the questionnaire truthfully. What matters here: people can send each ot
 >
 > Content from players stays on the PC of the organiser. The developer runs no server and cannot see it. Players can report messages, photos and videos to the organiser, who can delete them, and can block each other in the chat. The house rules are under More > House rules, and in Settings > General for the organiser.
 >
-> The second application in the package, "Lanhalla game view", has no icon in the Start menu. A link (lanhalla-game:) on the page for players opens it. It shares only a window that the player picks, and sends only to an address on the local network.
+> The package also has a small program for players, the game view (spelbeeld.exe). A link (lanhalla-game:) on the page for players opens it. It shares only a window that the player picks, and sends only to an address on the local network.
 >
 > The link "Buy me a coffee" opens the default browser. It is a voluntary donation through a third party, and the user gets nothing for it.
 >
