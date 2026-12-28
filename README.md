@@ -83,4 +83,6 @@ See [SECURITY.md](SECURITY.md) for what is protected, what is not yet, and how t
 
 ## Licence
 
-[PolyForm Noncommercial 1.0.0](LICENSE). The software and fonts inside Lanhalla have their own licences: see [LICENTIES.txt](packaging/LICENTIES.txt).
+[PolyForm Noncommercial 1.0.0](LICENSE). In short: you may use, change and share Lanhalla for free, as long as it is not for a commercial purpose. The code is public to read, but this is not an open source licence. The text of the licence itself is what counts.
+
+The software and fonts inside Lanhalla have their own licences: see [LICENTIES.txt](packaging/LICENTIES.txt).

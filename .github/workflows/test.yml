@@ -35,7 +35,7 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - name: Build
         run: |
-          go build -trimpath -ldflags "-s -w -X main.version=1.0.0" -o dist/lanhalla/lanhalla.exe .
+          go build -trimpath -ldflags "-s -w -X main.version=1.0.1" -o dist/lanhalla/lanhalla.exe .
           go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/lanhalla/spelbeeld/spelbeeld.exe ./cmd/spelbeeld
           cp -r packaging/. docs/in-beeld dist/lanhalla/
       - name: Start and stop the program

@@ -226,8 +226,10 @@ De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eig
 <td width="33%" valign="top"><img src="img/st-arena.webp" width="200" alt="De ladder in de stijl Arena, in het rood en zwart"><br><b>Arena, nacht</b></td>
 </tr></table>
 
-## Stand van versie 1.0.0, 27 december 2026
+## Stand van versie 1.0.1, 28 december 2026
 
 De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.
 
 Nog in het echt te testen: iPhone, de kaart, OBS, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.
+
+Gratis voor niet-commercieel gebruik, onder de licentie PolyForm Noncommercial 1.0.0.

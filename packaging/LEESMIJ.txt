@@ -10,6 +10,8 @@ LANHALLA
 
 Alle mogelijkheden in beeld? Open index.html in de map in-beeld.
 
+Gratis voor niet-commercieel gebruik. De licentie staat in LICENTIES.txt.
+
 Kan een telefoon niet verbinden?
 - De telefoon moet op dezelfde wifi zitten als deze pc, geen gastnetwerk.
 - Zet het netwerk van deze pc in Windows op "Prive".
@@ -96,6 +98,8 @@ Wachtwoord vergeten? Sluit Lanhalla en dubbelklik op
    close the black window. Closing only the browser does not stop Lanhalla.
 
 Everything in pictures (in Dutch)? Open index.html in the folder in-beeld.
+
+Free for noncommercial use. The licence is in LICENTIES.txt.
 
 Letting people sign up in advance
 Go to Players > Signing up in advance. You approve everyone.

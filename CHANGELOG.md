@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.1
+
+- **Licence**: [PolyForm Noncommercial 1.0.0](LICENSE). Lanhalla is free for everyone, but commercial use is not allowed.
+- The page *About Lanhalla* says so too.
+
 ## 1.0.0
 
 The first full release. Your data from an earlier test version stays: stop Lanhalla, unzip the new version and start it.
@@ -11,7 +16,6 @@ New since the last test version:
 - **Streams on Twitch**, next to YouTube, and several at once. Up to four together on the big screen.
 - **Light show with Google Home**: the page explains how lamps from Google Home can join in.
 - **Lanhalla in pictures**: an overview of every screen, also in the download.
-- Lanhalla is under the [PolyForm Noncommercial 1.0.0](LICENSE) licence.
 
 Already in there: matches, tournaments, a live ladder, chat, buddies, statuses, an album, a random wheel, food orders, sharing costs, LAN Bingo, awards, a Wall of Shame, a Hall of Fame over all editions, a big screen, links for OBS Studio, joining from home, logging in with Google or Discord, results in Discord, notifications, backups, and five languages.
 

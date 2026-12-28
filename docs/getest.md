@@ -1,6 +1,6 @@
 # Wat is getest, en wat nog niet
 
-Stand van versie 1.0.0.
+Stand van versie 1.0.1.
 
 ## Getest
 
