@@ -3,6 +3,7 @@ import {
   playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, timeOf, versus, winnerSide,
 } from './common.js';
 import { aboutView } from './about.js';
+import { rulesView } from './regels.js';
 import { createHonours } from './awards.js';
 import { mapLink } from './kaart.js';
 import { createAlbum } from './album.js';
@@ -178,7 +179,7 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['rules', 'rules', 'rulesHint'], ['about', 'about', 'aboutHint']];
 const tabs = () => onlyOn(data.org, TABS);
 const more = () => onlyOn(data.org, MORE).filter(([id]) => id !== 'cast' || data.cast.on);
 const inMore = () => MORE.some(([id]) => id === ui.tab);
@@ -237,7 +238,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, rules: () => h('div', { class: 'card' }, rulesView()), about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),

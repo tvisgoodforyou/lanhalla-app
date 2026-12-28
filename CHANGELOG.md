@@ -4,6 +4,8 @@
 
 - Lanhalla can be made into an app for the Microsoft Store, without the warning of Windows at the start. See [docs/store.md](docs/store.md). It takes over the data of the version from the zip.
 - Players can then open the program for the game view with a link, without a download.
+- House rules in the app, in five languages, with how to report something.
+- A [privacy policy](PRIVACY.md) in English and Dutch.
 
 ## 1.0.1
 

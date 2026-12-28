@@ -3,6 +3,7 @@ import {
   mount, playerName, resultLine, segmented, setLang, shortWhen, sideName, store, stylePicker, t, themePicker, versus, winnerSide,
 } from './common.js';
 import { aboutView } from './about.js';
+import { rulesView } from './regels.js';
 import { createAwards } from './awards.js';
 import { backupsView, fromFile } from './backups.js';
 import { discordForm, discordSetup } from './discord.js';
@@ -405,6 +406,10 @@ function openAbout() {
   const d = dialog(t('about'), aboutView(S.version), h('div', { class: 'row' }, h('button', { class: 'btn', 'data-k': 'aboutclose', onclick: () => d.close() }, t('close'))));
 }
 
+function openRules() {
+  const d = dialog(t('rules'), h('h2', {}, t('rules')), rulesView(), h('div', { class: 'row' }, h('button', { class: 'btn', 'data-k': 'rulesclose', onclick: () => d.close() }, t('close'))));
+}
+
 // quit stops the program itself, after a yes. The page stays behind to say so.
 async function quit() {
   if (!(await ask(t('quitSure')))) return;
@@ -545,6 +550,7 @@ const settingsGroups = () => {
     ['general', 'groupGeneral', [board.prefs, S.owner && board.backups,
       party && line('guide', 'guideHint', 'guide', 'guideStart', guide),
       party && S.owner && line('quit', 'quitHint', 'quit', 'quitYes', quit),
+      party && line('rules', 'rulesHint', 'rules', 'aboutOpen', openRules),
       party && line('about', 'aboutHint', 'about', 'aboutOpen', openAbout)]],
   ].map(([id, title, panels]) => [id, title, panels.filter(Boolean)]).filter(([, , panels]) => panels.length > 0);
 };

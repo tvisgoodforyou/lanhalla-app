@@ -36,6 +36,8 @@ Lanhalla can post results, tournament winners and announcements in a Discord cha
 
 Players can show their game, under **More > My game view**. They download a small program there, open it and pick the window of their game; nothing is installed. The organiser turns it on under **Stream and screen**, where Lanhalla shows who is on screen, switches between players and can pass one OBS broadcast on to both Twitch and YouTube. [MediaMTX](https://github.com/bluenviron/mediamtx) (MIT licence) handles the pictures and comes along in the folder `spelbeeld`.
 
+What happens with personal data is in [PRIVACY.md](PRIVACY.md).
+
 Ideas for later that are not built yet are in [docs/ideas.md](docs/ideas.md).
 
 ## Use it on Windows

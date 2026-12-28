@@ -19,4 +19,4 @@ At its first start, the Store version copies the data of the version from the zi
 3. The version in `.github/workflows/test.yml` goes up with every submission. The fourth number stays 0.
 4. Say why `runFullTrust` is needed: Lanhalla is a normal desktop program that runs a server for the local network.
 
-The Store asks for a privacy policy on a web page. For what players send each other, it asks for rules that can be read in the app, and a way to report something.
+What to fill in there is in [store/listing](../store/listing/README.md). The Store also wants a [privacy policy](../PRIVACY.md) and [rules for what people post](house-rules.md).
