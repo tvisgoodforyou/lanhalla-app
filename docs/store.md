@@ -12,11 +12,11 @@ The Store signs the app, so Windows gives no warning at the start. The build on 
 
 At its first start, the Store version copies the data of the version from the zip. After that, each has its own data.
 
-## Before the first submission
+## Submitting
 
-1. Reserve the name in Partner Center. Copy *Package/Identity/Name*, *Package/Identity/Publisher* and *PublisherDisplayName* from **Product identity** to `store/identity.json`.
-2. Fill in the *Store ID* at `storeID` in `internal/server/cast.go`. Players see the button for the Store from then on, so release a zip with it only when the app is in the Store.
-3. The version in `.github/workflows/test.yml` goes up with every submission. The fourth number stays 0.
-4. Say why `runFullTrust` is needed: Lanhalla is a normal desktop program that runs a server for the local network.
+1. The values from **Product identity** in Partner Center are in `store/identity.json`. They are public in every package.
+2. The version in `.github/workflows/test.yml` goes up with every submission. The fourth number stays 0.
+3. Upload `lanhalla-store.msix` from the build. It has no signature: the Store adds that.
+4. Only the Store package shows players the button for the Store. Once the app is in the Store, `storeID` in `internal/server/cast.go` can get the same value, and then the zip shows it too.
 
 What to fill in there is in [store/listing](../store/listing/README.md). The Store also wants a [privacy policy](../PRIVACY.md) and [rules for what people post](house-rules.md).

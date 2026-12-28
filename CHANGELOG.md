@@ -1,6 +1,6 @@
 # Changes
 
-## Next
+## 1.1.0
 
 - Lanhalla can be made into an app for the Microsoft Store, without the warning of Windows at the start. See [docs/store.md](docs/store.md). It takes over the data of the version from the zip.
 - Players can then open the program for the game view with a link, without a download.

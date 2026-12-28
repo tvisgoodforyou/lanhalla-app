@@ -83,9 +83,9 @@ WaitFor 'MediaMTX runs from the package' { (Admin GET '/api/admin/state').cast.r
 $code = (Admin POST '/api/admin/players' @{ name = 'Test' }).code
 $player = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
 Invoke-RestMethod "http://127.0.0.1:8420/api/login" -Method Post -WebSession $player -ContentType 'application/json' -Body (@{ code = $code } | ConvertTo-Json) | Out-Null
-$key = (Invoke-RestMethod 'http://127.0.0.1:8420/api/cast' -WebSession $player).key
-$json = @{ server = 'http://127.0.0.1:8420'; key = $key; name = 'Test'; lang = 'nl' } | ConvertTo-Json -Compress
-$link = 'lanhalla-game:' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json)).TrimEnd('=').Replace('+', '-').Replace('/', '_')
+$cast = Invoke-RestMethod 'http://127.0.0.1:8420/api/cast' -WebSession $player
+Check ($cast.store -eq "https://apps.microsoft.com/detail/$($id.storeID)") 'players see the button for the Store'
+$link = $cast.link
 Start-Process $link
 WaitFor 'the link opens the program for players' { Get-Process spelbeeld }
 Check ((FamilyOf (Get-Process spelbeeld)) -eq $family) 'it comes from the package'

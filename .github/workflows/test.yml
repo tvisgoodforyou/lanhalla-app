@@ -31,7 +31,7 @@ jobs:
           mv dist/lanhalla/spelbeeld/LICENSE dist/lanhalla/spelbeeld/LICENSE-MediaMTX.txt
       - name: Build
         run: |
-          go build -trimpath -ldflags "-s -w -X main.version=1.0.1" -o dist/lanhalla/lanhalla.exe .
+          go build -trimpath -ldflags "-s -w -X main.version=1.1.0" -o dist/lanhalla/lanhalla.exe .
           go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/lanhalla/spelbeeld/spelbeeld.exe ./cmd/spelbeeld
           cp -r packaging/. docs/in-pictures dist/lanhalla/
       - name: Start and stop the program
@@ -65,7 +65,7 @@ jobs:
           wait $SERVER # fails when the program does not stop, or stops with an error
       - name: Package for the Microsoft Store
         shell: pwsh
-        run: ./store/build.ps1 -From dist/lanhalla -Version 1.0.1 -Out dist/lanhalla-store.msix
+        run: ./store/build.ps1 -From dist/lanhalla -Version 1.1.0 -Out dist/lanhalla-store.msix
       - name: Install and use the package
         shell: pwsh
         timeout-minutes: 5
