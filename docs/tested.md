@@ -17,6 +17,7 @@ Try these yourself before you rely on them:
 - The game view of players: sharing a window on a real Windows PC, with real games and their anti-cheat. Try each game before the LAN party.
 - Broadcasting through OBS to Twitch and YouTube at once
 - The version for Linux on the PC of an organiser, with its desktop, its firewall and phones that join
+- A real Raspberry Pi: the download was only used on an ARM server of GitHub. How much game view a Pi can handle is not known.
 - iPhone and iPad
 - OBS Studio
 - A phone that joins the version from the Microsoft Store

@@ -13,8 +13,17 @@ env:
 
 jobs:
   linux:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04, name: lanhalla-linux }
+          - { arch: arm64, runner: ubuntu-24.04-arm, name: lanhalla-raspberry-pi }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
+    env:
+      FILE: dist/${{ matrix.name }}.tar.gz
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,20 +32,20 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Build
-        run: linux/build.sh "$VERSION" dist/lanhalla-linux.tar.gz
+        run: linux/build.sh "$VERSION" "$FILE" ${{ matrix.arch }}
       - name: Use the download
         timeout-minutes: 3
-        run: linux/test.sh dist/lanhalla-linux.tar.gz
+        run: linux/test.sh "$FILE"
       - name: Test
         run: |
-          tar -xzf dist/lanhalla-linux.tar.gz -C "$RUNNER_TEMP"
+          tar -xzf "$FILE" -C "$RUNNER_TEMP"
           go vet ./...
           LANHALLA_MEDIAMTX="$RUNNER_TEMP/lanhalla/spelbeeld/mediamtx" go test ./...
       # A .tar.gz, because an artifact does not remember which files are programs.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: lanhalla-linux
-          path: dist/lanhalla-linux.tar.gz
+          name: ${{ matrix.name }}
+          path: ${{ env.FILE }}
           if-no-files-found: error
 
   windows:

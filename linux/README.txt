@@ -1,9 +1,13 @@
 LANHALLA FOR LINUX (Nederlands: LEESMIJ.txt)
 
-For a PC with a 64-bit Intel or AMD processor. There is nothing to install.
+There is nothing to install, but there are two downloads:
+- lanhalla-linux.tar.gz for a PC with a 64-bit Intel or AMD processor.
+- lanhalla-raspberry-pi.tar.gz for a Raspberry Pi. See below which ones.
+Does it say "Exec format error"? Then you have the other one.
 
 1. Unpack the download first, for example with:
      tar -xzf lanhalla-linux.tar.gz
+   Use the name of the file that you downloaded.
 2. Open a terminal in the folder lanhalla and type:
      ./lanhalla
    Do not use sudo: Lanhalla does not need it. Your browser opens by itself.
@@ -30,6 +34,19 @@ only for the game view of players.
      sudo firewall-cmd --add-port=8420/tcp
      sudo firewall-cmd --add-port=8432/udp
 Never open these ports in your router.
+
+Raspberry Pi
+Lanhalla needs a 64-bit system. To check yours, type:
+     uname -m
+- aarch64: this works.
+- armv6l or armv7l: this does not work. On a Pi 3, 4, 5, 400, 500 or Zero 2 W
+  you can put the 64-bit version of Raspberry Pi OS on the card. The first Pi,
+  the Zero and the Zero W cannot run it, and neither can most Pi 2 models.
+Which model do you have? Type:
+     tr -d '\0' < /proc/device-tree/model; echo
+The game view of players and broadcasting ask much more of a Pi than the rest.
+Try them before the LAN party. A cable to the router helps. Use a USB stick
+for the backups, in Settings: a memory card can wear out.
 
 A server without a screen
 The main organiser can only manage Lanhalla on this PC itself. From another PC

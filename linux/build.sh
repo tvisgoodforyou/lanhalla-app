@@ -1,8 +1,16 @@
 #!/bin/sh
-# Makes the download for Linux: linux/build.sh <version> <file.tar.gz>
+# Makes a download for Linux: linux/build.sh <version> <file.tar.gz> [amd64|arm64]
+# amd64 is for a PC, arm64 for a Raspberry Pi with a 64-bit system.
 # It needs Go, curl and GNU tar.
 set -eu
 version=$1
+arch=${3:-amd64}
+# MediaMTX, for the game view. A new version also needs new checksums.
+case $arch in
+  amd64) sum=cd82c51ba450f2a495a54e3a2780c63cfe06fc2686ef453171b71759f1c30bbc ;;
+  arm64) sum=012019f4a4b63f3b6a0fded157ec849b0731e16a650e074ce0111f6769dbb8ef ;;
+  *) echo "unknown processor: $arch" >&2; exit 1 ;;
+esac
 mkdir -p "$(dirname "$2")"
 out=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 cd "$(dirname "$0")/.."
@@ -11,15 +19,14 @@ trap 'rm -rf "$work"' EXIT
 dir=$work/lanhalla
 mkdir -p "$dir/spelbeeld" "$work/mediamtx"
 
-# MediaMTX, for the game view. A new version also needs a new checksum.
-curl -sSfL -o "$work/mediamtx.tar.gz" https://github.com/bluenviron/mediamtx/releases/download/v1.23.0/mediamtx_v1.23.0_linux_amd64.tar.gz
-echo "cd82c51ba450f2a495a54e3a2780c63cfe06fc2686ef453171b71759f1c30bbc  $work/mediamtx.tar.gz" | sha256sum -c -
+curl -sSfL -o "$work/mediamtx.tar.gz" https://github.com/bluenviron/mediamtx/releases/download/v1.23.0/mediamtx_v1.23.0_linux_$arch.tar.gz
+echo "$sum  $work/mediamtx.tar.gz" | sha256sum -c -
 tar -xzf "$work/mediamtx.tar.gz" -C "$work/mediamtx" mediamtx LICENSE
 mv "$work/mediamtx/mediamtx" "$dir/spelbeeld/"
 mv "$work/mediamtx/LICENSE" "$dir/spelbeeld/LICENSE-MediaMTX.txt"
 
 # Without cgo the program does not depend on the libraries of one distribution.
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$version" -o "$dir/lanhalla" .
+CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=$version" -o "$dir/lanhalla" .
 # Players download this one, and their gaming PC runs Windows.
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o "$dir/spelbeeld/spelbeeld.exe" ./cmd/spelbeeld
 

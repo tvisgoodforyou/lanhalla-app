@@ -1,10 +1,13 @@
 LANHALLA VOOR LINUX (English: README.txt)
 
-Voor een pc met een 64-bits processor van Intel of AMD. Je hoeft niets te
-installeren.
+Je hoeft niets te installeren, maar er zijn twee downloads:
+- lanhalla-linux.tar.gz voor een pc met een 64-bits Intel- of AMD-processor.
+- lanhalla-raspberry-pi.tar.gz voor een Raspberry Pi. Welke, staat hieronder.
+Staat er "Exec format error"? Dan heb je de andere nodig.
 
 1. Pak de download eerst uit, bijvoorbeeld met:
      tar -xzf lanhalla-linux.tar.gz
+   Neem de naam van het bestand dat je gedownload hebt.
 2. Open een terminal in de map lanhalla en typ:
      ./lanhalla
    Gebruik geen sudo: Lanhalla heeft dat niet nodig. Je browser opent vanzelf.
@@ -30,6 +33,20 @@ UDP 8432 is enkel voor het spelbeeld van spelers.
      sudo firewall-cmd --add-port=8420/tcp
      sudo firewall-cmd --add-port=8432/udp
 Zet deze poorten nooit open in je router.
+
+Raspberry Pi
+Lanhalla heeft een 64-bits systeem nodig. Kijk dat na met:
+     uname -m
+- aarch64: dit werkt.
+- armv6l of armv7l: dit werkt niet. Op een Pi 3, 4, 5, 400, 500 of Zero 2 W
+  kan je de 64-bits versie van Raspberry Pi OS op de kaart zetten. De eerste
+  Pi, de Zero en de Zero W kunnen dat niet, en de meeste Pi 2's ook niet.
+Welk model heb je? Typ:
+     tr -d '\0' < /proc/device-tree/model; echo
+Het spelbeeld van spelers en uitzenden vragen veel meer van een Pi dan de
+rest. Probeer ze uit voor de lanparty. Een kabel naar de router helpt. Neem
+een USB-stick voor de back-ups, bij Instellingen: een geheugenkaart kan
+verslijten.
 
 Een server zonder scherm
 De hoofdorganisator kan Lanhalla enkel op deze pc zelf beheren. Vanaf een
