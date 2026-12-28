@@ -43,8 +43,8 @@ $before = Get-ChildItem $old -Recurse -File | ForEach-Object { "$($_.FullName) $
 $kit = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\signtool.exe' | Select-Object -Last 1).FullName
 $cert = New-SelfSignedCertificate -Type Custom -Subject $id.publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -FriendlyName 'Lanhalla test' `
   -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
-Export-Certificate $cert "$env:RUNNER_TEMP\test.cer" | Out-Null
-Import-Certificate "$env:RUNNER_TEMP\test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\test.cer" | Out-Null
+Import-Certificate -FilePath "$env:RUNNER_TEMP\test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 $signed = "$env:RUNNER_TEMP\signed.msix"
 Copy-Item $Package $signed
 & $kit sign /fd SHA256 /sha1 $cert.Thumbprint $signed | Out-Host
