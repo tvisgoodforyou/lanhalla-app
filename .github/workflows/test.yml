@@ -113,6 +113,10 @@ jobs:
           SERVER=$!
           for i in 1 2 3 4 5 6 7 8 9 10; do curl -sf http://127.0.0.1:8420/api/public && break; sleep 1; done
           curl -sf http://localhost:8420/api/admin/status | grep '"passwordSet":false'
+          # Windows knows who keeps the PC awake: once for sleep, once for Modern Standby.
+          powercfg -requests
+          awake() { powercfg -requests | grep -c 'lanhalla\.exe' || true; }
+          test "$(awake)" = 2
           J='Content-Type: application/json'
           curl -sf -c "$RUNNER_TEMP/c" -H "$J" -d '{"password":"only for this test"}' http://localhost:8420/api/admin/password
           admin() { curl -sf -b "$RUNNER_TEMP/c" -H "$J" "$@"; }
@@ -142,6 +146,14 @@ jobs:
           curl -sf -c "$RUNNER_TEMP/c" -H "$J" -d '{"password":"only for this test"}' http://localhost:8420/api/admin/password
           curl -sf -b "$RUNNER_TEMP/c" -H "$J" -d '{}' http://localhost:8420/api/admin/quit
           wait $SERVER # fails when the program does not stop, or stops with an error
+          test "$(awake)" = 0
+          # After a crash the PC can sleep again too.
+          dist/lanhalla/lanhalla.exe -no-browser -data "$RUNNER_TEMP/data met spatie" &
+          for i in $(seq 10); do curl -sf http://127.0.0.1:8420/api/public && break; sleep 1; done
+          test "$(awake)" = 2
+          taskkill //F //IM lanhalla.exe
+          sleep 1
+          test "$(awake)" = 0
       - name: Package for the Microsoft Store
         shell: pwsh
         run: ./store/build.ps1 -From dist/lanhalla -Version $env:VERSION -Out dist/lanhalla-store.msix

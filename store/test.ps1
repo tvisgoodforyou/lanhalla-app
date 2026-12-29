@@ -73,6 +73,7 @@ $server = Get-Process lanhalla; Write-Host "$(FamilyOf $server) $($server.Path)"
 Check ((FamilyOf $server) -eq $family) 'it runs as the Store version'
 Check (Test-Path "$data\lanhalla.db") 'the data is in the folder of the Store version'
 Check ((Invoke-RestMethod "$web/api/public").org.name -eq 'From the zip') 'the name of the organisation came along'
+Check (@(powercfg -requests | Select-String 'lanhalla\.exe').Count -eq 2) 'the PC stays awake'
 WaitFor 'it opens the browser' { Get-Process msedge }
 Get-Process msedge | ForEach-Object { if (FamilyOf $_) { throw 'NOT OK: the browser runs inside the package' } }
 Get-Process msedge | Stop-Process -Force -ErrorAction SilentlyContinue

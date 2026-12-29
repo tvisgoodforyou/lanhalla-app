@@ -18,6 +18,7 @@ Try these yourself before you rely on them:
 - Broadcasting through OBS to Twitch and YouTube at once
 - The version for Linux on the PC of an organiser, with its desktop, its firewall and phones that join
 - A real Raspberry Pi. The 64-bit program was used on an ARM server of GitHub, the 32-bit program on an imitated processor of the first Pi. What each model can handle is an estimate.
+- Staying awake. The automatic tests check that Windows and systemd got the request, and an imitation of the desktops of Linux too. No real PC was left alone until it would have gone to sleep.
 - iPhone and iPad
 - OBS Studio
 - A phone that joins the version from the Microsoft Store

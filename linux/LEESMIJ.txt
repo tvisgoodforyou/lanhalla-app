@@ -33,6 +33,12 @@ UDP 8432 is enkel voor het spelbeeld van spelers.
      sudo firewall-cmd --add-port=8432/udp
 Zet deze poorten nooit open in je router.
 
+Deze pc moet ook wakker zijn. Zolang Lanhalla draait, gaat de pc niet vanzelf
+slapen op GNOME, KDE Plasma, Xfce en systemen zonder bureaublad met systemd. Het
+scherm mag uitgaan en je kan de pc vergrendelen. Maar hij slaapt nog wel als je
+het deksel sluit of Pauzestand kiest. Zet op een ander bureaublad de
+automatische pauzestand zelf uit.
+
 Raspberry Pi
 Elk model werkt, met een 32-bits of een 64-bits systeem: ./lanhalla kiest zelf
 het juiste programma. Voor de oudere modellen zijn sommige dingen te zwaar.

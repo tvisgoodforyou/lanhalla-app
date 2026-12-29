@@ -79,6 +79,9 @@ func run() error {
 			fmt.Println("Je gegevens zijn overgenomen. De oude map blijft staan. / Your data was copied. The old folder stays:", old)
 		}
 	}
+	if err := stayAwake(); err != nil {
+		fmt.Println("Zet zelf de slaapstand van deze pc uit, anders valt Lanhalla weg. / Turn off sleep on this PC yourself, or Lanhalla drops out:", err)
+	}
 	for {
 		again, err := serve(ln, *dataDir, *port, *resetPassword, !*noBrowser)
 		if err != nil || !again {

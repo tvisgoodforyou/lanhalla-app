@@ -15,6 +15,10 @@ Free for noncommercial use. The licence is in LICENCES.txt.
 Can a phone not connect?
 - The phone must be on the same Wi-Fi as this PC, not a guest network.
 - Set the network of this PC to "Private" in Windows.
+- This PC must be awake. While Lanhalla is open, the PC does not go to sleep by
+  itself. The screen may go off and you can lock the PC. But it still sleeps
+  when you close the lid, press the power button or choose Sleep, and many
+  laptops also do so on battery. So plug it in and leave the lid open.
 
 Letting people sign up in advance
 Go to Players > Signing up in advance. You approve everyone.

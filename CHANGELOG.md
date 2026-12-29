@@ -3,6 +3,7 @@
 ## Next version
 
 - With Lanhalla open in six or more tabs of one browser, pictures such as the logo on *About Lanhalla* stayed away and a new tab did not open. A tab in the background now leaves room for the others.
+- **The PC stays awake** while Lanhalla runs, on Windows, Linux and the Raspberry Pi, so phones stay connected when it is locked. The screen can still go off, no setting changes, and it ends with Lanhalla. Closing the lid or choosing Sleep still works. Some laptops still go to sleep on battery.
 
 ## 1.2.0
 

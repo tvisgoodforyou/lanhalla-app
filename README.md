@@ -54,7 +54,7 @@ Or use it without installing:
 
 The guide in the download is [README.txt](packaging/README.txt), and in Dutch [LEESMIJ.txt](packaging/LEESMIJ.txt).
 
-Keep the black window open during the LAN party. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Forgot password.cmd`. In the version from the Store, [both are different](docs/store.md).
+Keep the black window open during the LAN party. Lanhalla keeps the PC awake for as long as it runs, also when the PC is locked. It cannot stop the sleep of a closed lid, and on battery many laptops still go to sleep: plug it in. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Forgot password.cmd`. In the version from the Store, [both are different](docs/store.md).
 
 To stop, use *Stop Lanhalla* in the settings or close the black window; closing the browser does not stop it. To update, stop Lanhalla and unzip the new version. Your data stays.
 

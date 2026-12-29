@@ -33,7 +33,12 @@ admin() { curl -sf -b "$work/c" -H "$J" "$@"; }
 login() { curl -sf -c "$work/c" -H "$J" -d '{"password":"only for this test"}' "http://localhost:8420/api/admin/$1" > /dev/null; }
 cast_runs() { admin http://localhost:8420/api/admin/state | grep -q '"running":true'; }
 
+# systemd knows who keeps the PC awake. A container does not have it.
+awake() { [ ! -d /run/systemd/system ] || systemd-inhibit --list | grep -q 'Lanhalla.* idle .*block'; }
+asleep() { [ ! -d /run/systemd/system ] || ! awake; }
+
 start
+awake || fail "the PC can go to sleep: $(systemd-inhibit --list)"
 curl -sf http://localhost:8420/api/admin/status | grep -q '"passwordSet":false' || fail "there is a password already"
 [ "$(stat -c %a "$data")" = 700 ] || fail "other users can open the data"
 login password
@@ -58,7 +63,8 @@ echo "ok: a player logs in and downloads the program for Windows"
 admin -d '{}' http://localhost:8420/api/admin/quit > /dev/null
 wait $SERVER || fail "it stopped with an error"
 media_gone || fail "MediaMTX is still running"
-echo "ok: Stop Lanhalla"
+until_ok asleep
+echo "ok: Stop Lanhalla, and the PC can sleep again"
 
 start; login login
 until_ok cast_runs
@@ -77,7 +83,8 @@ kill -9 $SERVER
 wait $SERVER 2>/dev/null || true
 until_ok media_gone
 until_ok tunnel_gone
-echo "ok: MediaMTX and cloudflared also stop after a crash"
+until_ok asleep
+echo "ok: MediaMTX and cloudflared also stop after a crash, and the PC can sleep again"
 
 setsid "$app" -no-browser -data "$data" -reset-password > "$work/log" 2>&1 & SERVER=$!
 until_ok curl -sf http://127.0.0.1:8420/api/public

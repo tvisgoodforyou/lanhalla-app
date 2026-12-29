@@ -15,6 +15,11 @@ Gratis voor niet-commercieel gebruik. De licentie staat in LICENCES.txt.
 Kan een telefoon niet verbinden?
 - De telefoon moet op dezelfde wifi zitten als deze pc, geen gastnetwerk.
 - Zet het netwerk van deze pc in Windows op "Prive".
+- Deze pc moet wakker zijn. Zolang Lanhalla openstaat, gaat de pc niet vanzelf
+  slapen. Het scherm mag uitgaan en je kan de pc vergrendelen. Maar hij slaapt
+  nog wel als je het deksel sluit, op de aan-uitknop drukt of Slaapstand kiest,
+  en veel laptops ook op batterij. Steek dus de stekker in en laat het deksel
+  open.
 
 Mensen vooraf laten inschrijven
 Ga in het beheer naar Spelers > Inschrijven vooraf. Jij keurt iedereen goed.

@@ -34,6 +34,12 @@ only for the game view of players.
      sudo firewall-cmd --add-port=8432/udp
 Never open these ports in your router.
 
+This PC must also be awake. While Lanhalla runs, the PC does not go to sleep by
+itself on GNOME, KDE Plasma, Xfce and systems without a desktop that use
+systemd. The screen may go off and you can lock the PC. But it still sleeps when
+you close the lid or choose Suspend. On another desktop, turn automatic suspend
+off yourself.
+
 Raspberry Pi
 Every model works, with a 32-bit or a 64-bit system: ./lanhalla picks the
 right program by itself. Some things are too much for the older models. When
