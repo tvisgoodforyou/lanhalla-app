@@ -138,6 +138,8 @@ svg.logo { color: var(--tint); }
 .danger-box { padding: 16px; border: 1px solid var(--red); border-radius: var(--radius); }
 .bar-back { flex: none; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; }
 .bar-back .icon { width: 26px; height: 26px; }
+
+.group-title { margin: 6px 0 0; font-size: 15px; font-weight: 700; color: var(--sub); }
 .more-list { list-style: none; margin: 0; padding: 6px 18px; }
 .more-list li + li { border-top: 1px solid var(--line); }
 .more-list button { width: 100%; min-height: 68px; padding: 10px 0; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; text-align: left; }
@@ -407,6 +409,7 @@ html:has(body.scherm), html:has(body.obs) { font-size: min(calc(100vw / 192), ca
 [data-style='soft'] .bar .over, [data-style='soft'] .bar svg.logo { color: inherit; }
 [data-style='soft'] .bar h1 { font-size: 30px; }
 [data-style='soft'] .content { margin-top: -46px; padding-top: 0; }
+[data-style='soft'] .content > .group-title:first-child { margin-top: 0; color: var(--on-brand); }
 [data-style='soft'] .tabs { bottom: 12px; margin: 0 14px 12px; border: 0; border-radius: 99px; box-shadow: 0 6px 30px rgb(20 20 50 / .18); padding: 6px; }
 [data-style='soft'] .tabs button { border-radius: 99px; min-height: 56px; }
 [data-style='soft'] .tabs button[aria-current] { background: color-mix(in srgb, var(--brand) 13%, var(--card)); }

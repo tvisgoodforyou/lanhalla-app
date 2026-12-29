@@ -4,6 +4,7 @@
 import { api, brandVars, dateRange, dialog, errorText, face, getLang, h, icon, logo, mount, playerName, shrink, t } from './common.js';
 
 const FILE_SIDE = 1200; // the longest side of a photo in the file, in pixels
+const funName = (x) => t(x.preset === 'guesses' ? 'guessBest' : x.preset);
 const awardName = (x) => (x.preset ? t('award_' + x.preset) : x.name);
 
 // people writes names, and counts the players whose name does not go along.
@@ -28,6 +29,8 @@ function recapView(org, r, src) {
       list('tabLadder', r.ladder.map((x) => h('div', { class: 'recap-line' }, h('span', { class: 'recap-pos' }, String(x.pos)), h('strong', {}, people([x])), h('span', { class: 'recap-end' }, String(x.points))))),
       list('recapBest', wins(r.games, (x) => x.name)),
       list('tournaments', wins(r.cups, (x) => x.name)),
+      list('trials', wins(r.trials, (x) => x.name)),
+      list('groupFun', wins(r.fun, funName)),
       list('tabAwards', wins(r.awards, awardName))),
     list('recapPhotos', r.photos.map((p) => h('img', { src: src(p), width: String(p.width), height: String(p.height), alt: '' })), 'recap-photos'),
     h('div', { class: 'recap-boxes' },
@@ -254,6 +257,8 @@ export function createRecapShow() {
       () => h('div', { class: 'recap-numbers' }, numbers(r).map(([n, k]) => h('div', {}, h('strong', {}, String(n)), h('span', {}, t(k))))),
       ...r.games.map((x) => slide(x.name, people(x.winners), t('recapBest'), 'ladder')),
       ...r.cups.map((x) => slide(x.name, people(x.winners), t('tournaments'), 'tournaments')),
+      ...r.trials.map((x) => slide(x.name, people(x.winners), t('trials'), 'trials')),
+      ...r.fun.map((x) => slide(funName(x), people(x.winners), '', x.preset)),
       ...r.stats.map((x) => slide(t('shame_' + x.kind), people(x.players), t('shameN_' + x.kind, { n: x.n }), 'shame')),
       ...r.blunders.map((x) => slide(people([x.about]), x.text, '', 'shame')),
       ...r.awards.map((x) => slide(awardName(x), people(x.winners), '', 'awards')),

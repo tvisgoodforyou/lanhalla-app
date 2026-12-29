@@ -2,6 +2,7 @@
 
 ## Next version
 
+- **Clearer menus**: with all the new parts, *More* on the phone, *Extras* and the list of parts are in groups: Play, Together, For fun and Looking back. The tour goes by group, so it stays short. The big screen shows at most two lines of news at a time next to the announcement.
 - **Vote on the next game**: an admin starts a vote in *Extras > Next game* with games from the list, everyone chooses on their phone, and the big screen shows the result. Which game is ahead stays a secret until the vote stops. When games tie, chance decides or everyone votes again on just those games. You can turn it off, like the other parts.
 - **Predictions**: players predict who wins a match, until it starts. Every right one is a point in a ranking of its own, apart from the ladder, with a page on the big screen. It is only for fun: nothing can be put in, won or lost. What others chose stays secret until the match starts, and nobody predicts a match they play in. Points follow a corrected or deleted result by themselves. You can turn it off in Settings.
 - **Asking for music**: players ask for songs and vote on their phone. The organiser sees what comes first, opens it in their own music app with one click and puts it on the big screen. Works without internet and without an account with a music service, and can be turned off like every other part.

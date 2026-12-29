@@ -10,7 +10,7 @@ import { discordForm, discordSetup } from './discord.js';
 import { albumRules, createAlbum } from './album.js';
 import { matchLabel } from './toernooi.js';
 import { createTournaments } from './toernooi-beheer.js';
-import { onlyOn, partOn, partsView } from './parts.js';
+import { inGroups, onlyOn, partOn, partsView } from './parts.js';
 import { reportsView } from './meldingen.js';
 import { createBingoAdmin } from './bingo.js';
 import { createQuizAdmin } from './quiz.js';
@@ -617,7 +617,13 @@ function drawExtras() {
   const list = extras();
   if (!list.length) return;
   const now = list.find(([id]) => id === ui.extra) || list[0];
-  const chooser = list.length > 1 && segmented(list.map(([id, title]) => [id, t(title) + (id === 'trials' && trialsWaiting(S) ? ` (${trialsWaiting(S)})` : '')]), now[0], (id) => { ui.extra = id; drawExtras(); }, 'extra', t('extras'));
+  const groups = inGroups(list);
+  const group = groups.find(([, lines]) => lines.includes(now));
+  const label = (title, lines) => t(title) + (lines.some(([id]) => id === 'trials') && trialsWaiting(S) ? ` (${trialsWaiting(S)})` : '');
+  const pick = (id) => { ui.extra = id; drawExtras(); };
+  const chooser = list.length > 1 && h('div', { class: 'stack' },
+    groups.length > 1 && segmented(groups.map(([title, lines]) => [lines[0][0], label(title, lines)]), group[1][0][0], pick, 'extragroup', t('extras')),
+    group[1].length > 1 && segmented(group[1].map((x) => [x[0], label(x[1], [x])]), now[0], pick, 'extra', t(group[0])));
   mount(board.extras, chooser, now[2]());
 }
 

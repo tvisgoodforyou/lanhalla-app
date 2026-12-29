@@ -92,6 +92,7 @@ func TestRecapOnlyHoldsWhatWasPicked(t *testing.T) {
 			t.Errorf("%s is off but still there", part)
 		}
 	}
+	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{"album"}})
 	admin.call(403, "PUT", url, pick("photo", 1, true))
 	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{}})
 

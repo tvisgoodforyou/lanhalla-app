@@ -16,7 +16,7 @@ import { createCosts, money } from './kosten.js';
 import { createGuesses } from './voorspellen.js';
 import { createHall } from './hall.js';
 import { createMusic } from './muziek.js';
-import { onlyOn, partOn } from './parts.js';
+import { inGroups, onlyOn, partOn } from './parts.js';
 import { profileCard } from './profiel.js';
 import { createRecap } from './recap.js';
 import { pushStop, pushSync, pushView } from './push.js';
@@ -230,18 +230,22 @@ function fameView() {
 }
 
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', nextgame: 'guideNextgame', food: 'guideFood', costs: 'guideCosts', music: 'guideMusic', servers: 'guideServers', trials: 'guideTrials', fame: 'guideFame', cast: 'guideCast', bingo: 'guideBingo', guesses: 'guideGuesses', quiz: 'guideQuiz', honours: 'guideAwards', recap: 'guideRecap', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', cast: 'guideCast', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
   };
-  startGuide([{ title: 'guideHello', text: 'guideHelloPlayer', show: () => show('now') }, ...tabs().map(step(false)), ...more().map(step(true))].filter(Boolean), () => show('now'));
+  // The pages under More go by group, or the tour would never end.
+  const groups = inGroups(more()).filter(([group]) => group !== 'groupYou').map(([group, list]) => ({
+    title: group, text: 'guideGroup', fill: { x: list.map(([, title]) => t(title)).join(', ') }, show: () => show('more'), at: `[data-k="${group}"]`,
+  }));
+  startGuide([{ title: 'guideHello', text: 'guideHelloPlayer', show: () => show('now') }, ...tabs().map(step(false)), ...groups, ...more().map(step(true))].filter(Boolean), () => show('now'));
 }
 
 function moreView() {
-  return h('ul', { class: 'more-list card' }, more().map(([id, title, hint]) => h('li', {},
+  return inGroups(more()).map(([group, list]) => [h('h2', { class: 'group-title', 'data-k': group }, t(group)), h('ul', { class: 'more-list card' }, list.map(([id, title, hint]) => h('li', {},
     h('button', { 'data-k': 'more' + id, onclick: () => openMore(id) }, icon(id),
-      h('span', { class: 'grow' }, h('strong', {}, t(title)), h('span', { class: 'sub' }, t(hint))), icon('next')))));
+      h('span', { class: 'grow' }, h('strong', {}, t(title)), h('span', { class: 'sub' }, t(hint))), icon('next')))))]);
 }
 
 function appView() {

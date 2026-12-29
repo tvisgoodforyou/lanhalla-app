@@ -30,7 +30,8 @@ async function refresh() {
     online = true;
     setLang(data.org.lang);
     recap.show(data.org, data.recap);
-    game.show(data.edition && data.cast.onScreen && !recap.on() ? data.cast.shown : []);
+    if (data.edition) quiz.show(data.quiz);
+    game.show(data.edition && data.cast.onScreen && !recap.on() && !quiz.on() ? data.cast.shown : []);
     const id = data.draw?.id || 0;
     if (seen >= 0 && id > seen) showDraw(data.draw);
     seen = Math.max(seen, id);
@@ -71,7 +72,7 @@ function pages() {
       }
     } else out.push({ title: tour.name, view: () => bracket(tour, 0, 8) });
   }
-  for (const x of data.trials.filter((y) => !y.closed)) out.push({ title: x.track, view: () => trialScreen(x) });
+  for (const x of data.trials.filter((y) => !y.closed && y.times.length > 0)) out.push({ title: x.track, view: () => trialScreen(x) });
   // The last tournament that ended stays, with its winner.
   const over = tours.find((x) => x.finished);
   if (over && out.length === 1) out.push({ title: over.name, view: () => [champion(over), bracket(over, 0, 8)] });
@@ -113,7 +114,10 @@ function render() {
   const playing = matches.filter((m) => m.status === 'live' || m.status === 'reported').slice(0, 2);
   const next = matches.filter((m) => m.status === 'planned').slice(0, 3);
   const last = matches.filter((m) => m.status === 'done').sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1)).slice(0, 3);
-  const bottom = online ? [edition.announcement, nextGameLine(data.nextgame), data.song && t('musicNow', { x: songName(data.song) }), ...data.food.slice(0, 2).map((f) => t('foodNow', { x: f.title }) + (f.endsAt ? `. ${t('foodUntil', { x: clock(f.endsAt) })}` : ''))].filter(Boolean) : [t('offline')];
+  const news = [nextGameLine(data.nextgame), ...data.food.slice(0, 2).map((f) => t('foodNow', { x: f.title }) + (f.endsAt ? `. ${t('foodUntil', { x: clock(f.endsAt) })}` : '')), data.song && t('musicNow', { x: songName(data.song) })].filter(Boolean);
+  // The announcement always stays. Of the rest at most two at a time, in turns, so that the ladder keeps its room.
+  const turn = news.length > 2 ? [news[page % news.length], news[(page + 1) % news.length]] : news;
+  const bottom = online ? [edition.announcement, ...turn].filter(Boolean) : [t('offline')];
   mount(app, h('div', { class: 'screen' },
     h('div', { class: 'halves' },
       h('section', { class: 'left' },
@@ -127,6 +131,13 @@ function render() {
         next.length > 0 && h('div', {}, h('h2', {}, t('upNext')), next.map((m) => h('div', { class: 'next' }, h('strong', {}, timeOf(m.startsAt)), h('span', { class: 'cut' }, versus(m))))),
         last.length > 0 && h('div', {}, h('h2', {}, t('justHappened')), last.map((m) => h('div', { class: 'last cut' }, resultLine(m)))))),
     bottom.length > 0 && h('div', { class: 'ticker', role: 'status' }, bottom.map((x) => h('div', {}, x)))));
+  // What does not fit goes, from the bottom up: the results first, then what comes next.
+  const right = app.querySelector('.right');
+  while (right.scrollHeight > right.clientHeight + 1 && right.children.length > 1) {
+    const box = right.lastElementChild;
+    if (box.children.length > 2 && !box.classList.contains('playing')) box.lastElementChild.remove();
+    else box.remove();
+  }
   // Nothing may lie on top of a player of YouTube or Twitch, so those make room.
   quiz.show(data.quiz);
   showWall(game.on() || quiz.on() || recap.on() ? [] : data.streams);

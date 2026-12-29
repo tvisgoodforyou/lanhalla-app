@@ -79,7 +79,7 @@ type recapRow struct {
 
 type recapWin struct {
 	Name    string     `json:"name"`
-	Preset  string     `json:"preset,omitempty"` // a ready-made award; the page translates its name
+	Preset  string     `json:"preset,omitempty"` // the page translates its name
 	Winners []recapWho `json:"winners"`
 }
 
@@ -113,6 +113,8 @@ type recap struct {
 	Ladder    []recapRow     `json:"ladder"`
 	Games     []recapWin     `json:"games"` // the best of each game, when there is more than one
 	Cups      []recapWin     `json:"cups"`
+	Trials    []recapWin     `json:"trials"`
+	Fun       []recapWin     `json:"fun"` // the quiz and the predictions
 	Awards    []recapWin     `json:"awards"`
 	Stats     []recapStat    `json:"stats"`
 	Blunders  []recapBlunder `json:"blunders"`
@@ -213,7 +215,7 @@ func (s *Store) recapPhotos(edition int64) ([]recapPhoto, error) {
 
 func (a *App) buildRecap(o org, e edition) (*recap, error) {
 	out := &recap{Name: e.Name, From: e.From, To: e.To, Over: !e.Active || time.Now().Format(time.DateOnly) > e.To,
-		Champions: []recapWho{}, Ladder: []recapRow{}, Games: []recapWin{}, Cups: []recapWin{}, Awards: []recapWin{},
+		Champions: []recapWho{}, Ladder: []recapRow{}, Games: []recapWin{}, Cups: []recapWin{}, Trials: []recapWin{}, Fun: []recapWin{}, Awards: []recapWin{},
 		Stats: []recapStat{}, Blunders: []recapBlunder{}, Pictures: []recapPhoto{}}
 	state, err := a.store.recapState(e.ID)
 	if err != nil {
@@ -277,6 +279,48 @@ func (a *App) buildRecap(o org, e edition) (*recap, error) {
 		if team := t.team(t.Champion); team != nil {
 			out.Cups = append(out.Cups, recapWin{Name: t.Name, Winners: people(team.Players)})
 		}
+	}
+	for _, t := range res["trials"].([]trial) { // empty when the part is off
+		who := []player{}
+		for _, x := range t.Times {
+			if x.Pos == 1 {
+				who = append(who, x.Player)
+			}
+		}
+		if t.Closed != "" && len(who) > 0 {
+			out.Trials = append(out.Trials, recapWin{Name: t.Game + ": " + t.Track, Winners: people(who)})
+		}
+	}
+	fun := func(kind string, who []player) {
+		if len(who) > 0 && len(who) <= maxTied {
+			out.Fun = append(out.Fun, recapWin{Preset: kind, Winners: people(who)})
+		}
+	}
+	if !o.off("quiz") {
+		q, err := a.store.quiz(e.ID, 0)
+		if err != nil {
+			return nil, err
+		}
+		who := []player{}
+		for _, r := range q.Standing {
+			if q.Phase == "done" && r.Pos == 1 && r.Points > 0 {
+				who = append(who, r.Player)
+			}
+		}
+		fun("quiz", who)
+	}
+	if !o.off("guesses") && out.Over {
+		ranking, err := a.store.guessRanking(e.ID)
+		if err != nil {
+			return nil, err
+		}
+		who := []player{}
+		for _, r := range ranking {
+			if r.Pos == 1 && r.Right > 0 {
+				who = append(who, r.player)
+			}
+		}
+		fun("guesses", who)
 	}
 	if !o.off("awards") {
 		wins, err := a.store.awardWinners(e.ID) // only what was shown to everyone

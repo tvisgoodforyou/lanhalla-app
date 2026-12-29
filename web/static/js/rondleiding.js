@@ -2,7 +2,8 @@
 // The tour itself opens the right page. It never changes anything.
 import { h, mount, store, t } from './common.js';
 
-// A step is { title, text, show, at }: show opens the page of the step, and at
+// A step is { title, text, fill, show, at }: fill is for the blanks in the text,
+// show opens the page of the step, and at
 // is the selector of what lights up. Without at, the card stands in the middle.
 let open = false;
 
@@ -50,7 +51,7 @@ export function startGuide(steps, done = () => {}) {
       h('div', { class: 'row spread' }, h('span', { class: 'sub' }, t('guideStep', { n: n + 1, m: steps.length })),
         !final && h('button', { class: 'btn quiet small-btn', type: 'button', onclick: () => dialog.close() }, t('guideSkip'))),
       h('h2', { id: 'guide-title', tabindex: '-1' }, t(s.title)),
-      h('p', { id: 'guide-text' }, t(s.text)),
+      h('p', { id: 'guide-text' }, t(s.text, s.fill)),
       h('div', { class: 'row spread' },
         n > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(n - 1) }, t('back')) : h('span'),
         h('button', { class: 'btn primary', type: 'button', onclick: () => (final ? dialog.close() : go(n + 1)) }, t(final ? 'guideDone' : 'next'))));
