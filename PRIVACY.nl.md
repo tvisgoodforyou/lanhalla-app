@@ -15,7 +15,7 @@ De organisator van je lanparty bepaalt wat er bewaard wordt en hoelang. Vragen o
 - Je naam, en als je ze invult: clan tag, profielfoto en status.
 - Je matchen en uitslagen.
 - Wat je plaatst: chatberichten, spraakberichten, foto's, video's, reacties en Wall of Shame.
-- Wat je gebruikt: buddies, blokkeringen en meldingen, bestellingen, gedeelde kosten, bingokaart, achievements, trekkingen, en je stemmen zolang een stemming loopt.
+- Wat je gebruikt: buddies, blokkeringen en meldingen, bestellingen, aangevraagde nummers en je stemmen daarvoor, gedeelde kosten, bingokaart, achievements, trekkingen, en je stemmen zolang een stemming loopt.
 - Wat je invult om vooraf in te schrijven, zoals dagen, games en, als de organisator het vraagt, allergieën. Enkel organisatoren zien dat. Lanhalla wist het de dag na de lanparty, of de volgende keer dat het start.
 - Als je Google of Discord koppelt om in te loggen: een hash van je accountnummer daar. Geen e-mailadres en geen wachtwoord.
 - Als je meldingen aanzet: het adres van je browser bij zijn pushdienst.

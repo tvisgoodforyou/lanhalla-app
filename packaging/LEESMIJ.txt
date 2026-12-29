@@ -48,6 +48,16 @@ Ga in het beheer naar Extra's > Gameservers, of klik bij een toernooi op
 De volgende editie neemt de servers van de games over. Lanhalla toont enkel
 wat jij invult: het start, controleert of bestuurt geen server.
 
+Muziek aanvragen
+Spelers vragen nummers aan en stemmen onder Meer > Muziek. Jij ziet de lijst
+in het beheer onder Extra's > Muziek, met de meeste stemmen bovenaan.
+1. Klik op "Open in Spotify" of "Zoek op Spotify" (of een andere dienst) en
+   speel het nummer af in je eigen muziekapp. Lanhalla speelt zelf niets af.
+2. Klik op "Speelt nu". Het nummer staat dan op het grote scherm.
+3. Klik op "Gespeeld", of op "Speelt nu" bij het volgende nummer.
+Een speler kan 3 nummers laten wachten. Jij kan elk nummer van de lijst halen.
+Zend je uit op Twitch of YouTube? Laat deze muziek daar niet meeklinken.
+
 Streams van YouTube en Twitch
 Ga in het beheer naar "Stream en scherm".
 1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op

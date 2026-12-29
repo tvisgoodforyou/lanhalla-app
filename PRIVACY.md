@@ -15,7 +15,7 @@ The organiser of your LAN party decides what is stored and for how long. So go t
 - Your name, and if you fill them in: clan tag, profile photo and status.
 - Your matches and results.
 - What you post: chat messages, voice messages, photos, videos, comments and Wall of Shame.
-- What you use: buddies, blocks and reports, food orders, shared costs, bingo card, achievements, draws, and your votes while a vote is open.
+- What you use: buddies, blocks and reports, food orders, song requests and votes for them, shared costs, bingo card, achievements, draws, and your votes while a vote is open.
 - What you fill in to sign up in advance, such as days, games and, if the organiser asks, allergies. Only organisers see that. Lanhalla erases it the day after the LAN party, or the next time it starts.
 - If you link Google or Discord to log in: a hash of your account number there. No e-mail address and no password.
 - If you turn on notifications: the address of your browser at its push service.

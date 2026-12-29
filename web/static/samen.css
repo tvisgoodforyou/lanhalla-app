@@ -102,3 +102,11 @@ input.cash { width: 104px !important; text-align: right; }
 .server-info dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-weight: 500; }
 .server-text { font-weight: 700; white-space: pre-wrap; user-select: all; -webkit-user-select: all; }
 .server-box .server-pw .btn.small-btn { background: var(--card); }
+
+/* Asking for music */
+.song-votes { flex: none; min-width: 64px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.song-votes .icon { width: 18px; height: 18px; }
+.song-votes[aria-pressed='true'] .icon { fill: currentColor; color: var(--tint); }
+.song .sub { font-weight: 400; }
+.plain-list .song > .grow { flex-basis: 70px; }
+.song-tools { flex-basis: 100%; }

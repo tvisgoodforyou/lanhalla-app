@@ -45,6 +45,16 @@ a tournament.
 The next edition takes the servers of the games along. Lanhalla only shows
 what you typed: it does not start, check or control a server.
 
+Asking for music
+Players ask for songs and vote under More > Music. You see the list under
+Extras > Music in the management page, with the most votes at the top.
+1. Click "Open in Spotify" or "Search on Spotify" (or another service) and
+   play the song in your own music app. Lanhalla itself plays nothing.
+2. Click "Playing now". The song is then on the big screen.
+3. Click "Played", or "Playing now" at the next song.
+A player can have 3 songs waiting. You can take every song off the list.
+Broadcasting on Twitch or YouTube? Keep this music out of the broadcast.
+
 Streams from YouTube and Twitch
 Go to "Stream and screen" in the management page.
 1. Paste the link of a YouTube video or a Twitch channel and click Add.
