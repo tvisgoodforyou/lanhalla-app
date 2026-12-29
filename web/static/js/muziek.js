@@ -86,8 +86,8 @@ export function createMusic(url) {
   function drawJam() {
     const go = data.jam && h('a', { class: 'btn primary' + (organiser ? '' : ' big wide-btn'), 'data-k': 'm-jam', href: data.jam, target: '_blank', rel: 'noopener noreferrer' }, t('jamOpen'));
     jam.hidden = !organiser && !go;
-    if (jam.hidden) return;
-    mount(jam, h('section', { class: 'card stack' }, h('h2', {}, 'Spotify Jam'),
+    if (jam.hidden) return jam.replaceChildren();
+    return mount(jam, h('section', { class: 'card stack' }, h('h2', {}, 'Spotify Jam'),
       h('div', { class: 'sub' }, t(!organiser ? 'jamHint' : go ? 'jamOn' : 'jamOff')),
       organiser && !go ? h('button', { class: 'btn primary', 'data-k': 'm-jamset', onclick: setJam }, t('jamSet')) : h('div', { class: organiser ? 'row' : undefined }, go,
         organiser && h('button', { class: 'btn', 'data-k': 'm-jamend', onclick: () => send(() => api('PUT', `${url}/jam`, { link: '' })) }, t('jamEnd')))));
