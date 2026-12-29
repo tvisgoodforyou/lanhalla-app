@@ -680,7 +680,7 @@ function guide() {
     { title: 'announcement', text: 'guideAnn', show: () => showView('matches'), at: '[data-k="ann"]' },
     ...nav('tournaments', 'guideTournaments'), ...nav('album', 'guideAlbumAdmin'), ...nav('extras', 'guideDraws'), ...nav('show', 'guideShow'),
     { title: 'bigScreen', text: 'guideScreen', at: '[data-k="screen"]' },
-    ...nav('settings', 'guideSettings'),
+    ...nav('settings', S.owner ? 'guideSettingsOwner' : 'guideSettings'),
   ], () => showView('matches'));
 }
 

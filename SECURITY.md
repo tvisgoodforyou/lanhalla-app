@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Please do not open a public issue for a security problem. Use **Security > Report a vulnerability** on GitHub. That button is available once the repository is public and private reporting is switched on.
+Please do not open a public issue for a security problem. Use **Security > Report a vulnerability** on GitHub.
 
 ## What is protected
 
@@ -52,6 +52,7 @@ Please do not open a public issue for a security problem. Use **Security > Repor
 - **Blocking and reporting:** two players cannot message each other once one of them blocks the other. The management page shows only messages that a player has reported, never other chats.
 - **Buddies:** someone becomes a buddy only after saying yes, and only the two of them see it in the app. Blocking someone ends it, and new requests from that player stay out of sight.
 - **Random wheel:** the server draws, not the phone, and only the organiser can delete a result. Players see only the name they drew themselves in a secret draw, and the management page shows none.
+- **Game servers:** Lanhalla only shows what an admin typed and never connects to a server. Logged-in players see the address and, after a tap, the password. A server of a tournament goes only to the players in it. None of it is sent to the big screen, OBS or Discord. The password to join is stored as it was typed, also in a backup, so never enter the admin password of a server.
 - **Food orders:** players can only change their own choices. Everyone at the LAN party can see who ordered what. Only the person who started an order, or the organiser, can close or delete it.
 - **Costs:** Lanhalla only keeps count. It moves no money and asks for no account numbers. A player sees only the costs, debts and payments they are part of; the organiser sees all. A player can only add costs they paid themselves, and only the payer or the organiser can change them. Only the person who gets the money, or the organiser, can tick off a debt, never the person who has to pay.
 - **LAN Bingo:** players can only tick tasks on their own card, and name someone else who saw it. Only they, that person or an admin can take a tick away. Everyone at the LAN party can see the standing, and only the witness and the admins see which task it was.

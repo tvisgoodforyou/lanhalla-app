@@ -1,6 +1,6 @@
 # Lanhalla
 
-Everything for your LAN party in one program: matches, tournaments, a live ladder, a chat, a photo album, a big screen and much more. It runs on one PC of the organiser, with Windows or Linux. Every organisation runs its own, with its own name, logo and colours. Free for everyone, for noncommercial use.
+Everything for your LAN party in one program: matches, tournaments, a live ladder, a chat, a photo album, a big screen and much more. It runs on one PC of the organiser, with Windows or Linux, or on a Raspberry Pi. Every organisation runs its own, with its own name, logo and colours. Free for everyone, for noncommercial use.
 
 **[See Lanhalla in pictures](docs/in-pictures/README.md)** ([Nederlands](docs/in-pictures/nl/README.md)): every screen, who can do what, and what you need for it.
 
@@ -21,6 +21,8 @@ Everything for your LAN party in one program: matches, tournaments, a live ladde
 | **For everyone** | Dutch, English, French, German and Spanish. Three styles, ten colour combinations and a night mode. A guided tour for players and organisers. |
 
 What you do not use, you can turn off: it then disappears from every menu.
+
+New since the version after 1.1.0: game servers, a temporary address to join from home, starting all over, and the downloads for Linux and Raspberry Pi. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Good to know
 

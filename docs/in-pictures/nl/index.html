@@ -58,7 +58,7 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 </style></head><body>
 <header>
 <h1>Lanhalla in beeld</h1>
-<p>Eén programma op de pc van de organisator, met Windows of Linux. Iedereen doet mee via de browser, op vier soorten schermen. Spelers installeren niets.</p>
+<p>Eén programma op de pc van de organisator, met Windows of Linux, of op een Raspberry Pi. Iedereen doet mee via de browser, op vier soorten schermen. Spelers installeren niets.</p>
 <div class="shelf">
 <a href="#speler"><div class="phone"><img src="img/hero-phone.webp" width="500" height="1013" alt="Het scherm Nu op een gsm, met de match die bezig is"></div><b>Speler</b><span>Op gsm of pc, met een eigen code.</span><i></i></a>
 <a href="#organisator"><div class="lap"><img src="img/a-matches.webp" width="1200" height="750" alt="Het beheer met matchen, mededeling en ladder"></div><b>Organisator</b><span>Het beheer, op de pc waar Lanhalla draait.</span><i></i></a>
@@ -90,19 +90,19 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 
 <section id="wie"><h2>Wie mag wat</h2><p>Gevoelige zaken blijven bij één persoon: de hoofdorganisator, op de pc met het wachtwoord.</p>
 <div class="three role"><div><h3>Speler</h3><ul><li>Eigen match starten, winnaar doorgeven en de uitslag bevestigen</li><li>Chatten, buddies vragen, foto’s en memes posten</li><li>Bestellingen en kosten starten</li><li>Aan het wiel draaien, stemmen, bingo spelen</li><li>Eigen account verwijderen</li></ul></div>
-<div><h3>Andere admin</h3><p class="sub">Logt in met een eigen code.</p><ul><li>Matchen, uitslagen en toernooien</li><li>Spelers toevoegen en inschrijvingen goedkeuren</li><li>Mededelingen, streams, OBS en groot scherm</li><li>Album en gemelde berichten nakijken</li><li>Stijl, games en onderdelen aanpassen</li></ul></div>
+<div><h3>Andere admin</h3><p class="sub">Logt in met een eigen code.</p><ul><li>Matchen, uitslagen en toernooien</li><li>Spelers toevoegen en inschrijvingen goedkeuren</li><li>Mededelingen, gameservers, streams, OBS en groot scherm</li><li>Album en gemelde berichten nakijken</li><li>Stijl, games en onderdelen aanpassen</li></ul></div>
 <div><h3>Hoofdorganisator</h3><p class="sub">Alles van een admin, plus enkel hier:</p><ul><li>Nieuwe editie starten, een editie of alles wissen, of helemaal opnieuw beginnen</li><li>Back-ups maken en terugzetten</li><li>Spelers verwijderen en codes vernieuwen</li><li>Andere admins toevoegen</li><li>Van thuis uit, Google- en Discord-login</li><li>Discord-berichten, lampen, spelbeeld en streamsleutels</li><li>Lanhalla afsluiten</li></ul></div></div></section>
 
 <section id="nodig" class="soft"><h2>Wat heb je nodig</h2><p>De basis werkt meteen. De extra’s staan uit tot je ze zelf instelt.</p>
-<div class="cards four need" style="margin-bottom:0"><div><h3>Enkel je pc en wifi</h3><ul><li>Matchen, ladder en toernooien</li><li>Chat, buddies en status</li><li>Album, eten, kosten en wiel</li><li>Bingo, Awards en Hall of Fame</li><li>Groot scherm, en OBS op je netwerk</li><li>Spelbeeld van spelers op Windows</li></ul></div>
+<div class="cards four need" style="margin-bottom:0"><div><h3>Enkel je pc en wifi</h3><ul><li>Matchen, ladder, toernooien en gameservers</li><li>Chat, buddies en status</li><li>Album, eten, kosten en wiel</li><li>Bingo, Awards en Hall of Fame</li><li>Groot scherm, en OBS op je netwerk</li><li>Spelbeeld van spelers op Windows</li></ul></div>
 <div><h3>Plus internet</h3><ul><li>Streams van YouTube en Twitch bekijken, of zelf uitzenden</li><li>Plaats zoeken op de kaart</li><li>Uitslagen in een Discord-kanaal, via een webhook</li><li>Inschrijven via een online formulier</li></ul></div>
-<div><h3>Plus een eigen webadres</h3><p>Via een gratis Cloudflare Tunnel.</p><ul><li>Van thuis uit inschrijven en meedoen</li><li>Meldingen op een vergrendelde gsm</li><li>Spraakberichten opnemen</li><li>Inloggen met Google of Discord</li><li>Beheren vanaf een ander toestel</li></ul></div>
+<div><h3>Van thuis uit meedoen</h3><p>Een tijdelijk adres via Cloudflare, met één knop en zonder account:</p><ul><li>Van thuis uit meedoen en inschrijven</li><li>Spraakberichten opnemen</li><li>Beheren vanaf een ander toestel</li></ul><p style="margin-top:12px">Met je eigen domein en een gratis Cloudflare Tunnel blijft het adres hetzelfde. Dan ook:</p><ul><li>Meldingen op een vergrendelde gsm</li><li>Inloggen met Google of Discord</li></ul></div>
 <div><h3>Plus slimme lampen</h3><ul><li>Philips Hue Bridge, ook met lampen van IKEA, Innr en andere Zigbee-merken</li><li>IKEA Dirigera, niet officieel ondersteund</li><li>Home Assistant, voor andere merken en Matter</li></ul><p>Google Home kan niet rechtstreeks. Lanhalla toont hoe je lampen uit Google Home toch meedoen.</p></div></div></section>
 
 <section id="stijl"><div class="styles"><div><h2>Stijl en taal</h2><p>De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eigen toestel.</p><ul><li>Drie stijlen: Zacht, Strak en Arena</li><li>Licht, nacht of automatisch</li><li>Tien kant-en-klare kleurcombinaties</li><li>Nederlands, Engels, Frans, Duits en Spaans</li><li>Een rondleiding, voor spelers en voor de organisator</li></ul></div>
 <div class="three"><figure><img src="img/st-soft.webp" width="460" height="932" alt="De ladder in de stijl Zacht"><figcaption>Zacht</figcaption></figure><figure><img src="img/st-clean.webp" width="460" height="932" alt="De ladder in de stijl Strak"><figcaption>Strak</figcaption></figure><figure><img src="img/st-arena.webp" width="460" height="932" alt="De ladder in de stijl Arena, in het rood en zwart"><figcaption>Arena, nacht</figcaption></figure></div></div></section>
 
-<footer><div><h3>Stand van versie 1.0.1, 28 december 2026</h3><p>De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.</p><p>Nog in het echt te testen: iPhone, de kaart, OBS, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.</p><p>Gratis voor niet-commercieel gebruik, onder de licentie PolyForm Noncommercial 1.0.0.</p><p><a href="../index.html" lang="en">English</a></p></div></footer>
+<footer><div><h3>Stand van 29 december 2026</h3><p>Vanaf de versie na 1.1.0: gameservers, een tijdelijk adres om van thuis uit mee te doen, helemaal opnieuw beginnen, en Lanhalla op Linux en een Raspberry Pi.</p><p>De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.</p><p>Nog in het echt te testen: iPhone, de kaart, OBS, Lanhalla op Linux en een Raspberry Pi, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.</p><p>Gratis voor niet-commercieel gebruik, onder de licentie PolyForm Noncommercial 1.0.0.</p><p><a href="../index.html" lang="en">English</a></p></div></footer>
 <script>{
 const $=i=>document.getElementById(i);
 const card=(w,h)=>([img,t,x])=>`<article><img src="img/${img}.webp" width="${w}" height="${h}" loading="lazy" alt="Scherm: ${t}"><div><h3>${t}</h3><p>${x}</p></div></article>`;
@@ -117,6 +117,7 @@ $('c2').innerHTML=[
 ['p-wheel','Random Wheel','Kies iemand, maak eerlijke teams of trek geheime lootjes.'],
 ['p-food','Eten en drinken','Samen bestellen op één lijst, per gerecht of per persoon, met een eindtijd.'],
 ['p-costs','Kosten','Wie betaalde wat, en wie moet wie nog iets. Betalen doe je buiten de app.'],
+['p-servers','Gameservers','Waar je speelt: het adres, het wachtwoord en extra info. Je ziet het ook bij je match.'],
 ['p-bingo','LAN Bingo','Een eigen kaart met grappige opdrachten. Iemand anders moet het gezien hebben.'],
 ['p-honours','Awards','Stemmen op het einde van het weekend, zoals MVP of Snackkampioen.'],
 ['p-shame','Wall of Shame','Grappige blunders en statistieken. Wie niet wil, zet zichzelf eraf.'],
@@ -130,15 +131,16 @@ $('c3').innerHTML=[
 ['a-signup','Vooraf inschrijven','Deel een link of QR-code, of laad een lijst in uit bijvoorbeeld Google Forms. Jij keurt goed. Is het vol, dan komt er een wachtlijst.'],
 ['a-signup-page','De inschrijfpagina','Invullen, wachten op goedkeuring, en dan zelf de eigen code ophalen. Na de lanparty wordt alles gewist.'],
 ['a-album','Album','Alles bekijken, downloaden, weghalen wat er niet hoort, en kiezen hoeveel plaats het mag innemen.'],
-['a-extras','Extra’s','Random Wheel, eten en drinken, kosten, LAN Bingo, Awards en Wall of Shame, elk met een eigen tabblad.'],
+['a-extras','Extra’s','Random Wheel, eten en drinken, kosten, gameservers, LAN Bingo, Awards en Wall of Shame, elk met een eigen tabblad.'],
+['a-servers','Gameservers','Vul in waar jullie spelen, voor een hele game of voor één toernooi. Spelers zien het bij hun match. Het komt nooit op het groot scherm, in OBS of in Discord.'],
 ['a-show','Stream en scherm','Streams van YouTube en Twitch toevoegen en kiezen wat op het groot scherm komt. Ook de links voor OBS en het groot scherm.'],
 ['a-cast','Spelbeeld van spelers','Toon het spel van één speler, of van twee naast elkaar. Lanhalla wisselt vanzelf, of je zet iemand vast. Je uitzending gaat naar Twitch en YouTube tegelijk.'],
 ['a-share','Mijn spelbeeld, op de pc van de speler','Een klein programma zonder installatie: openen, spel kiezen, starten. De speler ziet altijd dat het live is, en stopt wanneer die wil.']].map(A).join('');
 $('c4').innerHTML=[
 ['set-Lanparty','Lanparty','Naam, logo, kleuren, datum en plaats. Edities, games, en onderdelen aan- of uitzetten.'],
-['set-Toegang','Toegang','Andere admins, van thuis uit meedoen, en inloggen met Google of Discord.'],
+['set-Toegang','Toegang','Andere admins, van thuis uit meedoen met één knop of een eigen domein, en inloggen met Google of Discord.'],
 ['set-Koppelingen','Koppelingen','Berichten in Discord, en een lichtshow met je eigen lampen.'],
-['set-Algemeen','Algemeen','Taal en stijl, back-ups (elk half uur vanzelf, ook naar een USB-stick), rondleiding en afsluiten.']].map(G).join('');
+['set-Algemeen','Algemeen','Taal en stijl, back-ups (elk half uur vanzelf, ook naar een USB-stick), rondleiding, afsluiten en helemaal opnieuw beginnen.']].map(G).join('');
 $('c5').innerHTML=[
 ['s-1','Ladder en matchen','Wat nu bezig is, wat straks komt en wat net gebeurde. Onderaan mededelingen en open bestellingen.'],
 ['s-2','Toernooien','Wisselt vanzelf af met de ladder: eerst de groepen, dan het schema en de winnaar.'],

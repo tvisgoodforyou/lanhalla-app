@@ -2,7 +2,7 @@
 
 [English](../README.md)
 
-Eén programma op de pc van de organisator, met Windows of Linux. Iedereen doet mee via de browser, op vier soorten schermen. Spelers installeren niets.
+Eén programma op de pc van de organisator, met Windows of Linux, of op een Raspberry Pi. Iedereen doet mee via de browser, op vier soorten schermen. Spelers installeren niets.
 
 Wil je dit als mooie pagina? Download het project en open `docs/in-pictures/nl/index.html`, of open de map `in-pictures\nl` in de download van Lanhalla.
 
@@ -29,13 +29,14 @@ Vijf knoppen onderaan. Wat je het vaakst nodig hebt staat vooraan, de rest zit a
 </tr></table>
 
 <table><tr>
+<td width="25%" valign="top"><img src="img/p-servers.webp" width="200" alt="Scherm: Gameservers"><br><b>Gameservers</b><br>Waar je speelt: het adres, het wachtwoord en extra info. Je ziet het ook bij je match.</td>
 <td width="25%" valign="top"><img src="img/p-bingo.webp" width="200" alt="Scherm: LAN Bingo"><br><b>LAN Bingo</b><br>Een eigen kaart met grappige opdrachten. Iemand anders moet het gezien hebben.</td>
 <td width="25%" valign="top"><img src="img/p-honours.webp" width="200" alt="Scherm: Awards"><br><b>Awards</b><br>Stemmen op het einde van het weekend, zoals MVP of Snackkampioen.</td>
 <td width="25%" valign="top"><img src="img/p-shame.webp" width="200" alt="Scherm: Wall of Shame"><br><b>Wall of Shame</b><br>Grappige blunders en statistieken. Wie niet wil, zet zichzelf eraf.</td>
-<td width="25%" valign="top"><img src="img/p-fame.webp" width="200" alt="Scherm: Hall of Fame"><br><b>Hall of Fame</b><br>Kampioenen, scores en foto’s van alle edities samen.</td>
 </tr></table>
 
 <table><tr>
+<td width="25%" valign="top"><img src="img/p-fame.webp" width="200" alt="Scherm: Hall of Fame"><br><b>Hall of Fame</b><br>Kampioenen, scores en foto’s van alle edities samen.</td>
 <td width="25%" valign="top"><img src="img/p-profile.webp" width="200" alt="Scherm: Profiel"><br><b>Profiel</b><br>Foto, clan tag, status, je punten en edities, taal, stijl en meldingen.</td>
 <td width="25%" valign="top"><b>Verborgen</b><br>Er zitten ook geheime achievements in. Die ontdek je zelf.</td>
 </tr></table>
@@ -65,12 +66,16 @@ Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, eten en drinken, kosten, LAN Bingo, Awards en Wall of Shame, elk met een eigen tabblad.</td>
-<td width="50%" valign="top"><img src="img/a-show.webp" width="420" alt="Scherm: Stream en scherm"><br><b>Stream en scherm</b><br>Streams van YouTube en Twitch toevoegen en kiezen wat op het groot scherm komt. Ook de links voor OBS en het groot scherm.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, eten en drinken, kosten, gameservers, LAN Bingo, Awards en Wall of Shame, elk met een eigen tabblad.</td>
+<td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Scherm: Gameservers"><br><b>Gameservers</b><br>Vul in waar jullie spelen, voor een hele game of voor één toernooi. Spelers zien het bij hun match. Het komt nooit op het groot scherm, in OBS of in Discord.</td>
 </tr></table>
 
 <table><tr>
+<td width="50%" valign="top"><img src="img/a-show.webp" width="420" alt="Scherm: Stream en scherm"><br><b>Stream en scherm</b><br>Streams van YouTube en Twitch toevoegen en kiezen wat op het groot scherm komt. Ook de links voor OBS en het groot scherm.</td>
 <td width="50%" valign="top"><img src="img/a-cast.webp" width="420" alt="Scherm: Spelbeeld van spelers"><br><b>Spelbeeld van spelers</b><br>Toon het spel van één speler, of van twee naast elkaar. Lanhalla wisselt vanzelf, of je zet iemand vast. Je uitzending gaat naar Twitch en YouTube tegelijk.</td>
+</tr></table>
+
+<table><tr>
 <td width="50%" valign="top"><img src="img/a-share.webp" width="420" alt="Scherm: Mijn spelbeeld, op de pc van de speler"><br><b>Mijn spelbeeld, op de pc van de speler</b><br>Een klein programma zonder installatie: openen, spel kiezen, starten. De speler ziet altijd dat het live is, en stopt wanneer die wil.</td>
 </tr></table>
 
@@ -78,12 +83,12 @@ Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit 
 
 <table><tr>
 <td width="50%" valign="top"><img src="img/set-Lanparty.webp" width="420" alt="Scherm: Lanparty"><br><b>Lanparty</b><br>Naam, logo, kleuren, datum en plaats. Edities, games, en onderdelen aan- of uitzetten.</td>
-<td width="50%" valign="top"><img src="img/set-Toegang.webp" width="420" alt="Scherm: Toegang"><br><b>Toegang</b><br>Andere admins, van thuis uit meedoen, en inloggen met Google of Discord.</td>
+<td width="50%" valign="top"><img src="img/set-Toegang.webp" width="420" alt="Scherm: Toegang"><br><b>Toegang</b><br>Andere admins, van thuis uit meedoen met één knop of een eigen domein, en inloggen met Google of Discord.</td>
 </tr></table>
 
 <table><tr>
 <td width="50%" valign="top"><img src="img/set-Koppelingen.webp" width="420" alt="Scherm: Koppelingen"><br><b>Koppelingen</b><br>Berichten in Discord, en een lichtshow met je eigen lampen.</td>
-<td width="50%" valign="top"><img src="img/set-Algemeen.webp" width="420" alt="Scherm: Algemeen"><br><b>Algemeen</b><br>Taal en stijl, back-ups (elk half uur vanzelf, ook naar een USB-stick), rondleiding en afsluiten.</td>
+<td width="50%" valign="top"><img src="img/set-Algemeen.webp" width="420" alt="Scherm: Algemeen"><br><b>Algemeen</b><br>Taal en stijl, back-ups (elk half uur vanzelf, ook naar een USB-stick), rondleiding, afsluiten en helemaal opnieuw beginnen.</td>
 </tr></table>
 
 ## Groot scherm
@@ -158,7 +163,7 @@ Logt in met een eigen code.
 
 - Matchen, uitslagen en toernooien
 - Spelers toevoegen en inschrijvingen goedkeuren
-- Mededelingen, streams, OBS en groot scherm
+- Mededelingen, gameservers, streams, OBS en groot scherm
 - Album en gemelde berichten nakijken
 - Stijl, games en onderdelen aanpassen
 
@@ -180,7 +185,7 @@ De basis werkt meteen. De extra’s staan uit tot je ze zelf instelt.
 
 ### Enkel je pc en wifi
 
-- Matchen, ladder en toernooien
+- Matchen, ladder, toernooien en gameservers
 - Chat, buddies en status
 - Album, eten, kosten en wiel
 - Bingo, Awards en Hall of Fame
@@ -194,15 +199,18 @@ De basis werkt meteen. De extra’s staan uit tot je ze zelf instelt.
 - Uitslagen in een Discord-kanaal, via een webhook
 - Inschrijven via een online formulier
 
-### Plus een eigen webadres
+### Van thuis uit meedoen
 
-Via een gratis Cloudflare Tunnel.
+Een tijdelijk adres via Cloudflare, met één knop en zonder account:
 
-- Van thuis uit inschrijven en meedoen
-- Meldingen op een vergrendelde gsm
+- Van thuis uit meedoen en inschrijven
 - Spraakberichten opnemen
-- Inloggen met Google of Discord
 - Beheren vanaf een ander toestel
+
+Met je eigen domein en een gratis Cloudflare Tunnel blijft het adres hetzelfde. Dan ook:
+
+- Meldingen op een vergrendelde gsm
+- Inloggen met Google of Discord
 
 ### Plus slimme lampen
 
@@ -228,10 +236,12 @@ De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eig
 <td width="33%" valign="top"><img src="img/st-arena.webp" width="200" alt="De ladder in de stijl Arena, in het rood en zwart"><br><b>Arena, nacht</b></td>
 </tr></table>
 
-## Stand van versie 1.0.1, 28 december 2026
+## Stand van 29 december 2026
+
+Vanaf de versie na 1.1.0: gameservers, een tijdelijk adres om van thuis uit mee te doen, helemaal opnieuw beginnen, en Lanhalla op Linux en een Raspberry Pi.
 
 De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.
 
-Nog in het echt te testen: iPhone, de kaart, OBS, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.
+Nog in het echt te testen: iPhone, de kaart, OBS, Lanhalla op Linux en een Raspberry Pi, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.
 
 Gratis voor niet-commercieel gebruik, onder de licentie PolyForm Noncommercial 1.0.0.

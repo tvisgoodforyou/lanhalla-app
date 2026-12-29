@@ -2,7 +2,7 @@
 
 [Nederlands](nl/README.md)
 
-One program on the organiser’s PC, with Windows or Linux. Everyone joins through the browser, on four kinds of screens. Players do not have to install anything.
+One program on the organiser’s PC, with Windows or Linux, or on a Raspberry Pi. Everyone joins through the browser, on four kinds of screens. Players do not have to install anything.
 
 Would you rather have this as a page? Download the project and open `docs/in-pictures/index.html`, or open the folder `in-pictures` in the download of Lanhalla.
 
@@ -29,13 +29,14 @@ Five buttons at the bottom. What you need most comes first, the rest is behind M
 </tr></table>
 
 <table><tr>
+<td width="25%" valign="top"><img src="img/p-servers.webp" width="200" alt="Screen: Game servers"><br><b>Game servers</b><br>Where you play: the address, the password and extra info. You also see it with your match.</td>
 <td width="25%" valign="top"><img src="img/p-bingo.webp" width="200" alt="Screen: LAN Bingo"><br><b>LAN Bingo</b><br>Your own card with funny tasks. Someone else must have seen it.</td>
 <td width="25%" valign="top"><img src="img/p-honours.webp" width="200" alt="Screen: Awards"><br><b>Awards</b><br>A vote at the end of the weekend, such as MVP or Snack champion.</td>
 <td width="25%" valign="top"><img src="img/p-shame.webp" width="200" alt="Screen: Wall of Shame"><br><b>Wall of Shame</b><br>Funny blunders and statistics. Anyone can take themselves off it.</td>
-<td width="25%" valign="top"><img src="img/p-fame.webp" width="200" alt="Screen: Hall of Fame"><br><b>Hall of Fame</b><br>Champions, scores and photos of all editions together.</td>
 </tr></table>
 
 <table><tr>
+<td width="25%" valign="top"><img src="img/p-fame.webp" width="200" alt="Screen: Hall of Fame"><br><b>Hall of Fame</b><br>Champions, scores and photos of all editions together.</td>
 <td width="25%" valign="top"><img src="img/p-profile.webp" width="200" alt="Screen: Profile"><br><b>Profile</b><br>Photo, clan tag, status, your points and editions, language, style and notifications.</td>
 <td width="25%" valign="top"><b>Hidden</b><br>There are secret achievements too. You find those out yourself.</td>
 </tr></table>
@@ -65,12 +66,16 @@ You set up a new LAN party in four steps. After that you manage everything from 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, food and drinks, costs, LAN Bingo, Awards and Wall of Shame, each with its own tab.</td>
-<td width="50%" valign="top"><img src="img/a-show.webp" width="420" alt="Screen: Stream and screen"><br><b>Stream and screen</b><br>Add streams from YouTube and Twitch and choose what goes on the big screen. Also the links for OBS and the big screen.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, food and drinks, costs, game servers, LAN Bingo, Awards and Wall of Shame, each with its own tab.</td>
+<td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Screen: Game servers"><br><b>Game servers</b><br>Fill in where you play, for a whole game or for one tournament. Players see it with their match. It is never on the big screen, in OBS or in Discord.</td>
 </tr></table>
 
 <table><tr>
+<td width="50%" valign="top"><img src="img/a-show.webp" width="420" alt="Screen: Stream and screen"><br><b>Stream and screen</b><br>Add streams from YouTube and Twitch and choose what goes on the big screen. Also the links for OBS and the big screen.</td>
 <td width="50%" valign="top"><img src="img/a-cast.webp" width="420" alt="Screen: Game view of players"><br><b>Game view of players</b><br>Show the game of one player, or of two next to each other. Lanhalla switches by itself, or you keep someone on screen. Your broadcast goes to Twitch and YouTube at once.</td>
+</tr></table>
+
+<table><tr>
 <td width="50%" valign="top"><img src="img/a-share.webp" width="420" alt="Screen: My game view, on the player’s PC"><br><b>My game view, on the player’s PC</b><br>A small program without installation: open it, choose the game, start. Players always see that it is live, and stop whenever they want.</td>
 </tr></table>
 
@@ -78,12 +83,12 @@ You set up a new LAN party in four steps. After that you manage everything from 
 
 <table><tr>
 <td width="50%" valign="top"><img src="img/set-lan.webp" width="420" alt="Screen: LAN party"><br><b>LAN party</b><br>Name, logo, colours, date and place. Editions, games, and turning parts on or off.</td>
-<td width="50%" valign="top"><img src="img/set-access.webp" width="420" alt="Screen: Access"><br><b>Access</b><br>Other admins, joining from home, and logging in with Google or Discord.</td>
+<td width="50%" valign="top"><img src="img/set-access.webp" width="420" alt="Screen: Access"><br><b>Access</b><br>Other admins, joining from home with one button or your own domain, and logging in with Google or Discord.</td>
 </tr></table>
 
 <table><tr>
 <td width="50%" valign="top"><img src="img/set-links.webp" width="420" alt="Screen: Connections"><br><b>Connections</b><br>Messages in Discord, and a light show with your own lamps.</td>
-<td width="50%" valign="top"><img src="img/set-general.webp" width="420" alt="Screen: General"><br><b>General</b><br>Language and style, backups (every half hour by themselves, also to a USB stick), the tour and stopping Lanhalla.</td>
+<td width="50%" valign="top"><img src="img/set-general.webp" width="420" alt="Screen: General"><br><b>General</b><br>Language and style, backups (every half hour by themselves, also to a USB stick), the tour, stopping Lanhalla and starting all over.</td>
 </tr></table>
 
 ## Big screen
@@ -158,7 +163,7 @@ Logs in with a personal code.
 
 - Matches, results and tournaments
 - Add players and approve sign-ups
-- Announcements, streams, OBS and big screen
+- Announcements, game servers, streams, OBS and big screen
 - Check the album and reported messages
 - Change style, games and parts
 
@@ -180,7 +185,7 @@ The basics work right away. The extras are off until you set them up.
 
 ### Only your PC and Wi-Fi
 
-- Matches, ladder and tournaments
+- Matches, ladder, tournaments and game servers
 - Chat, buddies and status
 - Album, food, costs and wheel
 - Bingo, Awards and Hall of Fame
@@ -194,15 +199,18 @@ The basics work right away. The extras are off until you set them up.
 - Results in a Discord channel, through a webhook
 - Signing up through an online form
 
-### Plus your own web address
+### Joining from home
 
-Through a free Cloudflare Tunnel.
+A temporary address through Cloudflare, with one button and no account:
 
-- Sign up and join from home
-- Notifications on a locked phone
+- Join and sign up from home
 - Record voice messages
-- Log in with Google or Discord
 - Manage from another device
+
+With your own domain and a free Cloudflare Tunnel, the address stays the same. Then also:
+
+- Notifications on a locked phone
+- Log in with Google or Discord
 
 ### Plus smart lamps
 
@@ -228,10 +236,12 @@ The organisation chooses the logo and colours. After that every player can chang
 <td width="33%" valign="top"><img src="img/st-arena.webp" width="200" alt="The ladder in the Arena style, in red and black"><br><b>Arena, night</b></td>
 </tr></table>
 
-## As of version 1.0.1, 28 December 2026
+## As of 29 December 2026
+
+Since the version after 1.1.0: game servers, a temporary address to join from home, starting all over, and Lanhalla on Linux and a Raspberry Pi.
 
 The screens come from the real app, with made-up players and data. The games are drawings.
 
-Still to be tested for real: iPhone, the map, OBS, joining from home, logging in with Google or Discord, notifications, Discord messages, lamps, real live streams and the game view with real games. Logging in with Apple is not included.
+Still to be tested for real: iPhone, the map, OBS, Lanhalla on Linux and a Raspberry Pi, joining from home, logging in with Google or Discord, notifications, Discord messages, lamps, real live streams and the game view with real games. Logging in with Apple is not included.
 
 Free for noncommercial use, under the PolyForm Noncommercial 1.0.0 licence.
