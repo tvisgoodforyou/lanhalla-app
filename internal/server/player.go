@@ -222,6 +222,11 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 	}
+	if e != nil && !o.off("music") {
+		if out["song"], err = a.store.songNow(e.ID); err != nil {
+			return err
+		}
+	}
 	if e != nil && !o.off("bingo") {
 		if out["bingo"], err = a.store.screenBingo(e.ID); err != nil {
 			return err
@@ -246,7 +251,7 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 }
 
 // deletePlayer erases the name, the clan tag, the photo, the status, the code,
-// the sessions, the chat messages, the album items, the food orders, the bingo card,
+// the sessions, the chat messages, the album items, the food orders, the song requests, the bingo card,
 // the guesses, the sign-up and the achievements. Finished matches stay, without the name, so that the
 // scores of others remain right. So do costs and repayments, because others
 // still count on that money.
@@ -280,6 +285,9 @@ func (s *Store) deletePlayer(id int64) error {
 			}
 		}
 		if err := deleteToolsOf(tx, id); err != nil {
+			return err
+		}
+		if err := deleteMusicOf(tx, id); err != nil {
 			return err
 		}
 		if err := deleteAwardsOf(tx, id); err != nil {

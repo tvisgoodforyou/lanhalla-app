@@ -1,6 +1,7 @@
 import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, icon, live, loadTexts, logo, mount, playerName, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
 import { awardName, winnerNames } from './awards.js';
 import { startSlides } from './dias.js';
+import { songName } from './muziek.js';
 import { createGameView } from './spelbeeld.js';
 import { showWall } from './streams.js';
 import { nextGameCover, nextGameLine } from './volgende.js';
@@ -99,7 +100,7 @@ function render() {
   const playing = matches.filter((m) => m.status === 'live' || m.status === 'reported').slice(0, 2);
   const next = matches.filter((m) => m.status === 'planned').slice(0, 3);
   const last = matches.filter((m) => m.status === 'done').sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1)).slice(0, 3);
-  const bottom = online ? [edition.announcement, nextGameLine(data.nextgame), ...data.food.slice(0, 2).map((f) => t('foodNow', { x: f.title }) + (f.endsAt ? `. ${t('foodUntil', { x: clock(f.endsAt) })}` : ''))].filter(Boolean) : [t('offline')];
+  const bottom = online ? [edition.announcement, nextGameLine(data.nextgame), data.song && t('musicNow', { x: songName(data.song) }), ...data.food.slice(0, 2).map((f) => t('foodNow', { x: f.title }) + (f.endsAt ? `. ${t('foodUntil', { x: clock(f.endsAt) })}` : ''))].filter(Boolean) : [t('offline')];
   mount(app, h('div', { class: 'screen' },
     h('div', { class: 'halves' },
       h('section', { class: 'left' },
