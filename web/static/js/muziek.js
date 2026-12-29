@@ -1,6 +1,6 @@
 // Asking for music: players ask for songs and vote, and the organiser plays them
 // in their own music app. Lanhalla plays nothing and opens no link by itself.
-import { api, ask, errorText, h, icon, mount, playerName, t } from './common.js';
+import { api, ask, dialog, errorText, h, icon, mount, playerName, t } from './common.js';
 
 export const songName = (s) => (s.artist ? `${s.artist} – ${s.title}` : s.title);
 
@@ -14,7 +14,8 @@ export function createMusic(url) {
   const news = h('p', { class: 'notice', role: 'status', hidden: true });
   const list = h('div', { class: 'stack gap' });
   const start = h('div', {});
-  const el = h('div', { class: 'tools' }, problems, news, start, list);
+  const jam = h('div', {});
+  const el = h('div', { class: 'tools' }, problems, news, jam, start, list);
   let data = null;
   let busy = false;
 
@@ -80,6 +81,38 @@ export function createMusic(url) {
     h('div', { class: 'row' }, h('button', { class: 'btn primary', 'data-k': 'm-send' }, t('musicSend')), h('button', { class: 'btn', type: 'button', onclick: () => drawStart(false) }, t('cancel')))));
   }
 
+  // drawJam shows the shared queue of Spotify: a button for players, and the
+  // steps for the organiser.
+  function drawJam() {
+    const go = data.jam && h('a', { class: 'btn primary' + (organiser ? '' : ' big wide-btn'), 'data-k': 'm-jam', href: data.jam, target: '_blank', rel: 'noopener noreferrer' }, t('jamOpen'));
+    jam.hidden = !organiser && !go;
+    if (jam.hidden) return jam.replaceChildren();
+    return mount(jam, h('section', { class: 'card stack' }, h('h2', {}, 'Spotify Jam'),
+      h('div', { class: 'sub' }, t(!organiser ? 'jamHint' : go ? 'jamOn' : 'jamOff')),
+      organiser && !go ? h('button', { class: 'btn primary', 'data-k': 'm-jamset', onclick: setJam }, t('jamSet')) : h('div', { class: organiser ? 'row' : undefined }, go,
+        organiser && h('button', { class: 'btn', 'data-k': 'm-jamend', onclick: () => send(() => api('PUT', `${url}/jam`, { link: '' })) }, t('jamEnd')))));
+  }
+
+  function setJam() {
+    const link = h('input', { id: 'm-jamlink', maxlength: '600', required: true, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
+    const problem = h('p', { class: 'tool-error', role: 'alert' });
+    const d = dialog(t('jamSet'), h('form', { class: 'stack gap', onsubmit: async (e) => {
+      e.preventDefault();
+      problem.textContent = '';
+      try {
+        await api('PUT', `${url}/jam`, { link: link.value });
+      } catch (err) {
+        problem.textContent = errorText(err);
+        return;
+      }
+      d.close();
+      refresh();
+    } }, h('h2', {}, t('jamSet')), h('ol', { class: 'jam-steps' }, ['jamStep1', 'jamStep2', 'jamStep3'].map((x) => h('li', {}, t(x)))),
+    h('div', { class: 'stack field' }, h('label', { for: link.id }, t('jamLink')), link), problem,
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', 'data-k': 'm-jamsave' }, t('save')), h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, t('cancel')))));
+    link.focus();
+  }
+
   // links open the song in the music app of the organiser, or look for it there.
   function links(s) {
     const go = (key, x, href) => h('a', { class: 'btn small-btn', 'data-k': `m-${x}${s.id}`, href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${t(key, { x })}: ${songName(s)}` }, t(key, { x }));
@@ -107,6 +140,7 @@ export function createMusic(url) {
   }
 
   function drawList() {
+    drawJam();
     const [now, wait, done] = ['now', 'wait', 'done'].map((x) => data.songs.filter((s) => s.state === x));
     const part = (key, songs) => songs.length > 0 && h('section', { class: 'card stack' }, h('h2', {}, t(key)), h('ul', { class: 'plain-list' }, songs.map(row)));
     mount(list, organiser && h('div', { class: 'card stack' }, h('div', { class: 'sub' }, t('musicHow')), h('div', { class: 'notice' }, t('musicCast'))),

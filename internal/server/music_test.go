@@ -167,3 +167,52 @@ func TestSongLinkOnlyForOrganiser(t *testing.T) {
 		t.Errorf("got %v", r)
 	}
 }
+
+func TestJam(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://spotify.link/AbC123":                       "https://spotify.link/AbC123",
+		"Kom erbij! http://Spotify.link/AbC?x=1 tot straks": "https://spotify.link/AbC?x=1",
+		"open.spotify.com/socialsession/9xY?pi=a#x":         "https://open.spotify.com/socialsession/9xY?pi=a",
+	} {
+		if got, err := cleanJamLink(in); got != want || err != nil {
+			t.Errorf("%q: got %q, %v", in, got, err)
+		}
+	}
+	for _, in := range []string{"x", "https://spotify.link/", "https://spotify.link.example.com/a", "https://spotify.link@example.com/a", "https://example.com/spotify.link",
+		"javascript://spotify.link/%0aalert(1)", "https://open.spotify.com/track/1", "https://open.spotify.com/intl-nl/playlist/1", "https://spotify.link/" + strings.Repeat("x", maxSongLength)} {
+		if got, err := cleanJamLink(in); err == nil {
+			t.Errorf("%q was accepted as %q", in, got)
+		}
+	}
+
+	h, admin, _, codes := party(t)
+	noor := login(t, h, codes[0])
+	tv := at(t, h, lanAddr, lanHost)
+	tv.header = http.Header{"Authorization": {"Bearer " + admin.call(200, "GET", "/api/admin/state", nil)["screenToken"].(string)}}
+	jam := func() (any, any) {
+		return noor.call(200, "GET", "/api/music", nil)["jam"], tv.call(200, "GET", "/api/screen", nil)["jam"]
+	}
+	if a, b := jam(); a != "" || b != nil {
+		t.Errorf("got %v and %v", a, b)
+	}
+	link := m{"link": "https://spotify.link/AbC123"}
+	noor.call(403, "PUT", "/api/admin/music/jam", link)
+	admin.call(400, "PUT", "/api/admin/music/jam", m{"link": "https://example.com/"})
+	admin.call(200, "PUT", "/api/admin/music/jam", link)
+	if a, b := jam(); a != "https://spotify.link/AbC123" || b.(m)["path"] == "" {
+		t.Errorf("got %v and %v", a, b)
+	}
+	// The login page tells nobody.
+	if s := fmt.Sprint(at(t, h, lanAddr, lanHost).call(200, "GET", "/api/public", nil)); strings.Contains(s, "AbC123") {
+		t.Error("the login page shows the invitation")
+	}
+	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{"music"}})
+	if b := tv.call(200, "GET", "/api/screen", nil)["jam"]; b != nil {
+		t.Errorf("got %v", b)
+	}
+	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{}})
+	admin.call(200, "PUT", "/api/admin/music/jam", m{"link": ""})
+	if a, b := jam(); a != "" || b != nil {
+		t.Errorf("got %v and %v", a, b)
+	}
+}

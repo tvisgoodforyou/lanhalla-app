@@ -67,7 +67,17 @@ one point, in a ranking apart from the ladder. It is only for fun.
 
 Asking for music
 Players ask for songs and vote under More > Music. You see the list under
-Extras > Music in the management page, with the most votes at the top.
+Extras > Music in the management page.
+The easy way: a Spotify Jam. You need Spotify Premium.
+1. In Spotify, right-click a song or playlist, start a Jam, choose to invite
+   people and copy the link.
+2. In Lanhalla, click "Add a Jam" and paste the link. Once per Jam is enough.
+3. Players tap "Pick in Spotify" or scan the big screen. What they add goes
+   straight into your queue. At the LAN party free Spotify is enough for
+   them; from home they need Premium.
+4. Is the Jam over? Click "Take the Jam away".
+Everyone who sees the QR code can join, so do not broadcast it.
+Without Spotify: the list, with the most votes at the top.
 1. Click "Open in Spotify" or "Search on Spotify" (or another service) and
    play the song in your own music app. Lanhalla itself plays nothing.
 2. Click "Playing now". The song is then on the big screen.

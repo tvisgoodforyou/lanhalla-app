@@ -71,7 +71,17 @@ is een punt, in een ranglijst los van de ladder. Het is enkel voor het plezier.
 
 Muziek aanvragen
 Spelers vragen nummers aan en stemmen onder Meer > Muziek. Jij ziet de lijst
-in het beheer onder Extra's > Muziek, met de meeste stemmen bovenaan.
+in het beheer onder Extra's > Muziek.
+De makkelijke manier: een Spotify Jam. Jij hebt Spotify Premium nodig.
+1. Klik in Spotify met de rechtermuisknop op een nummer of afspeellijst,
+   start een Jam, kies om mensen uit te nodigen en kopieer de link.
+2. Klik in Lanhalla op "Jam toevoegen" en plak de link. Eén keer per Jam.
+3. Spelers tikken op "Kies in Spotify" of scannen het grote scherm. Wat ze
+   toevoegen, komt meteen in je wachtrij. Op de lanparty volstaat gratis
+   Spotify; van thuis uit hebben ze Premium nodig.
+4. Is de Jam gedaan? Klik op "Jam weghalen".
+Wie de QR-code ziet, kan meedoen. Zend hem dus niet uit.
+Zonder Spotify: de lijst, met de meeste stemmen bovenaan.
 1. Klik op "Open in Spotify" of "Zoek op Spotify" (of een andere dienst) en
    speel het nummer af in je eigen muziekapp. Lanhalla speelt zelf niets af.
 2. Klik op "Speelt nu". Het nummer staat dan op het grote scherm.

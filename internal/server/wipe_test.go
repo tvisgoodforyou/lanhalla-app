@@ -55,6 +55,7 @@ func fillParty(t *testing.T, s *Store, h http.Handler) (admin, noor *client, ids
 	tank.call(200, "POST", "/api/music", m{"title": "GEHEIMlied", "artist": "GEHEIMband", "link": ""})
 	startQuiz(admin, "GEHEIMvraag")
 	answerQuiz(tank, 200, 0)
+	admin.call(200, "PUT", "/api/admin/music/jam", m{"link": "https://spotify.link/GEHEIMjam"})
 	noor.call(200, "POST", "/api/shame", m{"about": ids[1], "text": "GEHEIMblunder"})
 	tank.call(200, "PUT", "/api/shame/1/laugh", m{"on": true})
 	tank.call(200, "PUT", "/api/shame/off", m{"on": true})
