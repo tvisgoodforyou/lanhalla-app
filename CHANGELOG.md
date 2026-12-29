@@ -2,6 +2,7 @@
 
 ## Next version
 
+- **Quiz**: questions on the big screen, answers on the phone, with a standing. Make your own questions or start with twenty ready-made ones. Phones get the right answer only once a question is closed. You can turn it off like every other part.
 - With Lanhalla open in six or more tabs of one browser, pictures such as the logo on *About Lanhalla* stayed away and a new tab did not open. A tab in the background now leaves room for the others.
 
 ## 1.2.0

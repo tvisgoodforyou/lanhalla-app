@@ -21,6 +21,7 @@ Try these yourself before you rely on them:
 - iPhone and iPad
 - OBS Studio
 - A phone that joins the version from the Microsoft Store
+- The quiz with real phones and a real TV
 - From home, through a real Cloudflare tunnel with your own domain
 - A phone at somebody's home on a temporary address. A program did log in through a real one, on GitHub. In December 2026 Cloudflare often took many minutes to publish a new address.
 - Logging in with Google or Discord

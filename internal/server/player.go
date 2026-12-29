@@ -151,6 +151,11 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 		return err
 	}
 	out["cast"] = a.castMe(r, p.ID)
+	if e != nil && !o.off("quiz") {
+		if out["quiz"], err = a.store.quizRuns(e.ID); err != nil {
+			return err
+		}
+	}
 	if out["album"], err = a.store.albumSummary(); err != nil {
 		return err
 	}
@@ -212,6 +217,11 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 	}
+	if e != nil && !o.off("quiz") {
+		if out["quiz"], err = a.store.screenQuiz(e.ID); err != nil {
+			return err
+		}
+	}
 	return writeJSON(w, http.StatusOK, out)
 }
 
@@ -227,7 +237,7 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 
 // deletePlayer erases the name, the clan tag, the photo, the status, the code,
 // the sessions, the chat messages, the album items, the food orders, the bingo card,
-// the sign-up and the achievements. Finished matches stay, without the name, so that the
+// the quiz answers, the sign-up and the achievements. Finished matches stay, without the name, so that the
 // scores of others remain right. So do costs and repayments, because others
 // still count on that money.
 // Matches that are not finished cannot be played any more and disappear, except
@@ -269,6 +279,9 @@ func (s *Store) deletePlayer(id int64) error {
 			return err
 		}
 		if err := deleteBingoOf(tx, id); err != nil {
+			return err
+		}
+		if err := deleteQuizOf(tx, id); err != nil {
 			return err
 		}
 		if err := deleteEggsOf(tx, id); err != nil {

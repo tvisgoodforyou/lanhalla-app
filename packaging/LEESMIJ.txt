@@ -48,6 +48,18 @@ Ga in het beheer naar Extra's > Gameservers, of klik bij een toernooi op
 De volgende editie neemt de servers van de games over. Lanhalla toont enkel
 wat jij invult: het start, controleert of bestuurt geen server.
 
+Quiz
+Ga in het beheer naar Extra's > Quiz.
+1. Typ eigen vragen met twee tot vier antwoorden en duid het juiste aan, of
+   voeg de kant-en-klare vragen toe.
+2. Klik op "Quiz starten" en open het grote scherm. Spelers kiezen Quiz op
+   hun gsm.
+3. Toon de vragen een voor een. Een vraag sluit als de tijd om is. Pas dan
+   ziet iedereen het juiste antwoord.
+4. Toon tussendoor de tussenstand, en klik op het einde op "Quiz afronden".
+In de lijst staan de juiste antwoorden, dus open die niet op een scherm dat
+iedereen ziet.
+
 Streams van YouTube en Twitch
 Ga in het beheer naar "Stream en scherm".
 1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op
