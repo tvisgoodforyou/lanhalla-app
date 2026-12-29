@@ -28,6 +28,7 @@ import { serverBox, serversFor, serversPage } from './servers.js';
 import { streamList } from './streams.js';
 import { createNextGame, nextGameCard } from './volgende.js';
 import { trialsCard, trialsPage } from './tijdritten.js';
+import { fullCard, fullChoice, fullOnTap } from './volledig.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
@@ -283,6 +284,7 @@ function nowView() {
     data.quiz && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('quizOn'))),
       h('button', { class: 'btn primary', 'data-k': 'quiz', onclick: () => openMore('quiz') }, t('quizJoin'))),
     m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
+    fullCard(render),
     data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
     data.costs?.owe > 0 && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('costYouOwe', { x: money(data.costs.owe, data.costs.currency) }))),
@@ -408,6 +410,7 @@ function profileView() {
     data.eggs && eggList(data.eggs),
     ssoLinks(data.sso, false, ssoRun),
     pushView(data.push, ui, act),
+    fullChoice(),
     h('label', { class: 'row spread' }, h('strong', {}, t('lang')), langSelect(getLang(), chooseLang)),
     h('div', { class: 'stack' }, h('strong', {}, t('style')), stylePicker(render)),
     h('div', { class: 'stack' }, h('strong', {}, t('brightness')), themePicker(render)),
@@ -433,6 +436,7 @@ addEventListener('hashchange', () => openFrom(location.hash));
 navigator.serviceWorker?.addEventListener('message', (e) => openFrom(String(e.data?.hash || '')));
 
 applyTheme();
+fullOnTap();
 await loadTexts();
 setLang(store('lang') || (navigator.language || '').slice(0, 2));
 // A QR code opens the page with the code behind a #. Browsers never send that

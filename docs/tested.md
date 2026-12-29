@@ -20,6 +20,7 @@ Try these yourself before you rely on them:
 - A real Raspberry Pi. The 64-bit program was used on an ARM server of GitHub, the 32-bit program on an imitated processor of the first Pi. What each model can handle is an estimate.
 - Staying awake. The automatic tests check that Windows and systemd got the request, and an imitation of the desktops of Linux too. No real PC was left alone until it would have gone to sleep.
 - iPhone and iPad
+- Full screen on a real phone, above all typing in the chat with the keyboard open
 - OBS Studio
 - A phone that joins the version from the Microsoft Store
 - The quiz with real phones and a real TV
