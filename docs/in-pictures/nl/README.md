@@ -238,7 +238,7 @@ De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eig
 
 ## Stand van 29 december 2026
 
-Vanaf de versie na 1.1.0: gameservers, een tijdelijk adres om van thuis uit mee te doen, helemaal opnieuw beginnen, en Lanhalla op Linux en een Raspberry Pi.
+Nieuw in versie 1.2.0: gameservers, een tijdelijk adres om van thuis uit mee te doen, helemaal opnieuw beginnen, en Lanhalla op Linux en een Raspberry Pi.
 
 De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.
 

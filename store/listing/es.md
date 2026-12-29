@@ -28,6 +28,14 @@ TUS DATOS se quedan en tu propio PC. No hay cuenta, ni publicidad, ni seguimient
 
 Conviene saber: al quitar la aplicación también se borran sus datos, así que haz antes una copia de seguridad. La aplicación es para redes privadas. Lanhalla es gratis para uso no comercial.
 
+## What's new in this version (1.2.0)
+
+- Servidores de juego: muestra a todos dónde se juega, por juego o por torneo.
+- Participar desde casa sin dominio propio: un botón crea una dirección web temporal.
+- Empezar de cero: borra todo y empieza como la primera vez.
+- Lanhalla reconoce mejor la red: los jugadores ya no ven direcciones de máquinas virtuales.
+- El recorrido y las guías muestran todas las novedades.
+
 ## Product features
 
 - Configuración con un asistente, con tus colores y tu logo

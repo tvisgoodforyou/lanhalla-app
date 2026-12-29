@@ -1,6 +1,6 @@
 # What has been tested, and what has not
 
-As of the version after 1.1.0.
+As of version 1.2.0.
 
 ## Tested
 

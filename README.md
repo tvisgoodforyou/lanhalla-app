@@ -22,7 +22,7 @@ Everything for your LAN party in one program: matches, tournaments, a live ladde
 
 What you do not use, you can turn off: it then disappears from every menu.
 
-New since the version after 1.1.0: game servers, a temporary address to join from home, starting all over, and the downloads for Linux and Raspberry Pi. See [CHANGELOG.md](CHANGELOG.md).
+New in 1.2.0: game servers, a temporary address to join from home, starting all over, and the downloads for Linux and Raspberry Pi. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Good to know
 
@@ -62,7 +62,7 @@ To stop, use *Stop Lanhalla* in the settings or close the black window; closing 
 
 For a PC with a 64-bit Intel or AMD processor, or any Raspberry Pi. On an older Pi, Lanhalla shows what is too much for that model and offers to turn it off. There is nothing to install.
 
-1. Download `lanhalla-linux.tar.gz`, or `lanhalla-raspberry-pi.tar.gz` for a Raspberry Pi, from [Releases](https://github.com/tvisgoodforyou/lanhalla-app/releases/latest) and unpack it. They are there from the version after 1.1.0.
+1. Download `lanhalla-linux.tar.gz`, or `lanhalla-raspberry-pi.tar.gz` for a Raspberry Pi, from [Releases](https://github.com/tvisgoodforyou/lanhalla-app/releases/latest) and unpack it.
 2. Open a terminal in the folder `lanhalla` and type `./lanhalla`, without `sudo`. Your browser opens by itself.
 3. If this PC has a firewall, open TCP port 8420 for your own network. The guide in the download, [README.txt](linux/README.txt) ([LEESMIJ.txt](linux/LEESMIJ.txt) in Dutch), has the commands, and explains how to run Lanhalla on a server without a screen.
 
@@ -97,7 +97,7 @@ GOOS=windows GOARCH=amd64 go build -trimpath -o lanhalla.exe .
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o spelbeeld/spelbeeld.exe ./cmd/spelbeeld
 ```
 
-`linux/build.sh 1.1.0 dist/lanhalla-linux.tar.gz` makes the whole download for Linux. With `pi` behind it, it is the one for a Raspberry Pi.
+`linux/build.sh 1.2.0 dist/lanhalla-linux.tar.gz` makes the whole download for Linux. With `pi` behind it, it is the one for a Raspberry Pi.
 
 For the game view, put `mediamtx.exe` of MediaMTX v1.23.0 in the folder `spelbeeld` too; [test.yml](.github/workflows/test.yml) has the address and the checksum. With `LANHALLA_MEDIAMTX` set to its path, the tests start it for real.
 

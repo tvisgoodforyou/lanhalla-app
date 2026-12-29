@@ -238,7 +238,7 @@ The organisation chooses the logo and colours. After that every player can chang
 
 ## As of 29 December 2026
 
-Since the version after 1.1.0: game servers, a temporary address to join from home, starting all over, and Lanhalla on Linux and a Raspberry Pi.
+New in version 1.2.0: game servers, a temporary address to join from home, starting all over, and Lanhalla on Linux and a Raspberry Pi.
 
 The screens come from the real app, with made-up players and data. The games are drawings.
 

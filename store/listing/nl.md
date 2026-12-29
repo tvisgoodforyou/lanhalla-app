@@ -28,6 +28,14 @@ JE GEGEVENS blijven op je eigen pc. Er is geen account, geen reclame en geen tra
 
 Goed om te weten: de app verwijderen wist ook haar gegevens, dus maak eerst een back-up. De app is voor privénetwerken. Lanhalla is gratis voor niet-commercieel gebruik.
 
+## What's new in this version (1.2.0)
+
+- Gameservers: toon iedereen waar er gespeeld wordt, per game of per toernooi.
+- Van thuis uit meedoen zonder eigen domein: één knop maakt een tijdelijk webadres.
+- Helemaal opnieuw beginnen: wis alles en start weer zoals de eerste keer.
+- Lanhalla herkent het netwerk beter: spelers zien geen adressen van virtuele machines meer.
+- De rondleiding en de handleidingen tonen alles wat nieuw is.
+
 ## Product features
 
 - Instellen met een wizard, in je eigen kleuren en met je eigen logo

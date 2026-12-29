@@ -2,7 +2,7 @@
 # The Store signs it, so it has no signature here.
 param(
   [Parameter(Mandatory)] [string] $From,     # the folder with the version for the zip
-  [Parameter(Mandatory)] [string] $Version,  # such as 1.1.0
+  [Parameter(Mandatory)] [string] $Version,  # such as 1.2.0
   [Parameter(Mandatory)] [string] $Out       # the .msix
 )
 $ErrorActionPreference = 'Stop'

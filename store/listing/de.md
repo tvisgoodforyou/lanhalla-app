@@ -28,6 +28,14 @@ DEINE DATEN bleiben auf deinem eigenen PC. Es gibt kein Konto, keine Werbung und
 
 Gut zu wissen: Wenn du die App entfernst, werden auch ihre Daten gelöscht. Mach also vorher ein Backup. Die App ist für private Netzwerke gedacht. Lanhalla ist für nichtkommerzielle Nutzung kostenlos.
 
+## What's new in this version (1.2.0)
+
+- Gameserver: zeige allen, wo gespielt wird, pro Spiel oder pro Turnier.
+- Von zu Hause mitmachen ohne eigene Domain: Ein Knopf erstellt eine vorübergehende Webadresse.
+- Ganz neu anfangen: Lösche alles und starte wieder wie beim ersten Mal.
+- Lanhalla erkennt das Netzwerk besser: Spieler sehen keine Adressen virtueller Maschinen mehr.
+- Der Rundgang und die Anleitungen zeigen alles, was neu ist.
+
 ## Product features
 
 - Einrichten mit einem Assistenten, in deinen Farben und mit deinem Logo

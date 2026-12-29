@@ -1,6 +1,6 @@
 # Changes
 
-## Next version
+## 1.2.0
 
 - **Linux**: a download for a PC with a 64-bit Intel or AMD processor. It has everything of the Windows version, also the game view. Players share their game from Windows, like before.
 - **Raspberry Pi**: one download for every model, with a 32-bit or 64-bit system. Lanhalla recognises the model. On an older one it shows what is too much, such as the game view, and turns that off if you agree. You can turn it on again.
