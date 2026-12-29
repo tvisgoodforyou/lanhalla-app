@@ -86,6 +86,11 @@ your broadcast, and switches by itself.
 If the picture stays black, that game does not allow it. Stop then, and never
 turn an anti-cheat off. Try each game before the LAN party starts.
 
+Starting all over
+Go to Settings > General > Start all over. This erases everything, also your
+organisation, password and other admins. Download a backup first if you may
+want to go back.
+
 Broadcasting to Twitch and YouTube at once
 Only you need OBS Studio for this, on this PC.
 1. In "Stream and screen", paste your stream key of Twitch and of YouTube.

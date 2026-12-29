@@ -166,7 +166,7 @@ Logs in with a personal code.
 
 Everything an admin can do, plus only here:
 
-- Start a new edition, or erase an edition or everything
+- Start a new edition, or erase an edition or everything, or start all over
 - Make backups and put them back
 - Remove players and renew codes
 - Add other admins

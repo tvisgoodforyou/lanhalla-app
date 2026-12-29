@@ -133,6 +133,13 @@ jobs:
           curl -sf "${PAGE}ticket" | grep '"name":"Test"'
           curl -s --max-time 1 "${PAGE}open" || true # a page that opens and closes
           wait $PROGRAM # it stops by itself when its page is closed
+          # Starting all over: the same program goes on with nothing in it.
+          admin -X DELETE -d '{"name":"Test"}' http://localhost:8420/api/admin/everything
+          for i in $(seq 20); do curl -sf http://localhost:8420/api/admin/status | grep -q '"passwordSet":false' && break; sleep 1; done
+          curl -sf http://localhost:8420/api/admin/status | grep '"passwordSet":false'
+          curl -sf http://localhost:8420/api/public | grep '"name":""'
+          test ! -e "$RUNNER_TEMP/data met spatie/cast.json"
+          curl -sf -c "$RUNNER_TEMP/c" -H "$J" -d '{"password":"only for this test"}' http://localhost:8420/api/admin/password
           curl -sf -b "$RUNNER_TEMP/c" -H "$J" -d '{}' http://localhost:8420/api/admin/quit
           wait $SERVER # fails when the program does not stop, or stops with an error
       - name: Package for the Microsoft Store

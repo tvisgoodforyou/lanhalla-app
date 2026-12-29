@@ -63,7 +63,11 @@ func run() error {
 		}
 		return fmt.Errorf("poort %d is bezet / port %d is in use: %w", *port, *port, err)
 	}
-	defer ln.Close()
+	defer func() {
+		if ln != nil {
+			ln.Close()
+		}
+	}()
 
 	if winstore.Dir() != "" && *dataDir == defaultDataDir() {
 		old := zipDataDir()
@@ -75,22 +79,42 @@ func run() error {
 			fmt.Println("Je gegevens zijn overgenomen. De oude map blijft staan. / Your data was copied. The old folder stays:", old)
 		}
 	}
-	if err := os.MkdirAll(*dataDir, 0o700); err != nil {
-		return err
+	for {
+		again, err := serve(ln, *dataDir, *port, *resetPassword, !*noBrowser)
+		if err != nil || !again {
+			return err
+		}
+		// The organiser starts all over. The open page finds the new server by itself.
+		*resetPassword, *noBrowser = false, true
+		if ln, err = net.Listen("tcp4", ":"+strconv.Itoa(*port)); err != nil {
+			return fmt.Errorf("opnieuw starten lukt niet, open Lanhalla zelf opnieuw / starting again failed, open Lanhalla again yourself: %w", err)
+		}
 	}
-	store, err := server.OpenStore(filepath.Join(*dataDir, "lanhalla.db"))
+}
+
+// serve runs Lanhalla until someone stops it, or until everything has to be
+// erased. Then it reports true, and the next run starts with nothing.
+func serve(ln net.Listener, dataDir string, port int, resetPassword, browser bool) (again bool, err error) {
+	if err := server.FinishReset(dataDir); err != nil {
+		return false, fmt.Errorf("niet alles kon gewist worden, open Lanhalla opnieuw om verder te gaan / not everything could be erased, open Lanhalla again to go on: %w", err)
+	}
+	if err := os.MkdirAll(dataDir, 0o700); err != nil {
+		return false, err
+	}
+	store, err := server.OpenStore(filepath.Join(dataDir, "lanhalla.db"))
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer store.Close()
-	if *resetPassword {
+	if resetPassword {
 		if err := store.ResetAdminPassword(); err != nil {
-			return err
+			return false, err
 		}
 		fmt.Println("Kies een nieuw wachtwoord in de browser. / Choose a new password in the browser.")
 	}
 
-	app := server.New(store, *port, version)
+	adminURL := fmt.Sprintf("http://localhost:%d/beheer", port)
+	app := server.New(store, port, version)
 	srv := server.NewHTTPServer(app.Handler())
 	if err := app.OpenOutside(); err != nil {
 		// The party itself goes on; the management page shows that this is off.
@@ -101,7 +125,7 @@ func run() error {
 	fmt.Println()
 	fmt.Println("  Beheer op deze pc / Manage on this PC:  " + adminURL)
 	for _, a := range server.LANAddresses() {
-		fmt.Printf("  Spelers / Players:                      http://%s:%d\n", a, *port)
+		fmt.Printf("  Spelers / Players:                      http://%s:%d\n", a, port)
 	}
 	fmt.Println()
 	fmt.Println("  Laat dit venster open tijdens de lanparty. De browser mag dicht. Stoppen: sluit dit venster.")
@@ -115,12 +139,12 @@ func run() error {
 	defer stop()
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()
-	if !*noBrowser {
+	if browser {
 		openBrowser(adminURL)
 	}
 	select {
 	case err := <-done:
-		return err
+		return false, err
 	case <-ctx.Done():
 	case <-app.Quit():
 	}
@@ -130,7 +154,7 @@ func run() error {
 	if srv.Shutdown(sctx) != nil {
 		srv.Close() // someone is still sending or fetching a large file
 	}
-	return nil
+	return app.Again(), nil
 }
 
 func alreadyRunning(port int) bool {

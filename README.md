@@ -78,7 +78,9 @@ For the place you can type anything, search for a town or address, or tap on a m
 
 The rules of these services: [searching](https://operations.osmfoundation.org/policies/nominatim/) and [the map](https://operations.osmfoundation.org/policies/tiles/).
 
-To erase a whole LAN party, with all players, chats and photos, open **Settings** in the management page. This cannot be undone.
+To erase a whole LAN party, with all players, chats and photos, open **Settings** in the management page. This cannot be undone. Your organisation, password and other admins stay.
+
+To erase those too, use **Settings > General > Start all over**. Lanhalla then starts like the first time. Only the main organiser can do this. The version from the Store does not erase data that is still there from the version from the zip.
 
 Lanhalla makes a backup every half hour when something has changed, in the folder `backups` of the data. In **Settings** you can also choose a USB stick for it, make one yourself, and put one back.
 

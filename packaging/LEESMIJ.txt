@@ -90,6 +90,11 @@ uitzending, en wisselt vanzelf.
 Blijft het beeld zwart, dan laat dat spel het niet toe. Stop dan, en zet nooit
 een anti-cheat uit. Probeer elk spel uit voor de lanparty begint.
 
+Helemaal opnieuw beginnen
+Ga naar Instellingen > Algemeen > Helemaal opnieuw beginnen. Dat wist alles,
+ook je organisatie, wachtwoord en andere admins. Download eerst een back-up
+als je misschien nog terug wil.
+
 Uitzenden naar Twitch en YouTube tegelijk
 Enkel jij hebt daarvoor OBS Studio nodig, op deze pc.
 1. Plak in "Stream en scherm" je streamsleutel van Twitch en van YouTube.

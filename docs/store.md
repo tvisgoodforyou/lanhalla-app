@@ -10,7 +10,7 @@ Lanhalla is [in the Microsoft Store](https://apps.microsoft.com/detail/9PB8N7RMP
 | Forgot the password | `Forgot password.cmd` | Windows key + R, then `lanhalla -reset-password` |
 | Program for players | a download, with a warning | opens with a link, when the player also has Lanhalla from the Store |
 
-At its first start, the Store version copies the data of the version from the zip. After that, each has its own data.
+At its first start, the Store version copies the data of the version from the zip. After that, each has its own data. *Start all over* erases only the data of the version you use it in, and the Store version does not copy the old data again afterwards.
 
 ## Submitting
 

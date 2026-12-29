@@ -166,7 +166,7 @@ Logt in met een eigen code.
 
 Alles van een admin, plus enkel hier:
 
-- Nieuwe editie starten, of een editie of alles wissen
+- Nieuwe editie starten, een editie of alles wissen, of helemaal opnieuw beginnen
 - Back-ups maken en terugzetten
 - Spelers verwijderen en codes vernieuwen
 - Andere admins toevoegen

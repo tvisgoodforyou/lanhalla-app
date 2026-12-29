@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -37,6 +38,7 @@ type App struct {
 	stop        context.CancelFunc
 	quit        chan struct{}
 	quitOnce    sync.Once
+	again       atomic.Bool // start again after stopping; see reset.go
 	codeTries   *limiter
 	adminTries  *limiter
 	profiles    *limiter
@@ -291,6 +293,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/login", a.local(a.adminLogin))
 	// Only the main organiser: on the server PC, with the password.
 	mux.HandleFunc("DELETE /api/admin/party", a.owner(a.deleteParty))
+	mux.HandleFunc("DELETE /api/admin/everything", a.owner(a.startOver))
 	mux.HandleFunc("POST /api/admin/editions", a.owner(a.newEdition))
 	mux.HandleFunc("DELETE /api/admin/editions/{id}", a.owner(a.deleteEdition))
 	mux.HandleFunc("PUT /api/admin/players/{id}/takes-part", a.admin(a.takePart))

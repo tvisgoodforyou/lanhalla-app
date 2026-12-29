@@ -52,7 +52,7 @@ Each of them has its own privacy policy. The connection on the local network its
 
 - **One thing:** delete your message, photo, video or comment yourself.
 - **Everything:** go to **More > Profile** and delete your account. Your name and what you posted disappear. Finished matches, awards and shared costs stay, without your name. A message that someone reported stays until the organiser has handled it. What you sent to Discord or a broadcast is outside Lanhalla.
-- **The whole LAN party:** the main organiser can erase it in **Settings**.
+- **The whole LAN party:** the main organiser can erase it in **Settings**, and also everything else with **Start all over**.
 - **Backups:** Lanhalla keeps the last five in each folder, so deleted data can stay in them for a while. Copies that the organiser made stay until they delete them.
 - **Removing the app** from the Microsoft Store erases its data too. With the version from the zip, delete the folder `%LOCALAPPDATA%\Lanhalla`.
 

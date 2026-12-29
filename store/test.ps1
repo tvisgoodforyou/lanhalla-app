@@ -119,6 +119,24 @@ Admin POST '/api/admin/password' @{ password = 'only for this test' } | Out-Null
 Admin POST '/api/admin/quit' @{} | Out-Null
 WaitFor 'Lanhalla stops again' { -not (Get-Process lanhalla -ErrorAction SilentlyContinue) }
 
+# Starting all over. The data of the zip must not come back, also not at the next start.
+Start-Process "shell:AppsFolder\$family!Lanhalla"
+WaitFor 'it starts once more' { (Status).passwordSet }
+Admin POST '/api/admin/login' @{ password = 'only for this test' } | Out-Null
+Admin DELETE '/api/admin/everything' @{ name = 'From the zip' } | Out-Null
+WaitFor 'it starts all over by itself' { (Status).passwordSet -eq $false }
+Check ((Invoke-RestMethod "$web/api/public").org.name -eq '') 'the organisation is gone'
+Check (-not (Test-Path "$data\cast.json")) 'the settings of the game view are gone'
+Admin POST '/api/admin/password' @{ password = 'only for this test' } | Out-Null
+Admin POST '/api/admin/quit' @{} | Out-Null
+WaitFor 'Lanhalla stops for the third time' { -not (Get-Process lanhalla -ErrorAction SilentlyContinue) }
+Start-Process "shell:AppsFolder\$family!Lanhalla"
+WaitFor 'it starts with the new password' { (Status).passwordSet }
+Check ((Invoke-RestMethod "$web/api/public").org.name -eq '') 'the data of the zip did not come back'
+Admin POST '/api/admin/login' @{ password = 'only for this test' } | Out-Null
+Admin POST '/api/admin/quit' @{} | Out-Null
+WaitFor 'Lanhalla stops for the last time' { -not (Get-Process lanhalla -ErrorAction SilentlyContinue) }
+
 $after = Get-ChildItem $old -Recurse -File | ForEach-Object { "$($_.FullName) $((Get-FileHash $_.FullName).Hash)" }
 Check (-not (Compare-Object $before $after)) 'the data of the version from the zip did not change'
 

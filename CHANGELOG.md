@@ -4,6 +4,7 @@
 
 - **Linux**: a download for a PC with a 64-bit Intel or AMD processor. It has everything of the Windows version, also the game view. Players share their game from Windows, like before.
 - **Raspberry Pi**: one download for every model, with a 32-bit or 64-bit system. Lanhalla recognises the model. On an older one it shows what is too much, such as the game view, and turns that off if you agree. You can turn it on again.
+- **Start all over**: a button in Settings > General that erases everything, also the organisation, the password, the other admins and the links with other services. Lanhalla then starts like the first time. Only for the main organiser, who first gets the offer to download a backup and has to type the name of the organisation.
 - The addresses for players no longer include the inner networks of Docker and virtual machines.
 - **Join from home without a domain**: one button in Settings > From home makes a temporary web address through Cloudflare. No account, no port in the router. Cloudflare sometimes needs some minutes for it; the address appears once it works. It is off until you press the button and stops with Lanhalla. Your own domain stays the way for a fixed address. The download is about 19 MB larger, because the program of Cloudflare comes along.
 - Lanhalla is [in the Microsoft Store](https://apps.microsoft.com/detail/9PB8N7RMPRRM). The version from the zip now also shows players the button for the Store, so they can show their game without the warning of Windows.

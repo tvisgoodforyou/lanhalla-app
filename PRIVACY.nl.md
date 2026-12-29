@@ -52,7 +52,7 @@ Elk van hen heeft een eigen privacybeleid. De verbinding op het lokale netwerk z
 
 - **Eén ding:** verwijder zelf je bericht, foto, video of reactie.
 - **Alles:** ga naar **Meer > Profiel** en verwijder je account. Je naam en wat je plaatste verdwijnen. Gespeelde matchen, awards en gedeelde kosten blijven, zonder je naam. Een bericht dat iemand meldde, blijft tot de organisator het behandeld heeft. Wat naar Discord of een uitzending ging, valt buiten Lanhalla.
-- **De hele lanparty:** de hoofdorganisator kan die wissen in **Instellingen**.
+- **De hele lanparty:** de hoofdorganisator kan die wissen in **Instellingen**, en ook al de rest met **Helemaal opnieuw beginnen**.
 - **Back-ups:** Lanhalla bewaart de laatste vijf in elke map, dus verwijderde gegevens kunnen er nog even in staan. Kopieën die de organisator maakte, blijven tot die ze verwijdert.
 - **De app verwijderen** uit de Microsoft Store wist ook haar gegevens. Bij de versie uit de zip verwijder je de map `%LOCALAPPDATA%\Lanhalla`.
 

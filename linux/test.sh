@@ -85,3 +85,15 @@ curl -sf http://localhost:8420/api/admin/status | grep -q '"passwordSet":false' 
 kill -INT $SERVER
 wait $SERVER || fail "it stopped with an error"
 echo "ok: a new password, and Ctrl+C"
+
+start; login password
+until_ok cast_runs
+admin -X DELETE -d '{"name":"Test"}' http://localhost:8420/api/admin/everything > /dev/null
+empty() { curl -sf http://localhost:8420/api/admin/status | grep -q '"passwordSet":false'; }
+until_ok empty
+curl -sf http://localhost:8420/api/public | grep -q '"name":""' || fail "the organisation is still there"
+[ ! -e "$data/cast.json" ] || fail "the settings of the game view are still there"
+media_gone || fail "MediaMTX is still running"
+kill -INT $SERVER
+wait $SERVER || fail "it stopped with an error"
+echo "ok: starting all over, in the same program"

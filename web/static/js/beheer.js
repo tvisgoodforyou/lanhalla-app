@@ -474,6 +474,72 @@ function deleteLan() {
   d.showModal();
 }
 
+// startOver erases everything, after the name of the organisation has been typed.
+// Lanhalla then starts again by itself, like the very first time.
+function startOver() {
+  setError('');
+  const same = (x) => x.trim().replace(/\s+/g, ' ').toLowerCase();
+  const { name } = S.org;
+  let busy = false;
+  const check = () => { yes.disabled = busy || same(input.value) !== same(name); };
+  const input = h('input', { id: 'over-name', autocomplete: 'off', maxlength: '60', oninput: check });
+  const yes = h('button', { class: 'btn danger', disabled: true, 'data-k': 'over-yes' }, t('startOverYes'));
+  const cancel = h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, t('cancel'));
+  const backup = h('button', { class: 'btn', type: 'button', 'data-k': 'over-backup', onclick: async () => {
+    busy = backup.disabled = true;
+    check();
+    if (await act(() => api('POST', '/api/admin/backups', {}))) {
+      const last = S.backups.items[0];
+      h('a', { href: '/api/admin/backups/' + last.name, download: last.name }).click();
+    }
+    busy = backup.disabled = false;
+    check();
+  } }, t('startOverBackup'));
+  const d = h('dialog', { onclose: () => d.remove() }, h('form', { class: 'stack gap', onsubmit: async (e) => {
+    e.preventDefault();
+    if (yes.disabled) return;
+    busy = yes.disabled = backup.disabled = true;
+    setError('');
+    try {
+      const { backupsLeft } = await api('DELETE', '/api/admin/everything', { name: input.value });
+      ui.stopped = 'over';
+      ui.over = 'startOverBusy';
+      d.close();
+      render();
+      await overAgain(backupsLeft);
+    } catch (x) {
+      showError(x);
+      busy = backup.disabled = false;
+      check();
+    }
+  } },
+  h('h2', {}, t('startOver')), h('p', {}, t('startOverWarn')),
+  S.edition && h('div', { class: 'stack' }, h('p', {}, t('startOverKeep')), h('div', { class: 'row' }, backup)),
+  h('div', { class: 'stack' }, h('label', { for: 'over-name' }, t('startOverType')), h('strong', { class: 'wrap' }, name), input),
+  errorBox(),
+  h('div', { class: 'row' }, yes, cancel)));
+  document.body.append(d);
+  d.showModal();
+}
+
+// overAgain waits until the new, empty Lanhalla answers.
+async function overAgain(backupsLeft) {
+  for (let i = 0; ; i++) {
+    await new Promise((r) => { setTimeout(r, 500); });
+    const now = await api('GET', '/api/admin/status').catch(() => null);
+    if (now?.passwordSet === false) break;
+    if (i === 60 && ui.over !== 'startOverSlow') { ui.over = 'startOverSlow'; render(); }
+  }
+  if (!backupsLeft) return location.reload();
+  ui.over = 'startOverDone';
+  ui.overLeft = true;
+  render();
+}
+
+const overView = () => h('main', { class: 'join' }, h('div', { class: 'row top' }, logo({})), h('h1', {}, t('startOver')), h('p', { role: 'status' }, t(ui.over)),
+  ui.overLeft && h('p', { class: 'notice', role: 'alert' }, t('err_backup_left')),
+  ui.overLeft && h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => location.reload() }, t('startOverGo'))));
+
 // ---------- main menu, as long as there is no LAN party ----------
 
 function showHome(page) {
@@ -570,7 +636,8 @@ const settingsGroups = () => {
       party && line('guide', 'guideHint', 'guide', 'guideStart', guide),
       party && S.owner && line('quit', 'quitHint', 'quit', 'quitYes', quit),
       party && line('rules', 'rulesHint', 'rules', 'aboutOpen', openRules),
-      party && line('about', 'aboutHint', 'about', 'aboutOpen', openAbout)]],
+      party && line('about', 'aboutHint', 'about', 'aboutOpen', openAbout),
+      S.owner && S.org.name && line('startOver', 'startOverHint', 'over', 'startOverYes', startOver, 'danger')]],
   ].map(([id, title, panels]) => [id, title, panels.filter(Boolean)]).filter(([, , panels]) => panels.length > 0);
 };
 
@@ -1007,7 +1074,7 @@ function wanted() {
 function render() {
   board = null;
   document.title = 'Lanhalla · ' + t('admin');
-  if (ui.stopped) return mount(app, stoppedView());
+  if (ui.stopped) return mount(app, ui.stopped === 'over' ? overView() : stoppedView());
   drawn = wanted();
   mount(app, !S ? passwordView() : drawn === 'machine' ? machineView() : ui.step ? wizardView() : S.org.setupDone ? adminView() : homeView());
   if (drawn === 'manage') firstGuide('admin', guide);
@@ -1040,6 +1107,7 @@ try {
   mount(app, h('p', { class: 'notice' }, errorText(e)));
 }
 live(() => {
+  if (ui.stopped === 'over') return; // overAgain looks by itself
   if (ui.stopped) return location.reload(); // Lanhalla was started again
   if (status) refresh();
   if (S?.edition) refreshExtras();

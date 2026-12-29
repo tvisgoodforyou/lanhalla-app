@@ -7,7 +7,7 @@ As of version 1.1.0.
 - All automatic tests, on Linux and Windows. On Windows and Linux the real program also starts and stops, and the package for the Microsoft Store is installed, used and removed.
 - A whole LAN party in a real browser, with made-up players: from the wizard to a new edition, on phone size, PC and big screen, in five languages and three styles.
 - Updating an old version (0.9) while keeping all data.
-- Making a backup and putting it back, erasing a LAN party, and turning every part on and off.
+- Making a backup and putting it back, erasing a LAN party, starting all over, and turning every part on and off.
 - For real: playing and joining on an Android phone.
 
 ## Tested only with imitations
