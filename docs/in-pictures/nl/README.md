@@ -66,7 +66,7 @@ Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, eten en drinken, kosten, gameservers, LAN Bingo, Awards en Wall of Shame, elk met een eigen tabblad.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, LAN Bingo, Awards en Wall of Shame, elk met een eigen tabblad.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Scherm: Gameservers"><br><b>Gameservers</b><br>Vul in waar jullie spelen, voor een hele game of voor één toernooi. Spelers zien het bij hun match. Het komt nooit op het groot scherm, in OBS of in Discord.</td>
 </tr></table>
 
@@ -140,6 +140,7 @@ Je doet iets één keer, en het verschijnt overal waar het nodig is. Kolommen me
 | **Mededeling** | Bij Nu | Onderaan | Onderaan | Mededeling | – | Seintje |
 | **Bestelling open** | Kiezen, bij Nu | Onderaan | – | – | – | – |
 | **Organisator draait aan het wiel** | Laatste trekkingen | Heel het scherm | – | – | – | – |
+| **Stemming over het volgende spel** | Kiezen, bij Nu | Onderaan, en de uitslag op heel het scherm | – | – | – | – |
 | **Iemand heeft bingo** | Stand | Heel het scherm | – | – | – | – |
 | **Award getoond** | Winnaars | Heel het scherm | – | – | – | – |
 | **Nieuwe foto of video** | Album | Tussendoor | – | – | – | – |

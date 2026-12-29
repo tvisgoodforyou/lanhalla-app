@@ -164,6 +164,11 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 			return err
 		}
 	}
+	if e != nil && !o.off("nextgame") {
+		if out["nextgame"], err = a.store.gameVoteNews(e.ID, p.ID); err != nil {
+			return err
+		}
+	}
 	return writeJSON(w, http.StatusOK, out)
 }
 
@@ -209,6 +214,11 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 	}
 	if e != nil && !o.off("bingo") {
 		if out["bingo"], err = a.store.screenBingo(e.ID); err != nil {
+			return err
+		}
+	}
+	if e != nil && !o.off("nextgame") {
+		if out["nextgame"], err = a.store.lastGameVote(e.ID, 0); err != nil {
 			return err
 		}
 	}
@@ -263,6 +273,9 @@ func (s *Store) deletePlayer(id int64) error {
 			return err
 		}
 		if err := deleteAwardsOf(tx, id); err != nil {
+			return err
+		}
+		if err := deleteGameVotesOf(tx, id); err != nil {
 			return err
 		}
 		if _, err := tx.Exec("DELETE FROM edition_players WHERE player_id = ?", id); err != nil {

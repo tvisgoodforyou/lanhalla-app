@@ -59,6 +59,8 @@ func fillParty(t *testing.T, s *Store, h http.Handler) (admin, noor *client, ids
 	if _, err := s.db.Exec("INSERT INTO award_winners (award_id, player_id) VALUES (2, ?)", ids[0]); err != nil { // votes and winners are never there together
 		t.Fatal(err)
 	}
+	admin.call(200, "POST", "/api/admin/nextgame", m{"games": []int{1, 2}})
+	noor.call(200, "PUT", "/api/nextgame/1/vote", m{"option": 1})
 	if _, err := s.db.Exec("INSERT INTO signup_settings (edition_id, until, link_key) VALUES (1, '2027-02-19', 'GEHEIMlink')"); err != nil {
 		t.Fatal(err)
 	}

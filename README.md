@@ -14,7 +14,7 @@ Everything for your LAN party in one program: matches, tournaments, a live ladde
 | **Signing up** | In advance through a link, with approval and a waiting list, or with a list from an online form. Invite codes with a QR code. |
 | **Together** | Chat one-to-one and in groups, with photos, gifs, emoji and voice messages. Buddies, a status such as eating or sleeping, a profile with a photo and clan tag. |
 | **Around it** | Ordering food together, sharing costs, a random wheel, and an album with photos, videos and memes. |
-| **Fun** | LAN Bingo, awards that everyone votes for, a Wall of Shame, secret achievements, and a Hall of Fame over all editions. |
+| **Fun** | LAN Bingo, a vote on the next game, awards that everyone votes for, a Wall of Shame, secret achievements, and a Hall of Fame over all editions. |
 | **Game view** | Players show their game on the big screen and in your broadcast, one at a time or two next to each other. Lanhalla switches by itself. No OBS needed for players. |
 | **On screen** | A big screen for a TV or projector, links for OBS Studio, and streams on YouTube and Twitch, several at once. |
 | **Connected** | Results in a Discord channel, lamps that react to results, and joining from home. All off until you turn them on. |

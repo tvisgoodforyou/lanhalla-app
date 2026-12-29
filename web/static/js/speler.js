@@ -22,6 +22,7 @@ import { myStatus, statusCard, statusFace } from './status.js';
 import { createMyCast } from './regie.js';
 import { serverBox, serversFor, serversPage } from './servers.js';
 import { streamList } from './streams.js';
+import { createNextGame, nextGameCard } from './volgende.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
@@ -39,7 +40,7 @@ const album = createAlbum({ openStep: () => history.pushState({ photo: true }, '
 
 const hall = createHall({ matchList, isOn: (part) => partOn(data.org, part), openStep: () => history.pushState({ hall: true }, ''), closeStep: () => history.back() });
 
-const newTools = () => ({ wheel: createWheel('/api/draws'), food: createFood('/api/food', { canSplit: () => partOn(data.org, 'costs'), split: splitFood }), costs: createCosts('/api/costs'), bingo: createBingo('/api/bingo', () => data?.me.id, () => data?.org.lang), honours: createHonours((part) => partOn(data.org, part)) });
+const newTools = () => ({ wheel: createWheel('/api/draws'), nextgame: createNextGame('/api/nextgame'), food: createFood('/api/food', { canSplit: () => partOn(data.org, 'costs'), split: splitFood }), costs: createCosts('/api/costs'), bingo: createBingo('/api/bingo', () => data?.me.id, () => data?.org.lang), honours: createHonours((part) => partOn(data.org, part)) });
 let tools = newTools();
 const myCast = createMyCast(() => { shown = ''; if (data) render(); });
 
@@ -180,7 +181,7 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['servers', 'servers', 'serversHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['rules', 'rules', 'rulesHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['nextgame', 'nextgame', 'nextgameHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['servers', 'servers', 'serversHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['rules', 'rules', 'rulesHint'], ['about', 'about', 'aboutHint']];
 const tabs = () => onlyOn(data.org, TABS);
 const more = () => onlyOn(data.org, MORE).filter(([id]) => (id !== 'cast' || data.cast.on) && (id !== 'servers' || data.servers.length > 0));
 const inMore = () => MORE.some(([id]) => id === ui.tab);
@@ -224,7 +225,7 @@ function fameView() {
 }
 
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', servers: 'guideServers', fame: 'guideFame', cast: 'guideCast', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', nextgame: 'guideNextgame', food: 'guideFood', costs: 'guideCosts', servers: 'guideServers', fame: 'guideFame', cast: 'guideCast', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
@@ -239,7 +240,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, servers: () => serversPage(data.servers), fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, rules: () => h('div', { class: 'card' }, rulesView()), about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, nextgame: () => tools.nextgame.el, food: () => tools.food.el, costs: () => tools.costs.el, servers: () => serversPage(data.servers), fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, rules: () => h('div', { class: 'card' }, rulesView()), about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
@@ -275,6 +276,7 @@ function nowView() {
       h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
     data.costs?.owe > 0 && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('costYouOwe', { x: money(data.costs.owe, data.costs.currency) }))),
       h('button', { class: 'btn', 'data-k': 'owe', onclick: () => openMore('costs') }, t('costShow'))),
+    nextGameCard(data.nextgame, () => openMore('nextgame')),
     awardsCard(),
     statusCard(data.me, data.ladders[0], data.statuses, ui, changed, render),
     data.bingo && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('bingo')), h('div', { class: 'sub' }, t('bingoNow', { n: data.bingo.done, m: data.bingo.of }))),
