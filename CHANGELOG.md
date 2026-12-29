@@ -2,6 +2,7 @@
 
 ## Next version
 
+- **Predictions**: players predict who wins a match, until it starts. Every right one is a point in a ranking of its own, apart from the ladder, with a page on the big screen. It is only for fun: nothing can be put in, won or lost. What others chose stays secret until the match starts, and nobody predicts a match they play in. Points follow a corrected or deleted result by themselves. You can turn it off in Settings.
 - With Lanhalla open in six or more tabs of one browser, pictures such as the logo on *About Lanhalla* stayed away and a new tab did not open. A tab in the background now leaves room for the others.
 
 ## 1.2.0

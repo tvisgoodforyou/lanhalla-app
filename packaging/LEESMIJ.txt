@@ -48,6 +48,15 @@ Ga in het beheer naar Extra's > Gameservers, of klik bij een toernooi op
 De volgende editie neemt de servers van de games over. Lanhalla toont enkel
 wat jij invult: het start, controleert of bestuurt geen server.
 
+Voorspellingen
+Spelers kiezen wie er wint bij Meer > Voorspellingen. Elke juiste voorspelling
+is een punt, in een ranglijst los van de ladder. Het is enkel voor het plezier.
+- Voorspellen stopt zodra iemand bij de match op Start drukt. Druk dus op Start
+  als jullie beginnen, niet achteraf.
+- Niemand voorspelt een match waarin die zelf speelt. Wat anderen kozen, blijft
+  geheim tot de start.
+- Verbeter of verwijder een uitslag, en de punten volgen vanzelf.
+
 Streams van YouTube en Twitch
 Ga in het beheer naar "Stream en scherm".
 1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op

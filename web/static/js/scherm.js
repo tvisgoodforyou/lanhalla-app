@@ -59,7 +59,19 @@ function pages() {
   // The last tournament that ended stays, with its winner.
   const over = tours.find((x) => x.finished);
   if (over && out.length === 1) out.push({ title: over.name, view: () => [champion(over), bracket(over, 0, 8)] });
+  if (data.guesses?.ranking.length) out.push({ title: t('guessRanking'), view: guessRows });
   return out;
+}
+
+function guessRows() {
+  return h('ol', { class: 'rows' }, data.guesses.ranking.map((r) => h('li', { class: r.pos === 1 && r.right > 0 ? 'first' : undefined },
+    h('span', { class: 'pos' }, String(r.pos)), h('span', { class: 'grow cut' }, playerName(r)), h('span', {}, String(r.right)))));
+}
+
+// guessLine shows what was predicted for a match that is being played.
+function guessLine(m) {
+  const split = data.guesses?.busy[m.id];
+  return split && h('div', { class: 'guess-line' }, t('guessSplit', { a: split[0], x: sideName(m.a), b: split[1], y: sideName(m.b) }));
 }
 
 function ladderRows() {
@@ -91,7 +103,7 @@ function render() {
       h('section', { class: 'right' },
         playing.length ? playing.map((m) => h('div', { class: 'playing' }, h('div', { class: 'cap' }, t('nowPlaying', { x: m.game })),
           h('div', { class: 'duel' }, h('span', { class: 'cut' }, sideName(m.a)),
-            h('span', { class: 'score' }, hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : t('vs')), h('span', { class: 'cut end' }, sideName(m.b)))))
+            h('span', { class: 'score' }, hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : t('vs')), h('span', { class: 'cut end' }, sideName(m.b))), guessLine(m)))
           : h('div', { class: 'cap' }, t('nothingLive')),
         next.length > 0 && h('div', {}, h('h2', {}, t('upNext')), next.map((m) => h('div', { class: 'next' }, h('strong', {}, timeOf(m.startsAt)), h('span', { class: 'cut' }, versus(m))))),
         last.length > 0 && h('div', {}, h('h2', {}, t('justHappened')), last.map((m) => h('div', { class: 'last cut' }, resultLine(m)))))),
