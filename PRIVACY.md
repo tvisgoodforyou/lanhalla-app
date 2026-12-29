@@ -13,7 +13,7 @@ The organiser of your LAN party decides what is stored and for how long. So go t
 ## What is stored on the organiser's PC
 
 - Your name, and if you fill them in: clan tag, profile photo and status.
-- Your matches and results.
+- Your matches and results, and your times in time trials. A photo that you send as proof of a time is erased once an organiser has checked it.
 - What you post: chat messages, voice messages, photos, videos, comments and Wall of Shame.
 - What you use: buddies, blocks and reports, food orders, song requests and votes for them, shared costs, bingo card, achievements, draws, and your votes while a vote is open.
 - What you fill in to sign up in advance, such as days, games and, if the organiser asks, allergies. Only organisers see that. Lanhalla erases it the day after the LAN party, or the next time it starts.
@@ -51,7 +51,7 @@ Each of them has its own privacy policy. The connection on the local network its
 ## Deleting your data
 
 - **One thing:** delete your message, photo, video or comment yourself.
-- **Everything:** go to **More > Profile** and delete your account. Your name and what you posted disappear. Finished matches, awards and shared costs stay, without your name. A message that someone reported stays until the organiser has handled it. What you sent to Discord or a broadcast is outside Lanhalla.
+- **Everything:** go to **More > Profile** and delete your account. Your name and what you posted disappear. Finished matches, times in closed time trials, awards and shared costs stay, without your name. A message that someone reported stays until the organiser has handled it. What you sent to Discord or a broadcast is outside Lanhalla.
 - **The whole LAN party:** the main organiser can erase it in **Settings**, and also everything else with **Start all over**.
 - **Backups:** Lanhalla keeps the last five in each folder, so deleted data can stay in them for a while. Copies that the organiser made stay until they delete them.
 - **Removing the app** from the Microsoft Store erases its data too. With the version from the zip, delete the folder `%LOCALAPPDATA%\Lanhalla`.

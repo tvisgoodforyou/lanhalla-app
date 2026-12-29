@@ -66,7 +66,7 @@ Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, LAN Bingo, Voorspellingen, Awards en Wall of Shame, elk met een eigen tabblad.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, tijdritten, LAN Bingo, Voorspellingen, Awards en Wall of Shame, elk met een eigen tabblad.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Scherm: Gameservers"><br><b>Gameservers</b><br>Vul in waar jullie spelen, voor een hele game of voor één toernooi. Spelers zien het bij hun match. Het komt nooit op het groot scherm, in OBS of in Discord.</td>
 </tr></table>
 

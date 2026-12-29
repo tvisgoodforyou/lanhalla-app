@@ -79,6 +79,19 @@ in het beheer onder Extra's > Muziek, met de meeste stemmen bovenaan.
 Een speler kan 3 nummers laten wachten. Jij kan elk nummer van de lijst halen.
 Zend je uit op Twitch of YouTube? Laat deze muziek daar niet meeklinken.
 
+Tijdritten
+Ga in het beheer naar Extra's > Tijdritten. Iedereen speelt hetzelfde
+parcours en de snelste tijd telt, bijvoorbeeld in Trackmania.
+1. Klik op "Nieuwe tijdrit". Kies de game en vul het parcours in. Je kan een
+   foto van de tijd verplichten, en de tijdrit laten meetellen voor de ladder.
+2. Spelers geven hun tijd in onder Meer > Tijdritten.
+3. Bij Extra's verschijnt een cijfer. Bekijk de tijd en keur ze goed of
+   weiger ze. Enkel goedgekeurde tijden tellen. Je kan ook zelf een tijd
+   toevoegen.
+4. Klik op "Afsluiten" als het gedaan is. Telt de tijdrit mee voor de ladder,
+   dan krijgen de eerste drie plaatsen nu 3, 2 en 1 punten.
+Lanhalla leest geen tijden uit het spel of van een server.
+
 Streams van YouTube en Twitch
 Ga in het beheer naar "Stream en scherm".
 1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op

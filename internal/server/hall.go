@@ -40,8 +40,9 @@ type hallRow struct {
 }
 
 // everyoneIn gives the players of an edition, and also the deleted ones who
-// played a match. So a place in an old ladder never moves to someone else.
-func everyoneIn(players, all []player, matches []match) []player {
+// played a match or got points in another way. So a place in an old ladder never
+// moves to someone else.
+func everyoneIn(players, all []player, matches []match, extras []ladderExtra) []player {
 	in := map[int64]bool{}
 	for _, p := range players {
 		in[p.ID] = true
@@ -52,6 +53,9 @@ func everyoneIn(players, all []player, matches []match) []player {
 				in[p.ID] = true
 			}
 		}
+	}
+	for _, x := range extras {
+		in[x.player] = true
 	}
 	return slices.DeleteFunc(slices.Clone(all), func(p player) bool { return !in[p.ID] })
 }
@@ -67,8 +71,13 @@ func (a *App) hallEdition(o org, e edition, all []player, today string) (*hallEd
 	if err != nil {
 		return nil, err
 	}
-	everyone := everyoneIn(players, all, matches)
-	h.Ladder = ladder(everyone, matches, 0)
+	trials, err := a.store.trials(e.ID)
+	if err != nil {
+		return nil, err
+	}
+	extras := trialPoints(trials)
+	everyone := everyoneIn(players, all, matches, extras)
+	h.Ladder = ladder(everyone, matches, 0, extras...)
 	for _, m := range matches {
 		if m.Status == "done" && !m.Walkover {
 			h.Matches++
@@ -119,7 +128,7 @@ func allTime(all []player, editions []*hallEdition, today string) []hallRow {
 	}
 	for _, e := range editions {
 		for _, l := range e.Ladder {
-			if r := byID[l.ID]; r != nil && (e.Over || today >= e.From || l.Played > 0) {
+			if r := byID[l.ID]; r != nil && (e.Over || today >= e.From || l.Played > 0 || l.Points > 0) {
 				r.Editions++
 				r.Played += l.Played
 				r.Won += l.Won
@@ -211,7 +220,7 @@ func (s *Store) photosIn(edition int64) (n int, err error) {
 
 // results are the matches of an edition and what follows from them.
 func (a *App) results(o org, e *edition, withDeleted bool) (map[string]any, error) {
-	players, games, matches, tournaments := []player{}, []game{}, []match{}, []tournamentView{}
+	players, games, matches, tournaments, trials := []player{}, []game{}, []match{}, []tournamentView{}, []trial{}
 	var err error
 	if e != nil {
 		if players, err = a.store.participants(e.ID); err != nil {
@@ -228,17 +237,25 @@ func (a *App) results(o org, e *edition, withDeleted bool) (map[string]any, erro
 				return nil, err
 			}
 		}
+		if trials, err = a.store.trials(e.ID); err != nil {
+			return nil, err
+		}
+	}
+	extras := trialPoints(trials)
+	if o.off("trials") {
+		trials = []trial{}
 	}
 	if withDeleted {
 		all, err := a.store.players(true)
 		if err != nil {
 			return nil, err
 		}
-		players = everyoneIn(players, all, matches)
+		players = everyoneIn(players, all, matches, extras)
 	}
-	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0)}
+	ladders := map[int64][]ladderRow{0: ladder(players, matches, 0, extras...)}
 	for _, g := range games {
-		ladders[g.ID] = ladder(players, matches, g.ID)
+		ladders[g.ID] = ladder(players, matches, g.ID, extras...)
 	}
-	return map[string]any{"edition": e, "games": games, "matches": matches, "ladders": ladders, "tournaments": tournaments}, nil
+	return map[string]any{"edition": e, "games": games, "matches": matches, "ladders": ladders, "tournaments": tournaments,
+		"trials": trials, "trialPoints": len(extras) > 0}, nil
 }

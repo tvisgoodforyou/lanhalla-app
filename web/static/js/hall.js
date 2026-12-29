@@ -2,6 +2,7 @@
 // editions together. An old edition opens as a page to look at.
 import { api, dateRange, dialog, errorText, face, getLang, h, icon, mount, playerName, segmented, t } from './common.js';
 import { createAlbum } from './album.js';
+import { trialStanding, trialTitle } from './tijdritten.js';
 import { inTournament, tournamentView } from './toernooi.js';
 
 const many = (n, one, more) => t(n === 1 ? one : more, { n });
@@ -157,9 +158,9 @@ export function createHall({ admin = false, matchList, isOn = () => true, openSt
     }
     function paint() {
       const r = results;
-      const tabs = r && [['ladder', 'tabLadder'], r.matches.length > 0 && ['matches', 'matches'], r.tournaments.length > 0 && isOn('tournaments') && ['tournaments', 'tournaments'], r.photos > 0 && isOn('album') && ['album', 'album']].filter(Boolean);
+      const tabs = r && [['ladder', 'tabLadder'], r.matches.length > 0 && ['matches', 'matches'], r.tournaments.length > 0 && isOn('tournaments') && ['tournaments', 'tournaments'], r.trials.length > 0 && ['trials', 'trials'], r.photos > 0 && isOn('album') && ['album', 'album']].filter(Boolean);
       if (r && !tabs.some(([id]) => id === tab)) tab = 'ladder'; // it was just turned off
-      const parts = { ladder: ladders, matches: () => matchList(r.matches), tournaments: tours, album: () => { album.draw(); return album.el; } };
+      const parts = { ladder: ladders, matches: () => matchList(r.matches), tournaments: tours, trials: () => r.trials.map((x) => h('section', { class: 'tour' }, trialTitle(x), trialStanding(x, { me: self.player, photos }))), album: () => { album.draw(); return album.el; } };
       mount(box,
         h('div', { class: admin ? 'row nowrap' : 'card' }, admin && h('button', { class: 'chat-icon', 'data-k': 'fameback', 'aria-label': t('back'), onclick: close }, icon('back')),
           h('div', { class: 'grow' }, h('h2', { class: 'wrap' }, e.name), h('div', { class: 'sub wrap' }, [dateRange(e.from, e.to), e.place].filter(Boolean).join(' · ')))),

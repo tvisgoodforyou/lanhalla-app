@@ -336,6 +336,9 @@ func (a *App) takePart(w http.ResponseWriter, r *http.Request) error {
 		if busy {
 			return fail(http.StatusConflict, "player_busy")
 		}
+		if err := leaveTrials(tx, e.ID, id); err != nil {
+			return err
+		}
 		if _, err := tx.Exec("DELETE FROM signups WHERE edition_id = ? AND player_id = ?", e.ID, id); err != nil {
 			return err
 		}

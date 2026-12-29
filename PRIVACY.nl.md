@@ -13,7 +13,7 @@ De organisator van je lanparty bepaalt wat er bewaard wordt en hoelang. Vragen o
 ## Wat er op de pc van de organisator staat
 
 - Je naam, en als je ze invult: clan tag, profielfoto en status.
-- Je matchen en uitslagen.
+- Je matchen en uitslagen, en je tijden in tijdritten. Een foto die je als bewijs van een tijd stuurt, wordt gewist zodra een organisator ze nagekeken heeft.
 - Wat je plaatst: chatberichten, spraakberichten, foto's, video's, reacties en Wall of Shame.
 - Wat je gebruikt: buddies, blokkeringen en meldingen, bestellingen, aangevraagde nummers en je stemmen daarvoor, gedeelde kosten, bingokaart, achievements, trekkingen, en je stemmen zolang een stemming loopt.
 - Wat je invult om vooraf in te schrijven, zoals dagen, games en, als de organisator het vraagt, allergieën. Enkel organisatoren zien dat. Lanhalla wist het de dag na de lanparty, of de volgende keer dat het start.
@@ -51,7 +51,7 @@ Elk van hen heeft een eigen privacybeleid. De verbinding op het lokale netwerk z
 ## Je gegevens verwijderen
 
 - **Eén ding:** verwijder zelf je bericht, foto, video of reactie.
-- **Alles:** ga naar **Meer > Profiel** en verwijder je account. Je naam en wat je plaatste verdwijnen. Gespeelde matchen, awards en gedeelde kosten blijven, zonder je naam. Een bericht dat iemand meldde, blijft tot de organisator het behandeld heeft. Wat naar Discord of een uitzending ging, valt buiten Lanhalla.
+- **Alles:** ga naar **Meer > Profiel** en verwijder je account. Je naam en wat je plaatste verdwijnen. Gespeelde matchen, tijden in afgelopen tijdritten, awards en gedeelde kosten blijven, zonder je naam. Een bericht dat iemand meldde, blijft tot de organisator het behandeld heeft. Wat naar Discord of een uitzending ging, valt buiten Lanhalla.
 - **De hele lanparty:** de hoofdorganisator kan die wissen in **Instellingen**, en ook al de rest met **Helemaal opnieuw beginnen**.
 - **Back-ups:** Lanhalla bewaart de laatste vijf in elke map, dus verwijderde gegevens kunnen er nog even in staan. Kopieën die de organisator maakte, blijven tot die ze verwijdert.
 - **De app verwijderen** uit de Microsoft Store wist ook haar gegevens. Bij de versie uit de zip verwijder je de map `%LOCALAPPDATA%\Lanhalla`.

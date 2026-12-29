@@ -12,8 +12,8 @@ const typed = { name: '', mode: 'solo' }; // what is typed for a new game stays 
 // management page.
 export function gamesView({ S, act, ask, errorBox, clearError }, ideas) {
   const url = (g) => '/api/admin/games/' + g.id;
-  const count = (g) => ({ matches: S.matches.filter((m) => m.gameId === g.id).length, tournaments: S.tournaments.filter((x) => x.gameId === g.id).length });
-  const usage = (n) => [n.matches && t(n.matches === 1 ? 'gameMatch' : 'gameMatches', { n: n.matches }), n.tournaments && t(n.tournaments === 1 ? 'gameTour' : 'gameTours', { n: n.tournaments })].filter(Boolean).join(', ');
+  const count = (g) => ({ matches: S.matches.filter((m) => m.gameId === g.id).length, tournaments: S.tournaments.filter((x) => x.gameId === g.id).length, trials: S.gameTrials?.[g.id] || 0 });
+  const usage = (n) => [n.matches && t(n.matches === 1 ? 'gameMatch' : 'gameMatches', { n: n.matches }), n.tournaments && t(n.tournaments === 1 ? 'gameTour' : 'gameTours', { n: n.tournaments }), n.trials && t(n.trials === 1 ? 'gameTrial' : 'gameTrials', { n: n.trials })].filter(Boolean).join(', ');
   const hasServer = (g) => S.servers?.some((s) => s.gameId === g.id);
   const add = (name, mode) => act(() => api('POST', '/api/admin/games', { name, mode }));
   const save = (g, change) => act(() => api('PUT', url(g), { name: g.name, mode: g.mode, hidden: g.hidden, ...change }));
@@ -21,7 +21,7 @@ export function gamesView({ S, act, ask, errorBox, clearError }, ideas) {
 
   const edit = (g) => {
     clearError();
-    const used = usage(count(g)) !== '';
+    const used = count(g).matches + count(g).tournaments > 0;
     const name = h('input', { id: 'g-name', maxlength: '32', required: true, autocomplete: 'off', value: g.name });
     const mode = modes(g.mode, { id: 'g-mode', disabled: used });
     const d = dialog(t('change'), h('form', { class: 'stack gap', onsubmit: async (e) => {

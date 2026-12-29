@@ -30,6 +30,7 @@ import { ssoLinks, ssoLogin, ssoResult, ssoSetup, ssoText } from './sso.js';
 import { statusFace, statusLine } from './status.js';
 import { onTwitch, watchURL } from './streams.js';
 import { createNextGame } from './volgende.js';
+import { createTrials, trialsWaiting } from './tijdritten.js';
 import { createWheel } from './wiel.js';
 
 const app = document.getElementById('app');
@@ -600,23 +601,25 @@ let board = null; // the parts of the management page that are redrawn separatel
 const VIEWS = [['matches', 'matches'], ['tournaments', 'tournaments'], ['players', 'players'], ['album', 'album'], ['extras', 'extras'], ['show', 'navShow'], ['settings', 'settings']];
 
 // The tools on the page Extra's: [name of the part, title, what to show].
-const EXTRAS = [['wheel', 'tabWheel', () => wheel.el], ['nextgame', 'nextgame', () => nextgame.el], ['food', 'tabFood', () => food.el], ['costs', 'costs', () => costs.el], ['music', 'music', () => music.el], ['servers', 'servers', () => servers.el], ['bingo', 'bingo', () => bingo.el], ['guesses', 'guesses', () => guesses.el], ['awards', 'tabAwards', () => awards.el], ['shame', 'shame', () => shame.el]];
+const EXTRAS = [['wheel', 'tabWheel', () => wheel.el], ['nextgame', 'nextgame', () => nextgame.el], ['food', 'tabFood', () => food.el], ['costs', 'costs', () => costs.el], ['music', 'music', () => music.el], ['servers', 'servers', () => servers.el], ['trials', 'trials', () => trials.el], ['bingo', 'bingo', () => bingo.el], ['guesses', 'guesses', () => guesses.el], ['awards', 'tabAwards', () => awards.el], ['shame', 'shame', () => shame.el]];
 const extras = () => onlyOn(S.org, EXTRAS);
 const views = () => onlyOn(S.org, VIEWS).filter(([id]) => id !== 'extras' || extras().length > 0);
 
 function refreshExtras() {
-  extras().forEach(([id]) => ({ wheel, nextgame, food, costs, music, servers, bingo, guesses, awards, shame })[id].refresh());
+  extras().forEach(([id]) => ({ wheel, nextgame, food, costs, music, servers, trials, bingo, guesses, awards, shame })[id].refresh());
 }
 
 function drawExtras() {
   const list = extras();
   if (!list.length) return;
   const now = list.find(([id]) => id === ui.extra) || list[0];
-  const chooser = list.length > 1 && segmented(list.map(([id, title]) => [id, t(title)]), now[0], (id) => { ui.extra = id; drawExtras(); }, 'extra', t('extras'));
+  const chooser = list.length > 1 && segmented(list.map(([id, title]) => [id, t(title) + (id === 'trials' && trialsWaiting(S) ? ` (${trialsWaiting(S)})` : '')]), now[0], (id) => { ui.extra = id; drawExtras(); }, 'extra', t('extras'));
   mount(board.extras, chooser, now[2]());
 }
 
 const servers = createServers({ get: () => S, act, ask, errorBox, clearError: () => setError('') });
+
+const trials = createTrials({ get: () => S, act, ask });
 
 const editions = createEditions({ get: () => S, isOn: (part) => partOn(S.org, part), act, errorBox, clearError: () => setError(''), matchList: (list) => h('div', { class: 'panel list' }, list.map((m) => h('article', {},
   h('div', { class: 'time' }, shortWhen(m.startsAt)), h('div', { class: 'grow' }, h('strong', { class: 'wrap' }, m.status === 'done' ? resultLine(m) : versus(m)), h('div', { class: 'sub' }, matchInfo(m)))))) });
@@ -714,7 +717,7 @@ function drawBoard(all) {
   if (!board.side) return; // the settings in the main menu
   if (!views().some(([id]) => id === ui.view)) return showView('settings'); // it was just turned off
   mount(board.side, h('div', { class: 'who' }, logo(S.org), h('div', { class: 'grow' }, h('div', { class: 'over' }, S.org.name), h('strong', { class: 'wrap' }, S.edition.name))),
-    h('div', { class: 'nav' }, views().map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports)), id === 'players' && newSignups(S) > 0 && h('span', { class: 'badge', 'aria-label': t('suAsking', { n: newSignups(S) }) }, String(newSignups(S)))))),
+    h('div', { class: 'nav' }, views().map(([id, key]) => h('button', { 'data-k': 'nav' + id, 'aria-current': ui.view === id ? 'page' : undefined, onclick: () => showView(id) }, icon(id), h('span', {}, t(key)), id === 'matches' && S.reports.length > 0 && h('span', { class: 'badge', 'aria-label': `${t('chatReports')}: ${S.reports.length}` }, String(S.reports.length)), id === 'album' && S.album.reports > 0 && h('span', { class: 'badge', 'aria-label': `${t('albumReports')}: ${S.album.reports}` }, String(S.album.reports)), id === 'extras' && trialsWaiting(S) > 0 && h('span', { class: 'badge', 'aria-label': t('trialToCheck', { n: trialsWaiting(S) }) }, String(trialsWaiting(S))), id === 'players' && newSignups(S) > 0 && h('span', { class: 'badge', 'aria-label': t('suAsking', { n: newSignups(S) }) }, String(newSignups(S)))))),
     h('div', { class: 'nav foot' },
       h('a', { 'data-k': 'screen', href: '/scherm#' + S.screenToken, target: '_blank', rel: 'noopener', title: t('bigScreen'), 'aria-label': t('bigScreen') }, icon('screen'), h('span', {}, t('bigScreen'))),
       S.owner && h('button', { 'data-k': 'stop', title: t('quit'), 'aria-label': t('quit'), onclick: quit }, icon('power'), h('span', {}, t('quit'))),
@@ -724,6 +727,7 @@ function drawBoard(all) {
   if (all) [wheel, nextgame, food, costs, music, bingo, guesses, awards, shame].forEach((x) => x.draw());
   if (all) refreshExtras();
   servers.draw();
+  trials.draw();
   drawExtras();
   mount(board.matches, matchesView());
   board.tour.draw();
@@ -734,7 +738,7 @@ function drawBoard(all) {
   mount(board.streams, streamsView());
   mount(board.obs, obsView());
   mount(board.screen, screenView());
-  const gk = JSON.stringify([S.games, S.matches.map((m) => m.gameId), S.tournaments.map((x) => x.gameId), getLang()]);
+  const gk = JSON.stringify([S.games, S.matches.map((m) => m.gameId), S.tournaments.map((x) => x.gameId), S.gameTrials, getLang()]);
   if (all || gk !== gamesKey) mount(board.games, h('h2', {}, t('games')), gamesView(gamesTools(), false));
   gamesKey = gk;
   mount(board.editions, editions.panel());
