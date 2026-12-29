@@ -26,6 +26,8 @@ Lanhalla haalt de locatie uit foto's en video's. Het bewaart geen locatie van sp
 
 **Het spelbeeld** deelt enkel het venster dat je zelf kiest, en enkel zolang je deelt. Lanhalla neemt het niet op. De organisator kan het tonen op het grote scherm en uitzenden.
 
+**De terugblik** kan de organisator als bestand opslaan en doorsturen, ook buiten de lanparty. Er staan uitslagen in, en de namen, foto's en blunders die de organisator koos. Wil je dat niet? Vink **Meer > Terugblik > Hou mij buiten de terugblik** aan. Je naam, de foto's die jij plaatste en blunders over jou komen er dan niet in. Plaatste iemand anders een foto van jou, vraag dan aan die persoon of de organisator om ze weg te laten.
+
 ## Wie het kan zien
 
 Andere spelers zien wat je voor iedereen plaatst. Gesprekken zijn voor wie erin zit. Meldt iemand een bericht, dan krijgt de organisator een kopie van dat ene bericht en ziet die wie het meldde. De bestanden op de pc van de organisator zijn niet versleuteld, dus wie die pc beheert, kan ze technisch gezien lezen, ook de chats.
@@ -51,7 +53,7 @@ Elk van hen heeft een eigen privacybeleid. De verbinding op het lokale netwerk z
 ## Je gegevens verwijderen
 
 - **Eén ding:** verwijder zelf je bericht, foto, video of reactie.
-- **Alles:** ga naar **Meer > Profiel** en verwijder je account. Je naam en wat je plaatste verdwijnen. Gespeelde matchen, tijden in afgelopen tijdritten, awards en gedeelde kosten blijven, zonder je naam. Een bericht dat iemand meldde, blijft tot de organisator het behandeld heeft. Wat naar Discord of een uitzending ging, valt buiten Lanhalla.
+- **Alles:** ga naar **Meer > Profiel** en verwijder je account. Je naam en wat je plaatste verdwijnen. Gespeelde matchen, tijden in afgelopen tijdritten, awards en gedeelde kosten blijven, zonder je naam. Een bericht dat iemand meldde, blijft tot de organisator het behandeld heeft. Wat naar Discord, een uitzending of een opgeslagen terugblik ging, valt buiten Lanhalla.
 - **De hele lanparty:** de hoofdorganisator kan die wissen in **Instellingen**, en ook al de rest met **Helemaal opnieuw beginnen**.
 - **Back-ups:** Lanhalla bewaart de laatste vijf in elke map, dus verwijderde gegevens kunnen er nog even in staan. Kopieën die de organisator maakte, blijven tot die ze verwijdert.
 - **De app verwijderen** uit de Microsoft Store wist ook haar gegevens. Bij de versie uit de zip verwijder je de map `%LOCALAPPDATA%\Lanhalla`.

@@ -138,6 +138,40 @@ func shameStats(players []player, matches []match, eaten map[int64]int) []shameS
 	return out
 }
 
+// shameRecords gives the funny records of an edition, the players who can be on
+// the wall, and the ones who stay off it.
+func (a *App) shameRecords(o org, edition int64) (stats []shameStat, people []player, off []int64, err error) {
+	off, err = query(a.store, func(r *sql.Rows, id *int64) error { return r.Scan(id) }, "SELECT player_id FROM shame_off")
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	people, err = a.store.participants(edition)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	people = slices.DeleteFunc(people, func(p player) bool { return slices.Contains(off, p.ID) })
+	matches, err := a.store.matches(edition)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	type portion struct {
+		player int64
+		n      int
+	}
+	food, err := query(a.store, func(r *sql.Rows, x *portion) error { return r.Scan(&x.player, &x.n) },
+		"SELECT l.player_id, SUM(l.qty) FROM food_lines l JOIN food_rounds f ON f.id = l.round_id WHERE f.edition_id = ? GROUP BY l.player_id", edition)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	eaten := map[int64]int{}
+	if !o.off("food") {
+		for _, x := range food {
+			eaten[x.player] = x.n
+		}
+	}
+	return shameStats(people, matches, eaten), people, off, nil
+}
+
 func (a *App) listShame(w http.ResponseWriter, _ *http.Request, who int64) error {
 	e, err := a.needEdition()
 	if err != nil {
@@ -147,39 +181,15 @@ func (a *App) listShame(w http.ResponseWriter, _ *http.Request, who int64) error
 	if err != nil {
 		return err
 	}
-	off, err := query(a.store, func(r *sql.Rows, id *int64) error { return r.Scan(id) }, "SELECT player_id FROM shame_off")
-	if err != nil {
-		return err
-	}
-	people, err := a.store.participants(e.ID)
-	if err != nil {
-		return err
-	}
-	people = slices.DeleteFunc(people, func(p player) bool { return slices.Contains(off, p.ID) })
-	matches, err := a.store.matches(e.ID)
-	if err != nil {
-		return err
-	}
-	type portion struct {
-		player int64
-		n      int
-	}
-	food, err := query(a.store, func(r *sql.Rows, x *portion) error { return r.Scan(&x.player, &x.n) },
-		"SELECT l.player_id, SUM(l.qty) FROM food_lines l JOIN food_rounds f ON f.id = l.round_id WHERE f.edition_id = ? GROUP BY l.player_id", e.ID)
-	if err != nil {
-		return err
-	}
 	o, err := a.store.org()
 	if err != nil {
 		return err
 	}
-	eaten := map[int64]int{}
-	if !o.off("food") {
-		for _, x := range food {
-			eaten[x.player] = x.n
-		}
+	stats, people, off, err := a.shameRecords(o, e.ID)
+	if err != nil {
+		return err
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"posts": posts, "stats": shameStats(people, matches, eaten), "people": people, "me": who, "off": slices.Contains(off, who)})
+	return writeJSON(w, http.StatusOK, map[string]any{"posts": posts, "stats": stats, "people": people, "me": who, "off": slices.Contains(off, who)})
 }
 
 func (a *App) addShame(w http.ResponseWriter, r *http.Request, who int64) error {

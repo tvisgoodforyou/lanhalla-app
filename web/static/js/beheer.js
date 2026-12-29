@@ -22,6 +22,7 @@ import { gamesView } from './games.js';
 import { lightsKey, lightsView } from './lichten.js';
 import { createPlace } from './kaart.js';
 import { createSignups, newSignups } from './inschrijven-beheer.js';
+import { createRecapAdmin } from './recap.js';
 import { castKey, castView } from './regie.js';
 import { firstGuide, startGuide } from './rondleiding.js';
 import { createGuesses } from './voorspellen.js';
@@ -53,6 +54,7 @@ const bingo = createBingoAdmin('/api/admin/bingo', () => S.org.lang);
 const quiz = createQuizAdmin('/api/admin/quiz', () => S.org.lang);
 const awards = createAwards('/api/admin/awards');
 const shame = createShame('/api/admin/shame');
+const recap = createRecapAdmin(() => S);
 const ui = { group: 'lan', extra: 'wheel', home: '', left: 0, deleted: false, step: 0, view: 'matches', error: '', address: '', copied: '', obsHere: true, byCode: false, adminCode: '', outside: '', ownOpen: false, sso: '', ssoForm: { name: 'google', id: '', secret: '' }, discord: discordForm() }; // step 0 is the management page, or the main menu when there is no LAN party
 let draft = null; // what is typed in the wizard
 
@@ -603,12 +605,12 @@ let board = null; // the parts of the management page that are redrawn separatel
 const VIEWS = [['matches', 'matches'], ['tournaments', 'tournaments'], ['players', 'players'], ['album', 'album'], ['extras', 'extras'], ['show', 'navShow'], ['settings', 'settings']];
 
 // The tools on the page Extra's: [name of the part, title, what to show].
-const EXTRAS = [['wheel', 'tabWheel', () => wheel.el], ['nextgame', 'nextgame', () => nextgame.el], ['food', 'tabFood', () => food.el], ['costs', 'costs', () => costs.el], ['music', 'music', () => music.el], ['servers', 'servers', () => servers.el], ['trials', 'trials', () => trials.el], ['bingo', 'bingo', () => bingo.el], ['guesses', 'guesses', () => guesses.el], ['quiz', 'quiz', () => quiz.el], ['awards', 'tabAwards', () => awards.el], ['shame', 'shame', () => shame.el]];
+const EXTRAS = [['wheel', 'tabWheel', () => wheel.el], ['nextgame', 'nextgame', () => nextgame.el], ['food', 'tabFood', () => food.el], ['costs', 'costs', () => costs.el], ['music', 'music', () => music.el], ['servers', 'servers', () => servers.el], ['trials', 'trials', () => trials.el], ['bingo', 'bingo', () => bingo.el], ['guesses', 'guesses', () => guesses.el], ['quiz', 'quiz', () => quiz.el], ['awards', 'tabAwards', () => awards.el], ['shame', 'shame', () => shame.el], ['recap', 'recap', () => recap.el]];
 const extras = () => onlyOn(S.org, EXTRAS);
 const views = () => onlyOn(S.org, VIEWS).filter(([id]) => id !== 'extras' || extras().length > 0);
 
 function refreshExtras() {
-  extras().forEach(([id]) => ({ wheel, nextgame, food, costs, music, servers, trials, bingo, guesses, quiz, awards, shame })[id].refresh());
+  extras().forEach(([id]) => ({ wheel, nextgame, food, costs, music, servers, trials, bingo, guesses, quiz, awards, shame, recap })[id].refresh());
 }
 
 function drawExtras() {
@@ -726,7 +728,7 @@ function drawBoard(all) {
       h('button', { 'data-k': 'logout', title: t('logout'), 'aria-label': t('logout'), onclick: () => act(() => api('POST', '/api/admin/logout', {})) }, icon('logout'), h('span', {}, t('logout')))));
   mount(board.reports, reportsView(S.reports, act, ask));
   board.reports.hidden = !S.reports.length;
-  if (all) [wheel, nextgame, food, costs, music, bingo, guesses, quiz, awards, shame].forEach((x) => x.draw());
+  if (all) [wheel, nextgame, food, costs, music, bingo, guesses, quiz, awards, shame, recap].forEach((x) => x.draw());
   if (all) refreshExtras();
   servers.draw();
   trials.draw();

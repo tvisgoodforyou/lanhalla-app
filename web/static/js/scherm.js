@@ -3,6 +3,7 @@ import { awardName, winnerNames } from './awards.js';
 import { startSlides } from './dias.js';
 import { songName } from './muziek.js';
 import { createQuizScreen } from './quiz.js';
+import { createRecapShow } from './recap.js';
 import { createGameView } from './spelbeeld.js';
 import { showWall } from './streams.js';
 import { nextGameCover, nextGameLine } from './volgende.js';
@@ -14,6 +15,7 @@ const app = document.getElementById('app');
 const token = location.hash.slice(1);
 const game = createGameView({ token, onChange: () => render() });
 const quiz = createQuizScreen(() => refresh());
+const recap = createRecapShow();
 let online = true;
 let data = null;
 let seen = -1; // the last draw that was shown; -1 until the first answer
@@ -26,7 +28,9 @@ async function refresh() {
   try {
     data = await api('GET', '/api/screen', undefined, { Authorization: 'Bearer ' + token });
     online = true;
-    game.show(data.edition && data.cast.onScreen ? data.cast.shown : []);
+    setLang(data.org.lang);
+    recap.show(data.org, data.recap);
+    game.show(data.edition && data.cast.onScreen && !recap.on() ? data.cast.shown : []);
     const id = data.draw?.id || 0;
     if (seen >= 0 && id > seen) showDraw(data.draw);
     seen = Math.max(seen, id);
@@ -43,6 +47,7 @@ async function refresh() {
     if (e.status === 401) {
       data = null;
       quiz.show(null);
+      recap.show();
       game.show([]);
       showWall([]);
       return mount(app, h('p', { class: 'notice' }, errorText(e)));
@@ -124,7 +129,7 @@ function render() {
     bottom.length > 0 && h('div', { class: 'ticker', role: 'status' }, bottom.map((x) => h('div', {}, x)))));
   // Nothing may lie on top of a player of YouTube or Twitch, so those make room.
   quiz.show(data.quiz);
-  showWall(game.on() || quiz.on() ? [] : data.streams);
+  showWall(game.on() || quiz.on() || recap.on() ? [] : data.streams);
   document.body.toggleAttribute('data-game', game.on());
   const ticker = document.querySelector('.ticker'); // an announcement stays readable
   for (const x of [game.root, quiz.root]) x.style.setProperty('bottom', (ticker ? innerHeight - ticker.getBoundingClientRect().top : 0) + 'px');

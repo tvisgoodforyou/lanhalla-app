@@ -26,6 +26,8 @@ Lanhalla takes the location out of photos and videos. It keeps no location of pl
 
 **The game view** shares only the window that you pick yourself, and only while you share. Lanhalla does not record it. The organiser can show it on the big screen and broadcast it.
 
+**The recap** can be saved as a file by the organiser and sent to others, also outside the LAN party. It holds results, and the names, photos and blunders that the organiser picked. Do you not want that? Tick **More > Recap > Keep me out of the recap**. Your name, the photos you posted and blunders about you then stay out of it. If someone else posted a photo of you, ask them or the organiser to leave it out.
+
 ## Who can see it
 
 Other players see what you post for everyone. Chats are for the people in them. If someone reports a message, the organiser gets a copy of that one message and sees who reported it. The files on the organiser's PC are not encrypted, so whoever manages that PC can technically read them, chats included.
@@ -51,7 +53,7 @@ Each of them has its own privacy policy. The connection on the local network its
 ## Deleting your data
 
 - **One thing:** delete your message, photo, video or comment yourself.
-- **Everything:** go to **More > Profile** and delete your account. Your name and what you posted disappear. Finished matches, times in closed time trials, awards and shared costs stay, without your name. A message that someone reported stays until the organiser has handled it. What you sent to Discord or a broadcast is outside Lanhalla.
+- **Everything:** go to **More > Profile** and delete your account. Your name and what you posted disappear. Finished matches, times in closed time trials, awards and shared costs stay, without your name. A message that someone reported stays until the organiser has handled it. What went to Discord, a broadcast or a saved recap is outside Lanhalla.
 - **The whole LAN party:** the main organiser can erase it in **Settings**, and also everything else with **Start all over**.
 - **Backups:** Lanhalla keeps the last five in each folder, so deleted data can stay in them for a while. Copies that the organiser made stay until they delete them.
 - **Removing the app** from the Microsoft Store erases its data too. With the version from the zip, delete the folder `%LOCALAPPDATA%\Lanhalla`.

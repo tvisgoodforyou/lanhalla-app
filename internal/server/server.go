@@ -278,6 +278,7 @@ func (a *App) Handler() http.Handler {
 	a.shameRoutes(mux)
 	a.nextGameRoutes(mux)
 	a.guessRoutes(mux)
+	a.recapRoutes(mux)
 	a.pushRoutes(mux)
 	a.lightRoutes(mux)
 	a.signupRoutes(mux)

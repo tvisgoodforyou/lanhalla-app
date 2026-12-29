@@ -96,7 +96,7 @@ CREATE TABLE streams (
   visibility TEXT NOT NULL CHECK (visibility IN ('link','public'))
 );
 `, chatTables, tournamentTables, adminTables, albumTables, drawTables + foodTables, profileColumns, ssoTables, gameHidden, partsOff, pinColumns, statusColumns, editionTables, costTables, bingoTables + achievementTables, awardTables, buddyTables, voiceType + pushTables, signupTables, streamColumns, serverTables, nextGameTables, guessTables, musicTables, trialTables,
-	quizTables}
+	quizTables, recapTables}
 
 // OpenStore opens the database and brings it up to date.
 func OpenStore(path string) (*Store, error) {
