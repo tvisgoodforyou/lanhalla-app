@@ -78,10 +78,16 @@ export async function api(method, url, body, headers = {}) {
 // live calls refresh whenever something changed on the server, and onChat when
 // there is news in a chat of this player. The server looks at the login when
 // the connection starts, so call the returned function after logging in or out.
-export function live(refresh, onState = () => {}, onChat = () => {}) {
+//
+// A browser opens at most six connections to one server, for all its tabs
+// together, and every stream keeps one. So with rest, a tab that nobody sees
+// lets go of its stream and only looks now and then. Otherwise the sixth tab
+// has nothing left to load a picture with. Screens and OBS do not rest.
+export function live(refresh, onState = () => {}, onChat = () => {}, rest = false) {
   if (location.hostname.endsWith('.trycloudflare.com')) return livePoll(refresh, onState, onChat);
   let timer = 0;
   let es = null;
+  const resting = () => rest && document.hidden;
   const connect = () => {
     es?.close();
     es = new EventSource('/api/events');
@@ -90,9 +96,16 @@ export function live(refresh, onState = () => {}, onChat = () => {}) {
     es.onmessage = () => {
       clearTimeout(timer);
       timer = setTimeout(refresh, 60);
+      if (!resting()) return;
+      es.close();
+      onChat();
     };
     es.addEventListener('chat', onChat);
   };
+  if (rest) {
+    document.addEventListener('visibilitychange', () => (document.hidden ? es.close() : connect()));
+    setInterval(() => { if (document.hidden) connect(); }, 30000);
+  }
   connect();
   return connect;
 }

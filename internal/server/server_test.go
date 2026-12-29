@@ -516,7 +516,7 @@ func TestLogo(t *testing.T) {
 func TestPagesAndHeaders(t *testing.T) {
 	_, h := newApp(t)
 	c := at(t, h, pcAddr, pcHost)
-	for path, want := range map[string]int{"/": 200, "/beheer": 200, "/scherm": 200, "/obs/match": 200, "/obs/x": 404, "/static/app.css": 200, "/static/js/common.js": 200, "/static/tvisgood4you.svg": 200,
+	for path, want := range map[string]int{"/": 200, "/beheer": 200, "/scherm": 200, "/obs/match": 200, "/obs/x": 404, "/static/app.css": 200, "/static/js/common.js": 200, "/static/js/maker.js": 200,
 		"/static/beheer.html": 404, "/static/../web.go": 307, "/static/": 404, "/nope": 404, "/api/nope": 404} {
 		w := c.raw("GET", path, "", nil)
 		if w.Code != want {

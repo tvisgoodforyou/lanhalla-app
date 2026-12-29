@@ -1111,4 +1111,4 @@ live(() => {
   if (ui.stopped) return location.reload(); // Lanhalla was started again
   if (status) refresh();
   if (S?.edition) refreshExtras();
-});
+}, undefined, undefined, true);

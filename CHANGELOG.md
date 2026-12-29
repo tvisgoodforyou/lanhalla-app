@@ -1,5 +1,9 @@
 # Changes
 
+## Next version
+
+- With Lanhalla open in six or more tabs of one browser, pictures such as the logo on *About Lanhalla* stayed away and a new tab did not open. A tab in the background now leaves room for the others.
+
 ## 1.2.0
 
 - **Linux**: a download for a PC with a 64-bit Intel or AMD processor. It has everything of the Windows version, also the game view. Players share their game from Windows, like before.

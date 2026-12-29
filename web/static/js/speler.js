@@ -435,5 +435,5 @@ reconnect = live(refresh, (on) => {
     ui.online = on;
     render();
   }
-}, () => chat.refresh());
+}, () => chat.refresh(), true);
 watchEggs(() => !!data?.eggs, refresh);
