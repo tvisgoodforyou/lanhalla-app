@@ -211,6 +211,9 @@ func (a *App) screen(w http.ResponseWriter, r *http.Request) error {
 		if out["song"], err = a.store.songNow(e.ID); err != nil {
 			return err
 		}
+		if out["jam"], err = a.store.jamQR(e.ID); err != nil {
+			return err
+		}
 	}
 	if e != nil && !o.off("bingo") {
 		if out["bingo"], err = a.store.screenBingo(e.ID); err != nil {

@@ -94,6 +94,8 @@ function render() {
           h('div', { class: 'duel' }, h('span', { class: 'cut' }, sideName(m.a)),
             h('span', { class: 'score' }, hasScore(m) ? `${m.scoreA} – ${m.scoreB}` : t('vs')), h('span', { class: 'cut end' }, sideName(m.b)))))
           : h('div', { class: 'cap' }, t('nothingLive')),
+        data.jam && h('div', { class: 'jam' }, h('svg', { class: 'qr', viewBox: `-3 -3 ${data.jam.size + 6} ${data.jam.size + 6}`, role: 'img', 'aria-label': 'Spotify Jam' }, h('path', { d: data.jam.path })),
+          h('div', {}, h('h2', {}, 'Spotify Jam'), h('div', {}, t('jamScan')))),
         next.length > 0 && h('div', {}, h('h2', {}, t('upNext')), next.map((m) => h('div', { class: 'next' }, h('strong', {}, timeOf(m.startsAt)), h('span', { class: 'cut' }, versus(m))))),
         last.length > 0 && h('div', {}, h('h2', {}, t('justHappened')), last.map((m) => h('div', { class: 'last cut' }, resultLine(m)))))),
     bottom.length > 0 && h('div', { class: 'ticker', role: 'status' }, bottom.map((x) => h('div', {}, x)))));

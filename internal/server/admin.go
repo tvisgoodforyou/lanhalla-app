@@ -332,6 +332,11 @@ func (a *App) qr(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return bad("too_long")
 	}
+	return writeJSON(w, http.StatusOK, qrPath(c))
+}
+
+// qrPath is a QR code as the path of a drawing.
+func qrPath(c *qr.Code) map[string]any {
 	var sb strings.Builder
 	for y := range c.Size {
 		for x := range c.Size {
@@ -340,7 +345,7 @@ func (a *App) qr(w http.ResponseWriter, r *http.Request) error {
 			}
 		}
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"size": c.Size, "path": sb.String()})
+	return map[string]any{"size": c.Size, "path": sb.String()}
 }
 
 func (a *App) addPlayer(w http.ResponseWriter, r *http.Request) error {

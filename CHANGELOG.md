@@ -2,7 +2,7 @@
 
 ## Next version
 
-- **Asking for music**: players ask for songs and vote on their phone. The organiser sees what comes first, opens it in their own music app with one click and puts it on the big screen. Works without internet and without an account with a music service, and can be turned off like every other part.
+- **Asking for music**: players ask for songs and vote on their phone. The organiser sees what comes first, opens it in their own music app with one click and puts it on the big screen. With a **Spotify Jam** there is nothing to copy per song: the organiser adds the invitation once, players tap one button or scan the big screen, and their songs go straight into the queue. Works without internet and without an account with a music service, and can be turned off like every other part.
 - With Lanhalla open in six or more tabs of one browser, pictures such as the logo on *About Lanhalla* stayed away and a new tab did not open. A tab in the background now leaves room for the others.
 
 ## 1.2.0

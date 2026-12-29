@@ -59,6 +59,7 @@ func (a *App) musicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/music/{id}", a.asPlayer(a.deleteSong))
 	mux.HandleFunc("GET /api/admin/music", a.asAdmin(a.listMusic))
 	mux.HandleFunc("POST /api/admin/music", a.asAdmin(a.addSong))
+	mux.HandleFunc("PUT /api/admin/music/jam", a.admin(a.saveJam))
 	mux.HandleFunc("PUT /api/admin/music/{id}/state", a.admin(a.playSong))
 	mux.HandleFunc("DELETE /api/admin/music/{id}", a.asAdmin(a.deleteSong))
 }
@@ -120,7 +121,11 @@ func (a *App) listMusic(w http.ResponseWriter, _ *http.Request, who int64) error
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusOK, map[string]any{"songs": list, "max": maxOwnSongs})
+	jam, err := a.store.jam(e.ID)
+	if err != nil {
+		return err
+	}
+	return writeJSON(w, http.StatusOK, map[string]any{"songs": list, "max": maxOwnSongs, "jam": jam})
 }
 
 // musicSites are the only places a link may go to, because the organiser opens
