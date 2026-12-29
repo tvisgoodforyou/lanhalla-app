@@ -2,6 +2,7 @@
 
 ## Next version
 
+- **Time trials**: everyone plays the same course and the fastest time counts, for example in Trackmania. Players send in their time on their phone, with a photo if they like or if the organiser asks for it. A time counts once an admin has approved it. The standing is on the phone and the big screen, and the winner is in the Hall of Fame. Points for the ladder are a choice per time trial, and off by default.
 - With Lanhalla open in six or more tabs of one browser, pictures such as the logo on *About Lanhalla* stayed away and a new tab did not open. A tab in the background now leaves room for the others.
 
 ## 1.2.0

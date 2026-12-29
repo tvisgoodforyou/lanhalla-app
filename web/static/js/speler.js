@@ -22,6 +22,7 @@ import { myStatus, statusCard, statusFace } from './status.js';
 import { createMyCast } from './regie.js';
 import { serverBox, serversFor, serversPage } from './servers.js';
 import { streamList } from './streams.js';
+import { trialsCard, trialsPage } from './tijdritten.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
@@ -145,7 +146,7 @@ function drawUnread() {
 
 function render() {
   // The chat draws itself, so that nothing someone is typing gets lost.
-  if (data && (!partOn(data.org, ui.tab) || (ui.tab === 'cast' && !data.cast.on) || (ui.tab === 'servers' && !data.servers.length))) ui.tab = 'now'; // it was just turned off
+  if (data && (!partOn(data.org, ui.tab) || (ui.tab === 'cast' && !data.cast.on) || (ui.tab === 'servers' && !data.servers.length) || (ui.tab === 'trials' && !data.trials.length))) ui.tab = 'now'; // it was just turned off
   if (data && ui.tab === 'chat' && chat.el.isConnected) return chat.online(ui.online);
   // These too: only their lists change by themselves.
   if (data && ui.online === shownOnline && tools[ui.tab]?.el.isConnected) return;
@@ -180,9 +181,9 @@ function joinView() {
 
 const TABS = [['now', 'tabNow'], ['ladder', 'tabLadder'], ['program', 'tabProgram'], ['chat', 'tabChat'], ['more', 'tabMore']];
 // The pages behind the last tab: [id and icon, title, one line of help].
-const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['servers', 'servers', 'serversHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['rules', 'rules', 'rulesHint'], ['about', 'about', 'aboutHint']];
+const MORE = [['album', 'album', 'albumHint'], ['wheel', 'tabWheel', 'wheelHint'], ['food', 'tabFood', 'foodHint'], ['costs', 'costs', 'costsHint'], ['servers', 'servers', 'serversHint'], ['trials', 'trials', 'trialsHint'], ['bingo', 'bingo', 'bingoHint'], ['honours', 'tabAwards', 'awardsHint'], ['fame', 'fame', 'fameHint'], ['cast', 'castMine', 'castMineHint'], ['profile', 'tabProfile', 'profileHint'], ['rules', 'rules', 'rulesHint'], ['about', 'about', 'aboutHint']];
 const tabs = () => onlyOn(data.org, TABS);
-const more = () => onlyOn(data.org, MORE).filter(([id]) => (id !== 'cast' || data.cast.on) && (id !== 'servers' || data.servers.length > 0));
+const more = () => onlyOn(data.org, MORE).filter(([id]) => (id !== 'cast' || data.cast.on) && (id !== 'servers' || data.servers.length > 0) && (id !== 'trials' || data.trials.length > 0));
 const inMore = () => MORE.some(([id]) => id === ui.tab);
 
 function show(tab) {
@@ -224,7 +225,7 @@ function fameView() {
 }
 
 // The tour follows the menu: a page that is not there has no step.
-const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', servers: 'guideServers', fame: 'guideFame', cast: 'guideCast', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
+const GUIDE = { now: 'guideNow', ladder: 'guideLadder', program: 'guideProgram', chat: 'guideChat', album: 'guideAlbum', wheel: 'guideWheel', food: 'guideFood', costs: 'guideCosts', servers: 'guideServers', trials: 'guideTrials', fame: 'guideFame', cast: 'guideCast', bingo: 'guideBingo', honours: 'guideAwards', profile: 'guideProfile' };
 function guide() {
   const step = (inMenu) => ([id, title]) => GUIDE[id] && {
     title, text: GUIDE[id], show: () => show(inMenu ? 'more' : id), at: `[data-k="${inMenu ? 'more' : 'tab'}${id}"]`,
@@ -239,7 +240,7 @@ function moreView() {
 }
 
 function appView() {
-  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, servers: () => serversPage(data.servers), fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, rules: () => h('div', { class: 'card' }, rulesView()), about: () => h('div', { class: 'card' }, aboutView()) };
+  const views = { now: nowView, ladder: ladderView, program: programView, chat: () => chat.el, more: moreView, album: albumView, wheel: () => tools.wheel.el, food: () => tools.food.el, costs: () => tools.costs.el, servers: () => serversPage(data.servers), trials: () => trialsPage(data, act), fame: fameView, cast: () => myCast.view(data.cast), bingo: () => tools.bingo.el, honours: () => tools.honours.el, profile: profileView, rules: () => h('div', { class: 'card' }, rulesView()), about: () => h('div', { class: 'card' }, aboutView()) };
   return h('div', { class: 'phone' },
     h('header', { class: 'bar' }, inMore() ? h('button', { class: 'bar-back', 'data-k': 'barback', 'aria-label': t('chatBack'), onclick: () => history.back() }, icon('back')) : logo(data.org),
       h('div', { class: 'grow' }, h('div', { class: 'over' }, data.edition.name), h('h1', {}, t([...TABS, ...MORE].find((x) => x[0] === ui.tab)[1])))),
@@ -279,6 +280,7 @@ function nowView() {
     statusCard(data.me, data.ladders[0], data.statuses, ui, changed, render),
     data.bingo && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('bingo')), h('div', { class: 'sub' }, t('bingoNow', { n: data.bingo.done, m: data.bingo.of }))),
       h('button', { class: 'btn primary', 'data-k': 'bingo', onclick: () => openMore('bingo') }, t('bingoOpen'))),
+    trialsCard(data, () => openMore('trials')),
     data.tournaments.filter((x) => !x.finished).map((x) => h('section', {}, h('h2', {}, x.name),
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
       h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
@@ -338,7 +340,7 @@ function ladderView() {
       h('option', { value: '0' }, t('allGames')), data.games.map((g) => h('option', { value: String(g.id) }, g.name))),
     h('ol', { class: 'ladder' }, rows.map((r) => h('li', { class: r.id === data.me.id ? 'me' : undefined },
       h('span', { class: 'pos' }, String(r.pos)), statusFace(r, data.statuses[r.id]), h('span', { class: 'grow' }, playerName(r)), h('strong', {}, String(r.points))))),
-    h('p', { class: 'sub' }, t('pointsNote')),
+    h('p', { class: 'sub' }, t('pointsNote'), data.trialPoints && ` ${t('trialPointsNote')}`),
     game && serverBox(serversFor(data.servers, { gameId: game.id })),
   ];
 }

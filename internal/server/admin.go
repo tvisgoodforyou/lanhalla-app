@@ -130,6 +130,14 @@ func (a *App) adminState(w http.ResponseWriter, r *http.Request) error {
 		if out["servers"], err = a.store.gameServers(out["org"].(org), e.ID, 0); err != nil {
 			return err
 		}
+		if !out["org"].(org).off("trials") {
+			if out["trialsWaiting"], err = a.store.trialAsks(e.ID, 0); err != nil {
+				return err
+			}
+		}
+		if out["gameTrials"], err = a.store.gameTrials(e.ID); err != nil { // also when the part is off
+			return err
+		}
 	} else if players, err = a.store.players(false); err != nil {
 		return err
 	}

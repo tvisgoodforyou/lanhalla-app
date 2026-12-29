@@ -9,8 +9,8 @@ const pointsPerWin = 3
 
 // ladder ranks players by points. A gameID of 0 counts every game. Players with
 // the same points share a place. A win because the other side stopped does not
-// count: nobody played.
-func ladder(players []player, matches []match, gameID int64) []ladderRow {
+// count: nobody played. The extras are points that do not come from matches.
+func ladder(players []player, matches []match, gameID int64, extras ...ladderExtra) []ladderRow {
 	byID := map[int64]*ladderRow{}
 	rows := make([]*ladderRow, 0, len(players))
 	for _, p := range players {
@@ -35,6 +35,11 @@ func ladder(players []player, matches []match, gameID int64) []ladderRow {
 		}
 		count(m.A, m.Winner == "a")
 		count(m.B, m.Winner == "b")
+	}
+	for _, x := range extras {
+		if r := byID[x.player]; r != nil && (gameID == 0 || x.game == gameID) {
+			r.Points += x.points
+		}
 	}
 	// The input is sorted by name, and a stable sort keeps that for ties.
 	slices.SortStableFunc(rows, func(x, y *ladderRow) int { return cmp.Compare(y.Points, x.Points) })

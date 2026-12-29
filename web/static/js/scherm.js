@@ -3,6 +3,7 @@ import { awardName, winnerNames } from './awards.js';
 import { startSlides } from './dias.js';
 import { createGameView } from './spelbeeld.js';
 import { showWall } from './streams.js';
+import { trialScreen } from './tijdritten.js';
 import { teamList, spinningWheel } from './wiel.js';
 import { bracket, champion, groupTable } from './toernooi.js';
 
@@ -56,9 +57,12 @@ function pages() {
       }
     } else out.push({ title: tour.name, view: () => bracket(tour, 0, 8) });
   }
+  for (const x of data.trials.filter((y) => !y.closed)) out.push({ title: x.track, view: () => trialScreen(x) });
   // The last tournament that ended stays, with its winner.
   const over = tours.find((x) => x.finished);
   if (over && out.length === 1) out.push({ title: over.name, view: () => [champion(over), bracket(over, 0, 8)] });
+  const ridden = data.trials.find((x) => x.closed && x.times.length > 0); // the one that closed last
+  if (ridden && out.length === 1) out.push({ title: ridden.track, view: () => trialScreen(ridden) });
   return out;
 }
 

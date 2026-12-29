@@ -123,13 +123,14 @@ func (a *App) saveGame(w http.ResponseWriter, r *http.Request) error {
 	})
 }
 
-// deleteGame erases a game with all its matches and tournaments. The page sends
+// deleteGame erases a game with all its matches, tournaments and time trials. The page sends
 // the numbers that the organiser said yes to, so that nothing else goes along.
 // Only the main organiser can erase results.
 func (a *App) deleteGame(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Matches     int `json:"matches"`
 		Tournaments int `json:"tournaments"`
+		Trials      int `json:"trials"`
 	}
 	if err := readJSON(w, r, &in); err != nil {
 		return err
@@ -139,10 +140,14 @@ func (a *App) deleteGame(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	return a.changeGame(w, r, func(tx *sql.Tx, old game, _ int64, matches, tournaments int) error {
-		if matches+tournaments > 0 && !owner {
+		var trials int
+		if err := tx.QueryRow("SELECT COUNT(*) FROM trials WHERE game_id = ?", old.ID).Scan(&trials); err != nil {
+			return err
+		}
+		if matches+tournaments+trials > 0 && !owner {
 			return fail(http.StatusForbidden, "only_owner")
 		}
-		if in.Matches != matches || in.Tournaments != tournaments {
+		if in.Matches != matches || in.Tournaments != tournaments || in.Trials != trials {
 			return errChanged
 		}
 		for _, q := range []string{"DELETE FROM tournaments WHERE game_id = ?", "DELETE FROM matches WHERE game_id = ?", "DELETE FROM games WHERE id = ?"} {

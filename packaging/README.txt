@@ -45,6 +45,18 @@ a tournament.
 The next edition takes the servers of the games along. Lanhalla only shows
 what you typed: it does not start, check or control a server.
 
+Time trials
+Go to Extras > Time trials in the management page. Everyone plays the same
+course and the fastest time counts, for example in Trackmania.
+1. Click "New time trial". Choose the game and fill in the course. You can
+   ask for a photo of the time, and let it count for the ladder.
+2. Players send in their time under More > Time trials.
+3. You get a number at Extras. Look at the time and approve or refuse it.
+   Only approved times count. You can also add a time yourself.
+4. Click "Close" when it is over. If it counts for the ladder, the first
+   three places then get 3, 2 and 1 points.
+Lanhalla does not read times from the game or from a server.
+
 Streams from YouTube and Twitch
 Go to "Stream and screen" in the management page.
 1. Paste the link of a YouTube video or a Twitch channel and click Add.

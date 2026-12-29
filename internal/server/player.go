@@ -144,6 +144,11 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 			return err
 		}
 	}
+	if e != nil && !o.off("trials") {
+		if out["myTrials"], err = a.store.trialAsks(e.ID, p.ID); err != nil {
+			return err
+		}
+	}
 	if out["sso"], err = a.linked(r, "player_id", p.ID); err != nil {
 		return err
 	}
@@ -227,7 +232,7 @@ func (a *App) deleteMe(w http.ResponseWriter, r *http.Request, p *player) error 
 
 // deletePlayer erases the name, the clan tag, the photo, the status, the code,
 // the sessions, the chat messages, the album items, the food orders, the bingo card,
-// the sign-up and the achievements. Finished matches stay, without the name, so that the
+// the sign-up and the achievements. Finished matches and time trials stay, without the name, so that the
 // scores of others remain right. So do costs and repayments, because others
 // still count on that money.
 // Matches that are not finished cannot be played any more and disappear, except
@@ -272,6 +277,9 @@ func (s *Store) deletePlayer(id int64) error {
 			return err
 		}
 		if err := deleteEggsOf(tx, id); err != nil {
+			return err
+		}
+		if err := deleteTrialsOf(tx, id); err != nil {
 			return err
 		}
 		if _, err := tx.Exec("DELETE FROM signups WHERE player_id = ?", id); err != nil {

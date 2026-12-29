@@ -10,7 +10,7 @@ Everything for your LAN party in one program: matches, tournaments, a live ladde
 
 | | |
 |---|---|
-| **Play** | Matches 1 on 1 and in teams, tournaments with groups and a knock-out, and a live ladder. The loser confirms the result. A list of game servers shows everyone where to play. |
+| **Play** | Matches 1 on 1 and in teams, tournaments with groups and a knock-out, time trials, and a live ladder. The loser confirms the result. A list of game servers shows everyone where to play. |
 | **Signing up** | In advance through a link, with approval and a waiting list, or with a list from an online form. Invite codes with a QR code. |
 | **Together** | Chat one-to-one and in groups, with photos, gifs, emoji and voice messages. Buddies, a status such as eating or sleeping, a profile with a photo and clan tag. |
 | **Around it** | Ordering food together, sharing costs, a random wheel, and an album with photos, videos and memes. |
