@@ -66,7 +66,7 @@ You set up a new LAN party in four steps. After that you manage everything from 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, a vote on the next game, food and drinks, costs, game servers, LAN Bingo, Awards and Wall of Shame, each with its own tab.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, a vote on the next game, food and drinks, costs, game servers, LAN Bingo, Predictions, Awards and Wall of Shame, each with its own tab.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Screen: Game servers"><br><b>Game servers</b><br>Fill in where you play, for a whole game or for one tournament. Players see it with their match. It is never on the big screen, in OBS or in Discord.</td>
 </tr></table>
 
@@ -135,6 +135,7 @@ You do something once, and it appears everywhere it is needed. You turn on the c
 | Event | In the app | Big screen | OBS | Discord * | Lamps * | Phone notification * |
 |---|---|---|---|---|---|---|
 | **Match starts** | Playing, under Now | On now | Current match | – | Blue for a moment | Five minutes before |
+| **Prediction made** | Until the match starts | On now, once it starts; best predictors | – | – | – | – |
 | **Result is final** | Ladder and schedule | Ladder and Just happened | Winner and ladder | Result | Green for a moment | Before: is the result right? |
 | **Tournament won** | Bracket with winner | Bracket with winner | – | Winner | Red, then party | – |
 | **Announcement** | Under Now | At the bottom | At the bottom | Announcement | – | Notification |
@@ -155,7 +156,7 @@ Sensitive things stay with one person: the main organiser, on the PC with the pa
 - Start their own match, report the winner and confirm the result
 - Chat, ask buddies, post photos and memes
 - Start orders and costs
-- Spin the wheel, vote, play bingo
+- Spin the wheel, vote, play bingo, predict matches
 - Delete their own account
 
 ### Other admin
@@ -189,7 +190,7 @@ The basics work right away. The extras are off until you set them up.
 - Matches, ladder, tournaments and game servers
 - Chat, buddies and status
 - Album, food, costs and wheel
-- Bingo, Awards and Hall of Fame
+- Bingo, Predictions, Awards and Hall of Fame
 - Big screen, and OBS on your network
 - Game view of players on Windows
 

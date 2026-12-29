@@ -56,6 +56,15 @@ Go to Extras > Next game in the management page.
 3. Stop the vote: the result appears on the big screen. When games tie,
    let chance decide or let everyone vote again on just those games.
 
+Predictions
+Players choose who will win under More > Predictions. Each right prediction is
+one point, in a ranking apart from the ladder. It is only for fun.
+- Predicting stops when somebody presses Start on the match. So press Start
+  when you begin, not afterwards.
+- Nobody predicts a match they play in, and what others chose stays secret
+  until the start.
+- Correct or delete a result, and the points follow by themselves.
+
 Streams from YouTube and Twitch
 Go to "Stream and screen" in the management page.
 1. Paste the link of a YouTube video or a Twitch channel and click Add.

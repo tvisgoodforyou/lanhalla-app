@@ -66,7 +66,7 @@ Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, LAN Bingo, Awards en Wall of Shame, elk met een eigen tabblad.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, LAN Bingo, Voorspellingen, Awards en Wall of Shame, elk met een eigen tabblad.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Scherm: Gameservers"><br><b>Gameservers</b><br>Vul in waar jullie spelen, voor een hele game of voor één toernooi. Spelers zien het bij hun match. Het komt nooit op het groot scherm, in OBS of in Discord.</td>
 </tr></table>
 
@@ -135,6 +135,7 @@ Je doet iets één keer, en het verschijnt overal waar het nodig is. Kolommen me
 | Gebeurtenis | In de app | Groot scherm | OBS | Discord * | Lampen * | Melding op gsm * |
 |---|---|---|---|---|---|---|
 | **Match begint** | Bezig, bij Nu | Nu bezig | Huidige match | – | Even blauw | Vijf minuten vooraf |
+| **Voorspelling gedaan** | Tot de match start | Nu bezig, vanaf de start; beste voorspellers | – | – | – | – |
 | **Uitslag staat vast** | Ladder en programma | Ladder en Net gebeurd | Winnaar en ladder | Uitslag | Even groen | Vooraf: klopt de uitslag? |
 | **Toernooi gewonnen** | Schema met winnaar | Schema met winnaar | – | Winnaar | Rood, dan feest | – |
 | **Mededeling** | Bij Nu | Onderaan | Onderaan | Mededeling | – | Seintje |
@@ -155,7 +156,7 @@ Gevoelige zaken blijven bij één persoon: de hoofdorganisator, op de pc met het
 - Eigen match starten, winnaar doorgeven en de uitslag bevestigen
 - Chatten, buddies vragen, foto’s en memes posten
 - Bestellingen en kosten starten
-- Aan het wiel draaien, stemmen, bingo spelen
+- Aan het wiel draaien, stemmen, bingo spelen, matchen voorspellen
 - Eigen account verwijderen
 
 ### Andere admin
@@ -189,7 +190,7 @@ De basis werkt meteen. De extra’s staan uit tot je ze zelf instelt.
 - Matchen, ladder, toernooien en gameservers
 - Chat, buddies en status
 - Album, eten, kosten en wiel
-- Bingo, Awards en Hall of Fame
+- Bingo, Voorspellingen, Awards en Hall of Fame
 - Groot scherm, en OBS op je netwerk
 - Spelbeeld van spelers op Windows
 
