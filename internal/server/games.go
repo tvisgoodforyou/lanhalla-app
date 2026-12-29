@@ -145,6 +145,9 @@ func (a *App) deleteGame(w http.ResponseWriter, r *http.Request) error {
 		if in.Matches != matches || in.Tournaments != tournaments {
 			return errChanged
 		}
+		if err := dropVotesOnGame(tx, old.ID); err != nil {
+			return err
+		}
 		for _, q := range []string{"DELETE FROM tournaments WHERE game_id = ?", "DELETE FROM matches WHERE game_id = ?", "DELETE FROM games WHERE id = ?"} {
 			if _, err := tx.Exec(q, old.ID); err != nil {
 				return err

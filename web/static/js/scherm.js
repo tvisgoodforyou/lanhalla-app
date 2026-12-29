@@ -3,6 +3,7 @@ import { awardName, winnerNames } from './awards.js';
 import { startSlides } from './dias.js';
 import { createGameView } from './spelbeeld.js';
 import { showWall } from './streams.js';
+import { nextGameCover, nextGameLine } from './volgende.js';
 import { teamList, spinningWheel } from './wiel.js';
 import { bracket, champion, groupTable } from './toernooi.js';
 
@@ -14,6 +15,7 @@ let data = null;
 let seen = -1; // the last draw that was shown; -1 until the first answer
 let bingoSeen = null; // when the last bingo was that was shown
 let seenAward = null; // when the last award was shown; null until the first answer
+let seenVote = null; // the same for the vote on the next game
 let page = 0; // the left half takes turns: the ladder, then each tournament
 
 async function refresh() {
@@ -30,6 +32,9 @@ async function refresh() {
     const shown = data.award?.shown || '';
     if (seenAward !== null && shown > seenAward) showAward(data.award);
     seenAward = shown;
+    const vote = data.nextgame?.changed || '';
+    if (seenVote !== null && vote > seenVote) showVote(data.nextgame);
+    seenVote = vote;
   } catch (e) {
     if (e.status === 401) {
       data = null;
@@ -82,7 +87,7 @@ function render() {
   const playing = matches.filter((m) => m.status === 'live' || m.status === 'reported').slice(0, 2);
   const next = matches.filter((m) => m.status === 'planned').slice(0, 3);
   const last = matches.filter((m) => m.status === 'done').sort((a, b) => (a.finishedAt < b.finishedAt ? 1 : -1)).slice(0, 3);
-  const bottom = online ? [edition.announcement, ...data.food.slice(0, 2).map((f) => t('foodNow', { x: f.title }) + (f.endsAt ? `. ${t('foodUntil', { x: clock(f.endsAt) })}` : ''))].filter(Boolean) : [t('offline')];
+  const bottom = online ? [edition.announcement, nextGameLine(data.nextgame), ...data.food.slice(0, 2).map((f) => t('foodNow', { x: f.title }) + (f.endsAt ? `. ${t('foodUntil', { x: clock(f.endsAt) })}` : ''))].filter(Boolean) : [t('offline')];
   mount(app, h('div', { class: 'screen' },
     h('div', { class: 'halves' },
       h('section', { class: 'left' },
@@ -146,6 +151,16 @@ function showAward(x) {
     box.classList.add('won');
   }, 4000);
   setTimeout(() => box.remove(), 30000);
+}
+
+function showVote(v) {
+  const [box, wait, start] = nextGameCover(v) || [];
+  if (!box) return;
+  cover?.remove();
+  cover = box;
+  document.body.append(box);
+  start?.();
+  setTimeout(() => box.remove(), wait);
 }
 
 applyTheme();

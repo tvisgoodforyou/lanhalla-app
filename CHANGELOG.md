@@ -2,6 +2,7 @@
 
 ## Next version
 
+- **Vote on the next game**: an admin starts a vote in *Extras > Next game* with games from the list, everyone chooses on their phone, and the big screen shows the result. Which game is ahead stays a secret until the vote stops. When games tie, chance decides or everyone votes again on just those games. You can turn it off, like the other parts.
 - With Lanhalla open in six or more tabs of one browser, pictures such as the logo on *About Lanhalla* stayed away and a new tab did not open. A tab in the background now leaves room for the others.
 
 ## 1.2.0

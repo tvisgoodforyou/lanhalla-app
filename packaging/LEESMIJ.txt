@@ -48,6 +48,13 @@ Ga in het beheer naar Extra's > Gameservers, of klik bij een toernooi op
 De volgende editie neemt de servers van de games over. Lanhalla toont enkel
 wat jij invult: het start, controleert of bestuurt geen server.
 
+Stemmen op het volgende spel
+Ga in het beheer naar Extra's > Volgend spel.
+1. Tik de games weg die je niet wil laten kiezen en start de stemming.
+2. Iedereen kiest op de gsm, onder Nu of Meer > Volgend spel.
+3. Stop de stemming: de uitslag komt op het grote scherm. Is het gelijk,
+   laat dan het lot kiezen of laat opnieuw stemmen op enkel die games.
+
 Streams van YouTube en Twitch
 Ga in het beheer naar "Stream en scherm".
 1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op

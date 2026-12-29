@@ -45,6 +45,13 @@ a tournament.
 The next edition takes the servers of the games along. Lanhalla only shows
 what you typed: it does not start, check or control a server.
 
+Vote on the next game
+Go to Extras > Next game in the management page.
+1. Tap away the games that should not be a choice and start the vote.
+2. Everyone chooses on their phone, under Now or More > Next game.
+3. Stop the vote: the result appears on the big screen. When games tie,
+   let chance decide or let everyone vote again on just those games.
+
 Streams from YouTube and Twitch
 Go to "Stream and screen" in the management page.
 1. Paste the link of a YouTube video or a Twitch channel and click Add.
