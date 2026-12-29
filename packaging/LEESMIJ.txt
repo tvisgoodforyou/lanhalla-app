@@ -92,6 +92,18 @@ parcours en de snelste tijd telt, bijvoorbeeld in Trackmania.
    dan krijgen de eerste drie plaatsen nu 3, 2 en 1 punten.
 Lanhalla leest geen tijden uit het spel of van een server.
 
+Quiz
+Ga in het beheer naar Extra's > Quiz.
+1. Typ eigen vragen met twee tot vier antwoorden en duid het juiste aan, of
+   voeg de kant-en-klare vragen toe.
+2. Klik op "Quiz starten" en open het grote scherm. Spelers kiezen Quiz op
+   hun gsm.
+3. Toon de vragen een voor een. Een vraag sluit als de tijd om is. Pas dan
+   ziet iedereen het juiste antwoord.
+4. Toon tussendoor de tussenstand, en klik op het einde op "Quiz afronden".
+In de lijst staan de juiste antwoorden, dus open die niet op een scherm dat
+iedereen ziet.
+
 Streams van YouTube en Twitch
 Ga in het beheer naar "Stream en scherm".
 1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op

@@ -2,6 +2,7 @@ import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, icon, live,
 import { awardName, winnerNames } from './awards.js';
 import { startSlides } from './dias.js';
 import { songName } from './muziek.js';
+import { createQuizScreen } from './quiz.js';
 import { createGameView } from './spelbeeld.js';
 import { showWall } from './streams.js';
 import { nextGameCover, nextGameLine } from './volgende.js';
@@ -12,6 +13,7 @@ import { bracket, champion, groupTable } from './toernooi.js';
 const app = document.getElementById('app');
 const token = location.hash.slice(1);
 const game = createGameView({ token, onChange: () => render() });
+const quiz = createQuizScreen(() => refresh());
 let online = true;
 let data = null;
 let seen = -1; // the last draw that was shown; -1 until the first answer
@@ -40,6 +42,7 @@ async function refresh() {
   } catch (e) {
     if (e.status === 401) {
       data = null;
+      quiz.show(null);
       game.show([]);
       showWall([]);
       return mount(app, h('p', { class: 'notice' }, errorText(e)));
@@ -93,6 +96,7 @@ function ladderRows() {
 function render() {
   if (!data) return;
   if (!data.edition) {
+    quiz.show(null);
     game.show([]);
     return showWall([]);
   }
@@ -119,10 +123,11 @@ function render() {
         last.length > 0 && h('div', {}, h('h2', {}, t('justHappened')), last.map((m) => h('div', { class: 'last cut' }, resultLine(m)))))),
     bottom.length > 0 && h('div', { class: 'ticker', role: 'status' }, bottom.map((x) => h('div', {}, x)))));
   // Nothing may lie on top of a player of YouTube or Twitch, so those make room.
-  showWall(game.on() ? [] : data.streams);
+  quiz.show(data.quiz);
+  showWall(game.on() || quiz.on() ? [] : data.streams);
   document.body.toggleAttribute('data-game', game.on());
   const ticker = document.querySelector('.ticker'); // an announcement stays readable
-  game.root.style.setProperty('bottom', (ticker ? innerHeight - ticker.getBoundingClientRect().top : 0) + 'px');
+  for (const x of [game.root, quiz.root]) x.style.setProperty('bottom', (ticker ? innerHeight - ticker.getBoundingClientRect().top : 0) + 'px');
 }
 
 // showDraw covers the screen for a moment with a new draw by the organiser.

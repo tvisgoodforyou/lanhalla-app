@@ -38,6 +38,7 @@ Vijf knoppen onderaan. Wat je het vaakst nodig hebt staat vooraan, de rest zit a
 <table><tr>
 <td width="25%" valign="top"><img src="img/p-fame.webp" width="200" alt="Scherm: Hall of Fame"><br><b>Hall of Fame</b><br>Kampioenen, scores en foto’s van alle edities samen.</td>
 <td width="25%" valign="top"><img src="img/p-profile.webp" width="200" alt="Scherm: Profiel"><br><b>Profiel</b><br>Foto, clan tag, status, je punten en edities, taal, stijl en meldingen.</td>
+<td width="25%" valign="top"><img src="img/p-quiz.webp" width="200" alt="Scherm: Quiz"><br><b>Quiz</b><br>Vragen op het groot scherm, antwoorden hier. Snel en juist geeft de meeste punten.</td>
 <td width="25%" valign="top"><b>Verborgen</b><br>Er zitten ook geheime achievements in. Die ontdek je zelf.</td>
 </tr></table>
 
@@ -66,7 +67,7 @@ Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, tijdritten, LAN Bingo, Voorspellingen, Awards en Wall of Shame, elk met een eigen tabblad.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, tijdritten, LAN Bingo, Voorspellingen, quiz, Awards en Wall of Shame, elk met een eigen tabblad.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Scherm: Gameservers"><br><b>Gameservers</b><br>Vul in waar jullie spelen, voor een hele game of voor één toernooi. Spelers zien het bij hun match. Het komt nooit op het groot scherm, in OBS of in Discord.</td>
 </tr></table>
 
@@ -110,6 +111,10 @@ Open het op een tv of beamer. Niemand hoeft er iets aan te doen, en wie de link 
 <td width="50%" valign="top"><img src="img/s-game.webp" width="420" alt="Scherm: Spelbeeld"><br><b>Spelbeeld</b><br>Eerst de spelers van de match die bezig is, anders iedereen om de beurt.</td>
 </tr></table>
 
+<table><tr>
+<td width="50%" valign="top"><img src="img/s-quiz.webp" width="420" alt="Scherm: Quiz"><br><b>Quiz</b><br>De organisator toont jullie eigen vragen één voor één. Als de tijd om is, verschijnt het juiste antwoord, en dan de stand.</td>
+</tr></table>
+
 ## OBS Studio
 
 Drie doorzichtige lagen voor je livestream, plus het spelbeeld van je spelers. Je plakt elke link in OBS als browserbron. Enkel wie uitzendt heeft OBS nodig.
@@ -143,6 +148,7 @@ Je doet iets één keer, en het verschijnt overal waar het nodig is. Kolommen me
 | **Organisator draait aan het wiel** | Laatste trekkingen | Heel het scherm | – | – | – | – |
 | **Stemming over het volgende spel** | Kiezen, bij Nu | Onderaan, en de uitslag op heel het scherm | – | – | – | – |
 | **Iemand heeft bingo** | Stand | Heel het scherm | – | – | – | – |
+| **Quizvraag getoond** | Antwoord kiezen | Heel het scherm | – | – | – | – |
 | **Award getoond** | Winnaars | Heel het scherm | – | – | – | – |
 | **Nieuwe foto of video** | Album | Tussendoor | – | – | – | – |
 | **Nieuw chatbericht** | Teller bij Chat | – | – | – | – | Seintje |
@@ -156,7 +162,7 @@ Gevoelige zaken blijven bij één persoon: de hoofdorganisator, op de pc met het
 - Eigen match starten, winnaar doorgeven en de uitslag bevestigen
 - Chatten, buddies vragen, foto’s en memes posten
 - Bestellingen en kosten starten
-- Aan het wiel draaien, stemmen, bingo spelen, matchen voorspellen
+- Aan het wiel draaien, stemmen, bingo en de quiz spelen, matchen voorspellen
 - Eigen account verwijderen
 
 ### Andere admin
@@ -190,7 +196,7 @@ De basis werkt meteen. De extra’s staan uit tot je ze zelf instelt.
 - Matchen, ladder, toernooien en gameservers
 - Chat, buddies en status
 - Album, eten, kosten en wiel
-- Bingo, Voorspellingen, Awards en Hall of Fame
+- Bingo, Voorspellingen, quiz, Awards en Hall of Fame
 - Groot scherm, en OBS op je netwerk
 - Spelbeeld van spelers op Windows
 

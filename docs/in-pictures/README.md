@@ -38,6 +38,7 @@ Five buttons at the bottom. What you need most comes first, the rest is behind M
 <table><tr>
 <td width="25%" valign="top"><img src="img/p-fame.webp" width="200" alt="Screen: Hall of Fame"><br><b>Hall of Fame</b><br>Champions, scores and photos of all editions together.</td>
 <td width="25%" valign="top"><img src="img/p-profile.webp" width="200" alt="Screen: Profile"><br><b>Profile</b><br>Photo, clan tag, status, your points and editions, language, style and notifications.</td>
+<td width="25%" valign="top"><img src="img/p-quiz.webp" width="200" alt="Screen: Quiz"><br><b>Quiz</b><br>Questions on the big screen, answers here. Quick and right gives the most points.</td>
 <td width="25%" valign="top"><b>Hidden</b><br>There are secret achievements too. You find those out yourself.</td>
 </tr></table>
 
@@ -66,7 +67,7 @@ You set up a new LAN party in four steps. After that you manage everything from 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, a vote on the next game, food and drinks, costs, game servers, time trials, LAN Bingo, Predictions, Awards and Wall of Shame, each with its own tab.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, a vote on the next game, food and drinks, costs, game servers, time trials, LAN Bingo, Predictions, quiz, Awards and Wall of Shame, each with its own tab.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Screen: Game servers"><br><b>Game servers</b><br>Fill in where you play, for a whole game or for one tournament. Players see it with their match. It is never on the big screen, in OBS or in Discord.</td>
 </tr></table>
 
@@ -110,6 +111,10 @@ Open it on a TV or projector. Nobody has to touch it, and anyone with the link c
 <td width="50%" valign="top"><img src="img/s-game.webp" width="420" alt="Screen: Game view"><br><b>Game view</b><br>First the players of the match being played, otherwise everyone takes turns.</td>
 </tr></table>
 
+<table><tr>
+<td width="50%" valign="top"><img src="img/s-quiz.webp" width="420" alt="Screen: Quiz"><br><b>Quiz</b><br>The organiser shows your own questions one by one. The right answer appears when the time is up, and then the standing.</td>
+</tr></table>
+
 ## OBS Studio
 
 Three transparent layers for your live stream, plus the game view of your players. You paste each link into OBS as a browser source. Only the person who broadcasts needs OBS.
@@ -143,6 +148,7 @@ You do something once, and it appears everywhere it is needed. You turn on the c
 | **Organiser spins the wheel** | Latest draws | The whole screen | – | – | – | – |
 | **Vote on the next game** | Choose, under Now | At the bottom, and the result on the whole screen | – | – | – | – |
 | **Someone has bingo** | Ranking | The whole screen | – | – | – | – |
+| **Quiz question shown** | Choose an answer | The whole screen | – | – | – | – |
 | **Award shown** | Winners | The whole screen | – | – | – | – |
 | **New photo or video** | Album | In between | – | – | – | – |
 | **New chat message** | Counter at Chat | – | – | – | – | Notification |
@@ -156,7 +162,7 @@ Sensitive things stay with one person: the main organiser, on the PC with the pa
 - Start their own match, report the winner and confirm the result
 - Chat, ask buddies, post photos and memes
 - Start orders and costs
-- Spin the wheel, vote, play bingo, predict matches
+- Spin the wheel, vote, play bingo, predict matches and the quiz
 - Delete their own account
 
 ### Other admin
@@ -190,7 +196,7 @@ The basics work right away. The extras are off until you set them up.
 - Matches, ladder, tournaments and game servers
 - Chat, buddies and status
 - Album, food, costs and wheel
-- Bingo, Predictions, Awards and Hall of Fame
+- Bingo, Predictions, quiz, Awards and Hall of Fame
 - Big screen, and OBS on your network
 - Game view of players on Windows
 

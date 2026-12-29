@@ -282,6 +282,7 @@ func (a *App) Handler() http.Handler {
 	a.lightRoutes(mux)
 	a.signupRoutes(mux)
 	a.castRoutes(mux)
+	a.quizRoutes(mux)
 
 	// The management page: on the server PC, or through the https address.
 	mux.HandleFunc("GET /api/admin/status", a.protected(a.adminStatus))

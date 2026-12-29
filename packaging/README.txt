@@ -87,6 +87,18 @@ course and the fastest time counts, for example in Trackmania.
    three places then get 3, 2 and 1 points.
 Lanhalla does not read times from the game or from a server.
 
+Quiz
+Go to Extras > Quiz in the management page.
+1. Type your own questions with two to four answers and mark the right one,
+   or add the ready-made ones.
+2. Click "Start quiz" and open the big screen. Players choose Quiz on their
+   phone.
+3. Show the questions one by one. A question closes when the time is up. Only
+   then does everyone see the right answer.
+4. Show the standing in between, and click "Finish quiz" at the end.
+The list shows the right answers, so do not open it on a screen that everyone
+can see.
+
 Streams from YouTube and Twitch
 Go to "Stream and screen" in the management page.
 1. Paste the link of a YouTube video or a Twitch channel and click Add.

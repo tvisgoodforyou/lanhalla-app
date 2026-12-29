@@ -8,7 +8,7 @@ import (
 func TestPartsTurnOffAndOn(t *testing.T) {
 	h, admin, ids, codes := party(t)
 	noor := login(t, h, codes[0])
-	paths := map[string]string{"chat": "/api/chats", "album": "/api/album?wall=photo", "wheel": "/api/draws", "food": "/api/food", "costs": "/api/costs", "fame": "/api/hall", "bingo": "/api/bingo", "awards": "/api/awards", "shame": "/api/shame", "nextgame": "/api/nextgame", "guesses": "/api/guesses", "music": "/api/music"}
+	paths := map[string]string{"chat": "/api/chats", "album": "/api/album?wall=photo", "wheel": "/api/draws", "food": "/api/food", "costs": "/api/costs", "fame": "/api/hall", "bingo": "/api/bingo", "quiz": "/api/quiz", "awards": "/api/awards", "shame": "/api/shame", "nextgame": "/api/nextgame", "guesses": "/api/guesses", "music": "/api/music"}
 	admin.call(200, "POST", "/api/admin/tournaments", tourInput(1, 0, 0, ids...))
 	noor.call(200, "POST", "/api/food", m{"title": "Friet", "minutes": 30, "menu": []string{}})
 	works := func(path string) {
