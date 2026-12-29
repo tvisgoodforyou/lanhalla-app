@@ -48,6 +48,15 @@ Ga in het beheer naar Extra's > Gameservers, of klik bij een toernooi op
 De volgende editie neemt de servers van de games over. Lanhalla toont enkel
 wat jij invult: het start, controleert of bestuurt geen server.
 
+Terugblik op het weekend
+Ga in het beheer naar Extra's > Terugblik, tijdens of na de lanparty.
+1. Lanhalla vult de uitslagen vanzelf in. Kies welke namen, foto's en
+   blunders mee mogen. Kies je iemand niet, dan staat er "een speler".
+2. Toon ze aan de spelers, of speel ze af op het grote scherm.
+3. Klik op "Bestand opslaan" en kijk het bestand na voor je het doorstuurt.
+Er gaat niets vanzelf online. Spelers kunnen zichzelf erbuiten houden onder
+Meer > Terugblik.
+
 Streams van YouTube en Twitch
 Ga in het beheer naar "Stream en scherm".
 1. Plak de link van een YouTube-video of een Twitch-kanaal en klik op

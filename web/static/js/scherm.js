@@ -1,6 +1,7 @@
 import { api, applyBrand, applyTheme, clock, errorText, h, hasScore, icon, live, loadTexts, logo, mount, playerName, resultLine, setLang, sideName, t, timeOf, versus } from './common.js';
 import { awardName, winnerNames } from './awards.js';
 import { startSlides } from './dias.js';
+import { createRecapShow } from './recap.js';
 import { createGameView } from './spelbeeld.js';
 import { showWall } from './streams.js';
 import { teamList, spinningWheel } from './wiel.js';
@@ -9,6 +10,7 @@ import { bracket, champion, groupTable } from './toernooi.js';
 const app = document.getElementById('app');
 const token = location.hash.slice(1);
 const game = createGameView({ token, onChange: () => render() });
+const recap = createRecapShow();
 let online = true;
 let data = null;
 let seen = -1; // the last draw that was shown; -1 until the first answer
@@ -20,7 +22,9 @@ async function refresh() {
   try {
     data = await api('GET', '/api/screen', undefined, { Authorization: 'Bearer ' + token });
     online = true;
-    game.show(data.edition && data.cast.onScreen ? data.cast.shown : []);
+    setLang(data.org.lang);
+    recap.show(data.org, data.recap);
+    game.show(data.edition && data.cast.onScreen && !recap.on() ? data.cast.shown : []);
     const id = data.draw?.id || 0;
     if (seen >= 0 && id > seen) showDraw(data.draw);
     seen = Math.max(seen, id);
@@ -33,6 +37,7 @@ async function refresh() {
   } catch (e) {
     if (e.status === 401) {
       data = null;
+      recap.show();
       game.show([]);
       showWall([]);
       return mount(app, h('p', { class: 'notice' }, errorText(e)));
@@ -97,7 +102,7 @@ function render() {
         last.length > 0 && h('div', {}, h('h2', {}, t('justHappened')), last.map((m) => h('div', { class: 'last cut' }, resultLine(m)))))),
     bottom.length > 0 && h('div', { class: 'ticker', role: 'status' }, bottom.map((x) => h('div', {}, x)))));
   // Nothing may lie on top of a player of YouTube or Twitch, so those make room.
-  showWall(game.on() ? [] : data.streams);
+  showWall(game.on() || recap.on() ? [] : data.streams);
   document.body.toggleAttribute('data-game', game.on());
   const ticker = document.querySelector('.ticker'); // an announcement stays readable
   game.root.style.setProperty('bottom', (ticker ? innerHeight - ticker.getBoundingClientRect().top : 0) + 'px');

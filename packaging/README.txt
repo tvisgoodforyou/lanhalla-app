@@ -45,6 +45,15 @@ a tournament.
 The next edition takes the servers of the games along. Lanhalla only shows
 what you typed: it does not start, check or control a server.
 
+Recap of the weekend
+Go to Extras > Recap in the management page, during or after the LAN party.
+1. Lanhalla fills in the results by itself. Choose which names, photos and
+   blunders go along. Without a choice, someone is just "a player".
+2. Show it to the players, or play it on the big screen.
+3. Click "Save file" and check the file before you send it to others.
+Nothing goes online by itself. Players can keep themselves out of it under
+More > Recap.
+
 Streams from YouTube and Twitch
 Go to "Stream and screen" in the management page.
 1. Paste the link of a YouTube video or a Twitch channel and click Add.

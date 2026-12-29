@@ -2,6 +2,7 @@
 
 ## Next version
 
+- **Recap**: a look back on the LAN party with the results, awards, photos and blunders, in Extras > Recap. The organiser chooses which names, photos and blunders go along, shows it to the players or on the big screen, and can save it as one file to send to others. Nothing goes online by itself. Players can keep themselves out of it. Like every part, it can be turned off.
 - With Lanhalla open in six or more tabs of one browser, pictures such as the logo on *About Lanhalla* stayed away and a new tab did not open. A tab in the background now leaves room for the others.
 
 ## 1.2.0

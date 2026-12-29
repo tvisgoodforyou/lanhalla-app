@@ -66,7 +66,7 @@ You set up a new LAN party in four steps. After that you manage everything from 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, food and drinks, costs, game servers, LAN Bingo, Awards and Wall of Shame, each with its own tab.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, food and drinks, costs, game servers, LAN Bingo, Awards, Wall of Shame and the recap, each with its own tab.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Screen: Game servers"><br><b>Game servers</b><br>Fill in where you play, for a whole game or for one tournament. Players see it with their match. It is never on the big screen, in OBS or in Discord.</td>
 </tr></table>
 

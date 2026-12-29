@@ -274,6 +274,7 @@ func (a *App) Handler() http.Handler {
 	a.eggRoutes(mux)
 	a.awardRoutes(mux)
 	a.shameRoutes(mux)
+	a.recapRoutes(mux)
 	a.pushRoutes(mux)
 	a.lightRoutes(mux)
 	a.signupRoutes(mux)

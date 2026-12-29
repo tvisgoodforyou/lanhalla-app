@@ -59,6 +59,14 @@ func fillParty(t *testing.T, s *Store, h http.Handler) (admin, noor *client, ids
 	if _, err := s.db.Exec("INSERT INTO award_winners (award_id, player_id) VALUES (2, ?)", ids[0]); err != nil { // votes and winners are never there together
 		t.Fatal(err)
 	}
+	tank.call(200, "PUT", "/api/recap/off", m{"on": true})
+	admin.call(200, "PUT", "/api/admin/recap", m{"edition": 1, "what": "name", "id": ids[0], "on": true})
+	for _, q := range []string{"INSERT INTO recap_photos SELECT id FROM album_items", "INSERT INTO recap_blunders SELECT id FROM shame_posts"} { // both were taken back above
+		if _, err := s.db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	admin.call(200, "PUT", "/api/admin/recap", m{"edition": 1, "what": "open", "on": true})
 	if _, err := s.db.Exec("INSERT INTO signup_settings (edition_id, until, link_key) VALUES (1, '2027-02-19', 'GEHEIMlink')"); err != nil {
 		t.Fatal(err)
 	}
@@ -169,7 +177,7 @@ func TestDeleteFullEdition(t *testing.T) {
 	admin.call(200, "DELETE", "/api/admin/editions/1", m{"name": "Winter"})
 	checkKeys(t, s)
 	stays := []string{"org", "sessions", "admins", "admin_sessions", "sso_links", "push_devices", "players", "editions", "edition_players", "games", "game_servers",
-		"chats", "chat_members", "messages", "reactions", "reports", "files", "blocks", "buddies", "shame_off"}
+		"chats", "chat_members", "messages", "reactions", "reports", "files", "blocks", "buddies", "shame_off", "recap_off"}
 	var tables []string
 	if err := s.tx(func(tx *sql.Tx) (err error) { tables, err = tableNames(tx); return }); err != nil {
 		t.Fatal(err)
