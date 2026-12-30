@@ -29,7 +29,7 @@ import { streamList } from './streams.js';
 import { createNextGame } from './volgende.js';
 import { trialsCard, trialsPage } from './tijdritten.js';
 import { fullCard, fullChoice, fullOnTap } from './volledig.js';
-import { forYou, sawPage } from './voorjou.js';
+import { forYou, sawPage, waiting } from './voorjou.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
@@ -104,6 +104,7 @@ async function refresh() {
     shown = next;
     render();
   }
+  drawWaiting(); // also on a page that draws itself
   if (data?.eggs) tellEggs(data.me.id, data.eggs);
   if (data) pushSync(data.me.id, data.push);
   if (data) firstGuide('player' + data.me.id, guide);
@@ -152,6 +153,14 @@ function drawUnread() {
   if (ui.unread) document.title = `(${ui.unread}) ${document.title}`;
 }
 
+function drawWaiting() {
+  const badge = document.getElementById('waiting');
+  if (!badge) return;
+  const n = data ? waiting(data) : 0;
+  if (badge.textContent !== String(n)) badge.textContent = String(n);
+  badge.hidden = !n;
+}
+
 function render() {
   // The chat draws itself, so that nothing someone is typing gets lost.
   if (data && (!partOn(data.org, ui.tab) || (ui.tab === 'cast' && !data.cast.on) || (ui.tab === 'servers' && !data.servers.length) || (ui.tab === 'trials' && !data.trials.length))) ui.tab = 'now'; // it was just turned off
@@ -163,6 +172,7 @@ function render() {
   mount(app, data ? appView() : joinView());
   chat.online(ui.online);
   drawUnread();
+  drawWaiting();
 }
 
 function joinView() {
@@ -264,7 +274,7 @@ function appView() {
     h('nav', { class: 'tabs', 'aria-label': t('menu') }, tabs().map(([id, key]) =>
       h('button', {
         'data-k': 'tab' + id, 'aria-current': ui.tab === id || (id === 'more' && inMore()) ? 'page' : undefined, onclick: () => show(id),
-      }, icon(id), h('span', {}, t(key)), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatNews'), role: 'status', hidden: true })))));
+      }, icon(id), h('span', {}, t(key)), id === 'now' && h('span', { id: 'waiting', class: 'badge', 'aria-label': t('forYou'), role: 'status', hidden: true }), id === 'chat' && h('span', { id: 'unread', class: 'badge', 'aria-label': t('chatNews'), role: 'status', hidden: true })))));
 }
 
 function showTournament(id) {

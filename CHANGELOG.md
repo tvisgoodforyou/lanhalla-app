@@ -2,7 +2,7 @@
 
 ## Next version
 
-- **For you**: the page *Now* has one short list of what still waits for you: a vote, an order for food, a match to predict or money to pay. Results of the Random Wheel are there too, until you had a look. Nothing to do means no list.
+- **For you**: the page *Now* has one short list of what still waits for you: a vote, an order for food, a match to predict or money to pay. Results of the Random Wheel are there too, until you had a look. Nothing to do means no list. The number on the tab *Now* shows on every page how much there is.
 - **Full screen on the phone**: on Android the address bar of the browser goes away with the first tap, also on the local network. It comes back while you type, because the keyboard would cover the text otherwise. Turn it off in Profile. On an iPhone or iPad this only works from the Home Screen, so Lanhalla shows how to put it there.
 - **Clearer menus**: with all the new parts, *More* on the phone, *Extras* and the list of parts are in groups: Play, Together, For fun and Looking back. The tour goes by group, so it stays short. The big screen shows at most two lines of news at a time next to the announcement.
 - **The place moved to *Schedule***: the address and the link to the map are at the top there, so *Now* is only about what goes on.

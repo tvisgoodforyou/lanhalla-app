@@ -59,10 +59,22 @@ export function sawPage(data, page) {
   store(place(data), JSON.stringify(all.map((x) => x.key).filter((k) => old.includes(k) || fresh.includes(k))));
 }
 
+function linesOf(data) {
+  const old = seen(data);
+  return [...todo(data), ...news(data).filter((x) => !old.includes(x.key))];
+}
+
+// waiting is the number on the tab of the first page. Two more things wait there
+// outside the list: a quiz that runs, and a result that this player has to confirm.
+export function waiting(data) {
+  const has = (side) => side.some((p) => p.id === data.me.id);
+  const confirm = data.matches.filter((m) => m.status === 'reported' && has(m.reportedBy === 'a' ? m.b : m.a));
+  return linesOf(data).length + (data.quiz && joins(data) ? 1 : 0) + confirm.length;
+}
+
 // forYou is the card, or nothing when there is nothing to do.
 export function forYou(data, open) {
-  const old = seen(data);
-  const lines = [...todo(data), ...news(data).filter((x) => !old.includes(x.key))];
+  const lines = linesOf(data);
   return lines.length > 0 && h('section', { class: 'card for-you' }, h('h2', {}, t('forYou')), h('ul', { class: 'more-list' }, lines.map((x) => h('li', {},
     h('button', { 'data-k': 'fy' + (x.key || x.page), onclick: () => open(x.page) }, icon(x.page),
       h('span', { class: 'grow wrap' }, h('strong', {}, x.title), x.text && h('span', { class: 'sub' }, x.text)), icon('next'))))));
