@@ -303,8 +303,6 @@ function nowView() {
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
       h('button', { class: 'btn', 'data-k': 'tour' + x.id, onclick: () => showTournament(x.id) }, icon('tournaments'), t('tourShow')))),
     data.edition.announcement && h('section', {}, h('h2', {}, t('announcement')), h('p', { class: 'wrap' }, data.edition.announcement)),
-    data.edition.pin && h('section', {}, h('h2', {}, t('location')), data.edition.place && h('p', { class: 'wrap' }, data.edition.place),
-      h('a', { class: 'btn', 'data-k': 'where', href: mapLink(data.edition.pin), target: '_blank', rel: 'noopener noreferrer' }, icon('pin'), t('mapLink'))),
     partOn(data.org, 'album') && data.album.last.length > 0 && h('section', {}, h('h2', {}, t('albumLatest')),
       h('button', { class: 'album-strip', 'data-k': 'strip', 'aria-label': t('album'), onclick: () => openMore('album') }, data.album.last.map((i) =>
         h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),
@@ -364,6 +362,18 @@ function ladderView() {
 }
 
 function programView() {
+  return [whereCard(), programList()];
+}
+
+// whereCard is for who still has to get here, so it is not on the first page.
+function whereCard() {
+  const { pin, place } = data.edition;
+  return pin && h('ul', { class: 'more-list card' }, h('li', {},
+    h('a', { 'data-k': 'where', href: mapLink(pin), target: '_blank', rel: 'noopener noreferrer' }, icon('pin'),
+      h('span', { class: 'grow' }, h('strong', { class: 'wrap' }, place || t('location')), h('span', { class: 'sub' }, t('mapLink'))), icon('next'))));
+}
+
+function programList() {
   if (!data.tournaments.length) return matchList(data.matches);
   const seg = segmented([['matches', t('matches')], ['tournaments', t('tournaments')]], ui.program, (v) => { ui.program = v; render(); }, 'prog', t('tabProgram'));
   if (ui.program === 'matches') return [seg, matchList(data.matches)];
