@@ -14,29 +14,38 @@ const wanted = () => store('full') !== 'off';
 const enter = () => document.documentElement.requestFullscreen().catch(() => {});
 
 // In full screen the keyboard of Android lies over the page, and the browser
-// does not tell. So Lanhalla leaves it for as long as someone types.
-const typing = () => document.activeElement?.matches('textarea, input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color])');
-const inChat = () => document.body.classList.contains('chat-open');
+// does not tell. Leaving when the keyboard already opens is too late: a real
+// phone still hid the text. So a page with a text field is never in full screen.
+const TEXT = 'textarea, input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color])';
+const canType = () => [...document.querySelectorAll(TEXT)].some((el) => el.getClientRects().length);
+
+let leaving = false;
 async function leaveToType() {
-  if (document.fullscreenElement !== document.documentElement || !typing()) return;
+  if (leaving || document.fullscreenElement !== document.documentElement || !canType()) return;
+  leaving = true;
+  // A field can get the focus the moment it appears. Then the keyboard waits
+  // until the page has its normal size again.
+  const field = document.activeElement?.matches(TEXT) && document.activeElement;
+  if (field) field.blur();
   await document.exitFullscreen().catch(() => {});
-  // The page changes size a few times while the keyboard comes up.
-  const seen = () => { if (typing()) document.activeElement.scrollIntoView({ block: 'nearest' }); };
-  window.visualViewport?.addEventListener('resize', seen);
-  setTimeout(() => window.visualViewport?.removeEventListener('resize', seen), 1500);
+  if (field) {
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    if (field.isConnected && document.activeElement === document.body) field.focus();
+  }
+  leaving = false;
 }
 
 // fullOnTap goes to full screen with the first tap. The back button of the
 // phone leaves it, and the next tap returns to it. This listens last, because
-// one tap allows one thing: a button that opens the camera goes first. An open
-// conversation stays as it is, or it would jump between every two messages.
+// one tap allows one thing: a button that opens the camera goes first.
 export function fullOnTap() {
   if (!able) return;
   document.addEventListener('click', (e) => {
-    if (wanted() && !document.fullscreenElement && !typing() && !inChat() && !e.target.closest('input, select, textarea, label, a')) enter();
+    if (wanted() && !leaving && !document.fullscreenElement && !canType() && !e.target.closest('input, select, textarea, label, a')) enter();
   });
   document.addEventListener('focusin', leaveToType);
   document.addEventListener('fullscreenchange', leaveToType); // the field was faster
+  new MutationObserver(leaveToType).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
 }
 
 const steps = () => h('ol', { class: 'how' }, h('li', {}, t('pushIphone1')), h('li', {}, t('pushIphone2')));
@@ -57,8 +66,6 @@ export function fullChoice() {
   return h('section', { class: 'stack' }, h('h2', {}, t('full')),
     h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-k': 'full', checked: wanted(), onchange: (e) => {
       store('full', e.target.checked ? 'on' : 'off');
-      if (e.target.checked) enter();
-      else if (document.fullscreenElement) document.exitFullscreen();
     } }), t('fullOn')),
     h('p', { class: 'sub' }, t('fullHint')));
 }
