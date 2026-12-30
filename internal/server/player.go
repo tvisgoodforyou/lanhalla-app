@@ -129,6 +129,18 @@ func (a *App) me(w http.ResponseWriter, r *http.Request, p *player) error {
 			return err
 		}
 	}
+	ordered := []int64{}
+	if e != nil && !o.off("food") {
+		if ordered, err = a.store.foodOrdered(e.ID, p.ID); err != nil {
+			return err
+		}
+	}
+	out["ordered"] = ordered
+	if e != nil && !o.off("wheel") {
+		if out["draws"], err = a.store.drawNews(e.ID, p.ID); err != nil {
+			return err
+		}
+	}
 	if e != nil && !o.off("bingo") {
 		if out["bingo"], err = a.store.bingoNow(e.ID, p.ID); err != nil {
 			return err

@@ -102,16 +102,6 @@ export function createNextGame(url) {
   return { el, refresh, draw, open };
 }
 
-// nextGameCard calls for a vote on the first page of a player, and then shows
-// the result for a while.
-export function nextGameCard(v, open) {
-  if (!v || (v.state === 'closed' && !wonGames(v).length)) return null;
-  const [title, text] = v.state === 'closed' ? [t('ngWon', { x: wonGames(v)[0] }), ''] : v.state === 'tie' ? [t('ngTie'), t('ngTieWait')] : [t(v.round > 1 ? 'ngAgainNow' : 'ngNow'), v.mine ? t('ngVoted') : ''];
-  const todo = v.state === 'open' && !v.mine;
-  return h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', { class: 'wrap' }, title), text && h('div', { class: 'sub' }, text)),
-    h('button', { class: todo ? 'btn primary' : 'btn', 'data-k': 'nextgame', onclick: open }, t(todo ? 'awardGo' : 'awardSee')));
-}
-
 // The big screen: a line at the bottom as long as the vote is not over, and the
 // whole screen for a moment when something happens.
 export const nextGameLine = (v) => (v?.state === 'open' ? `${t('ngPhone')} ${t('ngCount', { n: v.voters })}` : v?.state === 'tie' && t('ngTie') + ' ' + wonGames(v).join(', '));

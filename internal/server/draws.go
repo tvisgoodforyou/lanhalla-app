@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -14,7 +15,13 @@ const (
 	maxLots    = 20
 	maxOptions = 50
 	maxTeams   = 20
+	drawFresh  = 12 * time.Hour // how long the first page of a player shows a draw
+	newsDraws  = 3              // and how many at once
 )
+
+// drawQuiet keeps a draw off the first page of the players until the wheel on
+// the big screen stopped turning.
+var drawQuiet = 8 * time.Second
 
 const drawTables = `
 CREATE TABLE draws (
@@ -159,6 +166,34 @@ func (s *Store) screenDraw(edition int64) (*drawing, error) {
 	return nil, nil
 }
 
+// drawNote is a draw on the first page of a player. A secret draw never says
+// here whose name it is.
+type drawNote struct {
+	ID      int64  `json:"id"`
+	Kind    string `json:"kind"`
+	Title   string `json:"title"`
+	Group   int    `json:"group"` // of the viewer: 1 is the winner of a pick, or the number of the team
+	Name    string `json:"name"`  // pick: who or what came out
+	Deleted bool   `json:"deleted,omitempty"`
+}
+
+// drawNews gives the last draws that matter to this player: those with their
+// name in it, and those of the organiser between things instead of people. Who
+// did the draw saw the result already.
+func (s *Store) drawNews(edition, viewer int64) ([]drawNote, error) {
+	at := time.Now()
+	return query(s, func(r *sql.Rows, d *drawNote) error {
+		return r.Scan(&d.ID, &d.Kind, &d.Title, &d.Group, &d.Name, &d.Deleted)
+	}, `SELECT d.id, d.kind, d.title, COALESCE(mine.grp, 0), COALESCE(p.name, won.text, ''), COALESCE(p.deleted, 0) FROM draws d
+		LEFT JOIN draw_entries mine ON mine.draw_id = d.id AND mine.player_id = ?1
+		LEFT JOIN draw_entries won ON won.draw_id = d.id AND d.kind = 'pick' AND won.grp = 1
+		LEFT JOIN players p ON p.id = won.player_id
+		WHERE d.edition_id = ?2 AND d.created > ?3 AND d.created <= ?4 AND d.player_id IS NOT ?1
+		AND (mine.draw_id IS NOT NULL OR (d.kind = 'pick' AND d.player_id IS NULL
+			AND NOT EXISTS (SELECT 1 FROM draw_entries x WHERE x.draw_id = d.id AND x.player_id IS NOT NULL)))
+		ORDER BY d.id DESC LIMIT ?5`, viewer, edition, stamp(at.Add(-drawFresh)), stamp(at.Add(-drawQuiet)), newsDraws)
+}
+
 func (a *App) addDraw(w http.ResponseWriter, r *http.Request, who int64) error {
 	var in struct {
 		Kind    string   `json:"kind"`
@@ -284,6 +319,7 @@ func (a *App) addDraw(w http.ResponseWriter, r *http.Request, who int64) error {
 		return err
 	}
 	a.hub.changed()
+	time.AfterFunc(drawQuiet+50*time.Millisecond, a.hub.changed) // see drawNews
 	return writeJSON(w, http.StatusOK, map[string]any{"id": id, "winner": winner})
 }
 

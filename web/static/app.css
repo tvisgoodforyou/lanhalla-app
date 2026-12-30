@@ -146,6 +146,8 @@ svg.logo { color: var(--tint); }
 .more-list .icon { width: 24px; height: 24px; }
 .more-list .icon:first-child { color: var(--tint); }
 .more-list .grow > * { display: block; }
+.for-you { padding-bottom: 6px; }
+.for-you .more-list { padding: 0; }
 
 /* Album */
 .album-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }

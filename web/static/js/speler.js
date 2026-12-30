@@ -12,7 +12,7 @@ import { createQuiz } from './quiz.js';
 import { createChat } from './chat.js';
 import { eggList, tellEggs, watchEggs } from './eggs.js';
 import { createFood } from './eten.js';
-import { createCosts, money } from './kosten.js';
+import { createCosts } from './kosten.js';
 import { createGuesses } from './voorspellen.js';
 import { createHall } from './hall.js';
 import { createMusic } from './muziek.js';
@@ -26,9 +26,10 @@ import { myStatus, statusCard, statusFace } from './status.js';
 import { createMyCast } from './regie.js';
 import { serverBox, serversFor, serversPage } from './servers.js';
 import { streamList } from './streams.js';
-import { createNextGame, nextGameCard } from './volgende.js';
+import { createNextGame } from './volgende.js';
 import { trialsCard, trialsPage } from './tijdritten.js';
 import { fullCard, fullChoice, fullOnTap } from './volledig.js';
+import { forYou, sawPage } from './voorjou.js';
 import { createWheel } from './wiel.js';
 import { champion, inTournament, matchLabel, tournamentView } from './toernooi.js';
 
@@ -96,6 +97,7 @@ async function refresh() {
   if (who && ui.tab === 'album') album.refresh();
   if (who && partOn(data.org, 'fame') && (ui.tab === 'fame' || ui.tab === 'profile')) hall.refresh();
   if (data && tools[ui.tab]) tools[ui.tab].refresh();
+  if (data) sawPage(data, ui.tab);
   // Only draw again when something changed, so that an open menu stays open.
   const next = JSON.stringify(data || pub);
   if (next !== shown) {
@@ -201,6 +203,7 @@ function show(tab) {
   ui.clan = null;
   ui.allStatuses = false;
   tools[tab]?.open();
+  sawPage(data, tab);
   if (tab === 'cast') myCast.open();
   if (tab === 'album') album.refresh();
   if (partOn(data.org, 'fame') && (tab === 'fame' || tab === 'profile')) hall.refresh();
@@ -283,21 +286,13 @@ function nowView() {
       : !data.ladders[0].some((r) => r.id === data.me.id) && h('p', { class: 'notice' }, t('notTakingPart')),
     data.quiz && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('quizOn'))),
       h('button', { class: 'btn primary', 'data-k': 'quiz', onclick: () => openMore('quiz') }, t('quizJoin'))),
-    m ? matchCard(m) : h('div', { class: 'card empty' }, t('noMatch')),
+    m && matchCard(m),
+    forYou(data, openMore),
+    !m && h('div', { class: 'card empty' }, t('noMatch')),
     fullCard(render),
-    data.food.map((f) => h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('foodNow', { x: f.title })), f.endsAt && h('div', { class: 'sub' }, t('foodUntil', { x: clock(f.endsAt) }))),
-      h('button', { class: 'btn primary', 'data-k': 'food' + f.id, onclick: () => openMore('food') }, t('foodJoin')))),
-    data.costs?.owe > 0 && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('costYouOwe', { x: money(data.costs.owe, data.costs.currency) }))),
-      h('button', { class: 'btn', 'data-k': 'owe', onclick: () => openMore('costs') }, t('costShow'))),
-    nextGameCard(data.nextgame, () => openMore('nextgame')),
-    data.recap && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('recapReady'))),
-      h('button', { class: 'btn primary', 'data-k': 'recap', onclick: () => openMore('recap') }, t('recapLook'))),
-    awardsCard(),
     statusCard(data.me, data.ladders[0], data.statuses, ui, changed, render),
     data.bingo && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('bingo')), h('div', { class: 'sub' }, t('bingoNow', { n: data.bingo.done, m: data.bingo.of }))),
       h('button', { class: 'btn primary', 'data-k': 'bingo', onclick: () => openMore('bingo') }, t('bingoOpen'))),
-    data.guessTodo > 0 && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t('guessWho')), h('div', { class: 'sub' }, t('guessNow', { n: data.guessTodo }))),
-      h('button', { class: 'btn primary', 'data-k': 'guesses', onclick: () => openMore('guesses') }, t('guessGo'))),
     trialsCard(data, () => openMore('trials')),
     data.tournaments.filter((x) => !x.finished).map((x) => h('section', {}, h('h2', {}, x.name),
       champion(x) || h('div', { class: 'sub' }, inTournament(x, data.me.id) ? t('tourYouPlay') : x.game),
@@ -310,14 +305,6 @@ function nowView() {
         h('span', {}, h('img', { src: `/api/album/${i.id}/thumb`, alt: '' }), i.kind === 'video' && h('span', { class: 'album-play' }, icon('play')))))),
     data.streams.length > 0 && h('section', { class: 'gap' }, h('h2', {}, t(data.streams.length > 1 ? 'streams' : 'stream')), streamList(data.streams)),
   ];
-}
-
-// awardsCard calls for a vote, and later for a look at the winners.
-function awardsCard() {
-  const { state, todo, shown } = data.awards || {};
-  const [title, text, button] = state === 'voting' && todo > 0 ? ['awardNow', t('awardTodo', { n: todo }), 'awardGo'] : state === 'closed' && shown > 0 ? ['awardWinners', '', 'awardSee'] : [];
-  return title && h('div', { class: 'card row spread' }, h('div', { class: 'grow' }, h('h2', {}, t(title)), text && h('div', { class: 'sub' }, text)),
-    h('button', { class: 'btn primary', 'data-k': 'awards', onclick: () => openMore('honours') }, t(button)));
 }
 
 function matchCard(m) {

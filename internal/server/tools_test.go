@@ -218,3 +218,69 @@ func TestLeavingErasesDraws(t *testing.T) {
 		t.Error("nobody is told that the name they drew has left")
 	}
 }
+
+func TestDrawNews(t *testing.T) {
+	old := drawQuiet
+	t.Cleanup(func() { drawQuiet = old })
+	h, admin, ids, codes := party(t)
+	noor, other := login(t, h, codes[0]), login(t, h, codes[1])
+	news := func(c *client) []any {
+		t.Helper()
+		list, _ := c.call(200, "GET", "/api/me", nil)["draws"].([]any)
+		return list
+	}
+
+	admin.call(200, "POST", "/api/admin/draws", newDraw("teams", ids[:2], nil, 2))
+	if n := news(noor); len(n) != 0 {
+		t.Errorf("shown while the wheel still turns: %v", n)
+	}
+	drawQuiet = 0
+	time.Sleep(2 * time.Millisecond)
+	if n := news(noor); len(n) != 1 || n[0].(m)["group"].(float64) == 0 {
+		t.Errorf("no team: %v", n)
+	}
+	if n := news(login(t, h, codes[2])); len(n) != 0 {
+		t.Errorf("a draw between others: %v", n)
+	}
+
+	noor.call(200, "POST", "/api/draws", newDraw("pick", ids[:2], nil, 0))
+	admin.call(200, "POST", "/api/admin/draws", newDraw("lots", ids, nil, 0))
+	time.Sleep(2 * time.Millisecond)
+	if n := news(noor); len(n) != 2 {
+		t.Errorf("own draw is no news: %v", n)
+	}
+	n := news(other)
+	if len(n) != 3 || n[0].(m)["kind"] != "lots" || n[0].(m)["name"] != "" || n[1].(m)["name"] == "" {
+		t.Errorf("wrong news, or a secret name: %v", n)
+	}
+	if _, told := n[0].(m)["you"]; told {
+		t.Error("the secret name is on the first page")
+	}
+
+	// Between things: news for everyone from the organiser, not from a player.
+	admin.call(200, "POST", "/api/admin/draws", newDraw("pick", nil, []string{"Pizza", "Friet"}, 0))
+	noor.call(200, "POST", "/api/draws", newDraw("pick", nil, []string{"Rood", "Blauw"}, 0))
+	time.Sleep(2 * time.Millisecond)
+	if n := news(other); len(n) != newsDraws || (n[0].(m)["name"] != "Pizza" && n[0].(m)["name"] != "Friet") {
+		t.Errorf("wrong news: %v", n)
+	}
+
+	admin.call(200, "PUT", "/api/admin/parts", m{"off": []string{"wheel"}})
+	if n := news(other); n != nil {
+		t.Errorf("the part is off: %v", n)
+	}
+}
+
+func TestFoodOrdered(t *testing.T) {
+	h, admin, _, codes := party(t)
+	noor, other := login(t, h, codes[0]), login(t, h, codes[1])
+	admin.call(200, "POST", "/api/admin/food", m{"title": "Pizza", "minutes": 0, "menu": []string{"Margherita"}})
+	id := noor.call(200, "GET", "/api/me", nil)["food"].([]any)[0].(m)["id"]
+	noor.call(200, "PUT", fmt.Sprintf("/api/food/%v/line", id), m{"item": "Margherita", "qty": 1})
+	if n := noor.call(200, "GET", "/api/me", nil)["ordered"].([]any); len(n) != 1 || n[0] != id {
+		t.Errorf("not seen as ordered: %v", n)
+	}
+	if n := other.call(200, "GET", "/api/me", nil)["ordered"].([]any); len(n) != 0 {
+		t.Errorf("the order of someone else: %v", n)
+	}
+}

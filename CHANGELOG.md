@@ -2,6 +2,7 @@
 
 ## Next version
 
+- **For you**: the page *Now* has one short list of what still waits for you: a vote, an order for food, a match to predict or money to pay. Results of the Random Wheel are there too, until you had a look. Nothing to do means no list.
 - **Full screen on the phone**: on Android the address bar of the browser goes away with the first tap, also on the local network. Turn it off in Profile. On an iPhone or iPad this only works from the Home Screen, so Lanhalla shows how to put it there.
 - **Clearer menus**: with all the new parts, *More* on the phone, *Extras* and the list of parts are in groups: Play, Together, For fun and Looking back. The tour goes by group, so it stays short. The big screen shows at most two lines of news at a time next to the announcement.
 - **Vote on the next game**: an admin starts a vote in *Extras > Next game* with games from the list, everyone chooses on their phone, and the big screen shows the result. Which game is ahead stays a secret until the vote stops. When games tie, chance decides or everyone votes again on just those games. You can turn it off, like the other parts.

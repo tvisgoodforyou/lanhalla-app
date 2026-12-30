@@ -127,6 +127,12 @@ func (s *Store) openFoodRounds(edition int64) ([]openRound, error) {
 		"SELECT f.id, f.title, f.ends_at FROM food_rounds f WHERE "+foodOpen+" AND f.edition_id = ? ORDER BY f.id DESC", now(), edition)
 }
 
+// foodOrdered lists the open orders in which this player already chose something.
+func (s *Store) foodOrdered(edition, who int64) ([]int64, error) {
+	return query(s, func(r *sql.Rows, id *int64) error { return r.Scan(id) },
+		"SELECT f.id FROM food_rounds f WHERE "+foodOpen+" AND f.edition_id = ? AND EXISTS (SELECT 1 FROM food_lines l WHERE l.round_id = f.id AND l.player_id = ?)", now(), edition, who)
+}
+
 // watchFood refreshes all pages at the moment an order closes by itself.
 func (a *App) watchFood(endsAt string) {
 	if t, err := time.Parse(time.RFC3339, endsAt); err == nil {
