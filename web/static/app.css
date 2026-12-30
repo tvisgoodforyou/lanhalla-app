@@ -113,6 +113,8 @@ svg.logo { color: var(--tint); }
 .tabs .badge { position: absolute; top: 5px; left: calc(50% + 6px); }
 [data-k='tabmore'] .icon { stroke-width: 3.2; }
 .tabs :focus-visible { outline-offset: -4px; }
+/* The keyboard of Android makes the page shorter (viewport in index.html). Then the menu gives its place to the text. */
+@media (pointer: coarse) and (max-height: 560px) { .phone:has(textarea:focus, input:not([type='checkbox'], [type='radio'], [type='file']):focus) .tabs { display: none; } }
 .card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 .content .match-card { gap: 16px; }
 .eyebrow { font-weight: 600; font-size: 14px; color: var(--tint); }
