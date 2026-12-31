@@ -2,6 +2,7 @@
 
 ## Next version
 
+- **One Lanhalla per network**: when another Lanhalla already runs on the network, a second one says where and does not start, before it touches any data. It finds older versions too. It is a help against a mistake, so the organiser can still start anyway. It looks only when Lanhalla starts.
 - **For you**: the page *Now* has one short list of what still waits for you: a vote, an order for food, a match to predict or money to pay. Results of the Random Wheel are there too, until you had a look. Nothing to do means no list. The number on the tab *Now* shows on every page how much there is.
 - **Full screen on the phone**: on Android the address bar of the browser goes away with the first tap, also on the local network. It stays on a page with a text field, such as a conversation, because the keyboard would cover the text otherwise. On Android the page also shrinks to the room above the keyboard, so a conversation stays in view while you type. Turn it off in Profile. On an iPhone or iPad this only works from the Home Screen, so Lanhalla shows how to put it there.
 - **Clearer menus**: with all the new parts, *More* on the phone, *Extras* and the list of parts are in groups: Play, Together, For fun and Looking back. The tour goes by group, so it stays short. The big screen shows at most two lines of news at a time next to the announcement.

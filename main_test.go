@@ -75,3 +75,16 @@ func TestStartOver(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestSecondOnTheNetwork(t *testing.T) {
+	for typed, starts := range map[string]bool{"toch\r\n": true, "ANYWAY\n": true, " Toch ": true, "\n": false, "": false, "ja\n": false} {
+		var out strings.Builder
+		err := askSecond("192.168.1.20:8420", strings.NewReader(typed), &out)
+		if (err == nil) != starts {
+			t.Errorf("%q: %v", typed, err)
+		}
+		if !strings.Contains(out.String(), "http://192.168.1.20:8420") {
+			t.Error("it does not say where the other one runs")
+		}
+	}
+}

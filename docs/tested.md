@@ -19,6 +19,7 @@ Try these yourself before you rely on them:
 - The version for Linux on the PC of an organiser, with its desktop, its firewall and phones that join
 - A real Raspberry Pi. The 64-bit program was used on an ARM server of GitHub, the 32-bit program on an imitated processor of the first Pi. What each model can handle is an estimate.
 - Staying awake. The automatic tests check that Windows and systemd got the request, and an imitation of the desktops of Linux too. No real PC was left alone until it would have gone to sleep.
+- One Lanhalla per network: two real PCs, above all with Windows, its firewall and Wi-Fi. It was tested in an imitated network on Linux, also with version 1.2.0 as the first one.
 - iPhone and iPad
 - Full screen on a real phone, above all typing in the chat with the keyboard open
 - OBS Studio

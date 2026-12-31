@@ -39,6 +39,14 @@ scherm mag uitgaan en je kan de pc vergrendelen. Maar hij slaapt nog wel als je
 het deksel sluit of Pauzestand kiest. Zet op een ander bureaublad de
 automatische pauzestand zelf uit.
 
+Draait er al een Lanhalla op dit netwerk?
+Per netwerk kan er maar een Lanhalla draaien. Een tweede zegt waar de eerste
+draait en start niet. Sluit de eerste af, of doe daar mee. Is die niet van jou,
+of klopt de melding niet? Typ TOCH in dat venster en druk op Enter.
+Lanhalla kijkt enkel bij het starten, en enkel op poort 8420 of de poort die je
+zelf koos. Een pc op een gastnetwerk, of achter een firewall die ook telefoons
+tegenhoudt, ziet het niet.
+
 Raspberry Pi
 Elk model werkt, met een 32-bits of een 64-bits systeem: ./lanhalla kiest zelf
 het juiste programma. Voor de oudere modellen zijn sommige dingen te zwaar.

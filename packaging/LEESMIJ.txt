@@ -21,6 +21,14 @@ Kan een telefoon niet verbinden?
   en veel laptops ook op batterij. Steek dus de stekker in en laat het deksel
   open.
 
+Draait er al een Lanhalla op dit netwerk?
+Per netwerk kan er maar een Lanhalla draaien. Een tweede zegt waar de eerste
+draait en start niet. Sluit de eerste af, of doe daar mee. Is die niet van jou,
+of klopt de melding niet? Typ TOCH in dat venster en druk op Enter.
+Lanhalla kijkt enkel bij het starten, en enkel op poort 8420 of de poort die je
+zelf koos. Een pc op een gastnetwerk, of achter een firewall die ook telefoons
+tegenhoudt, ziet het niet.
+
 Mensen vooraf laten inschrijven
 Ga in het beheer naar Spelers > Inschrijven vooraf. Jij keurt iedereen goed.
 A. Met een link. Mensen thuis kunnen die openen als "Van thuis uit" aanstaat

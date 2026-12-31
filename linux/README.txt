@@ -40,6 +40,14 @@ systemd. The screen may go off and you can lock the PC. But it still sleeps when
 you close the lid or choose Suspend. On another desktop, turn automatic suspend
 off yourself.
 
+Another Lanhalla is running on this network?
+Only one Lanhalla can run per network. A second one says where the first one
+runs and does not start. Stop the first one, or join that one. Is it not yours,
+or is the message wrong? Type ANYWAY in that window and press Enter.
+Lanhalla looks only when it starts, and only on port 8420 or the port you chose.
+It does not see a PC on a guest network or behind a firewall that also keeps
+phones out.
+
 Raspberry Pi
 Every model works, with a 32-bit or a 64-bit system: ./lanhalla picks the
 right program by itself. Some things are too much for the older models. When

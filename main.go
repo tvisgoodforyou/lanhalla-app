@@ -2,10 +2,12 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -25,7 +27,9 @@ import (
 var version = "dev"
 
 func main() {
-	if err := run(); err != nil {
+	if err := run(); errors.Is(err, errStayClosed) {
+		os.Exit(1)
+	} else if err != nil {
 		fmt.Fprintln(os.Stderr, "\nLanhalla: "+err.Error())
 		if runtime.GOOS == "windows" {
 			// Keep the window open so that a double-click still shows the error.
@@ -38,9 +42,10 @@ func main() {
 
 func run() error {
 	dataDir := flag.String("data", defaultDataDir(), "folder for the database")
-	port := flag.Int("port", 8420, "network port")
+	port := flag.Int("port", server.DefaultPort, "network port")
 	noBrowser := flag.Bool("no-browser", false, "do not open the browser")
 	resetPassword := flag.Bool("reset-password", false, "forget the organiser password, so a new one can be chosen on this PC")
+	second := flag.Bool("second", false, "start although another Lanhalla runs on this network")
 	showVersion := flag.Bool("version", false, "show the version")
 	flag.Parse()
 	if *showVersion {
@@ -68,6 +73,15 @@ func run() error {
 			ln.Close()
 		}
 	}()
+
+	// Before anything happens with the data.
+	if !*second {
+		if other := server.FindNeighbour(context.Background(), *port); other != "" {
+			if err := askSecond(other, os.Stdin, os.Stdout); err != nil {
+				return err
+			}
+		}
+	}
 
 	if winstore.Dir() != "" && *dataDir == defaultDataDir() {
 		old := zipDataDir()
@@ -158,6 +172,34 @@ func serve(ln net.Listener, dataDir string, port int, resetPassword, browser boo
 		srv.Close() // someone is still sending or fetching a large file
 	}
 	return app.Again(), nil
+}
+
+// errStayClosed ends the program after the organiser read why.
+var errStayClosed = errors.New("another Lanhalla runs on this network")
+
+// askSecond tells that another Lanhalla runs on the network. It gives no error
+// only when someone types that this one has to start anyway: another device could
+// pretend to be Lanhalla, and that must not be able to stop a LAN party.
+func askSecond(other string, in io.Reader, out io.Writer) error {
+	fmt.Fprintf(out, `
+Er draait al een Lanhalla op dit netwerk. / Another Lanhalla is running on this network:
+
+  http://%s
+
+Deze start daarom niet, en er is niets gewijzigd. Sluit eerst de andere af.
+  Druk op Enter om te sluiten. Toch een tweede starten? Typ TOCH en druk op Enter.
+So this one does not start, and nothing was changed. Stop the other one first.
+  Press Enter to close. Start a second one anyway? Type ANYWAY and press Enter.
+> `, other)
+	line, err := bufio.NewReader(in).ReadString('\n')
+	switch strings.ToLower(strings.TrimSpace(line)) {
+	case "toch", "anyway":
+		return nil
+	}
+	if err != nil { // nobody can type here
+		fmt.Fprintln(out, "\nToch starten / start anyway: -second")
+	}
+	return errStayClosed
 }
 
 func alreadyRunning(port int) bool {

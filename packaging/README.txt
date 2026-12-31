@@ -20,6 +20,14 @@ Can a phone not connect?
   when you close the lid, press the power button or choose Sleep, and many
   laptops also do so on battery. So plug it in and leave the lid open.
 
+Another Lanhalla is running on this network?
+Only one Lanhalla can run per network. A second one says where the first one
+runs and does not start. Stop the first one, or join that one. Is it not yours,
+or is the message wrong? Type ANYWAY in that window and press Enter.
+Lanhalla looks only when it starts, and only on port 8420 or the port you chose.
+It does not see a PC on a guest network or behind a firewall that also keeps
+phones out.
+
 Letting people sign up in advance
 Go to Players > Signing up in advance. You approve everyone.
 A. With a link. People at home can open it when "From home" is on (see
