@@ -22,7 +22,7 @@ Everything for your LAN party in one program: matches, tournaments, a live ladde
 
 What you do not use, you can turn off: it then disappears from every menu.
 
-New in 1.2.0: game servers, a temporary address to join from home, starting all over, and the downloads for Linux and Raspberry Pi. See [CHANGELOG.md](CHANGELOG.md).
+New in 1.3.0: a quiz, predictions, a vote on the next game, time trials, asking for music, a recap of the weekend, and one list of what still waits for you. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Good to know
 
@@ -56,7 +56,7 @@ The guide in the download is [README.txt](packaging/README.txt), and in Dutch [L
 
 Keep the black window open during the LAN party. Lanhalla keeps the PC awake for as long as it runs, also when the PC is locked. It cannot stop the sleep of a closed lid, and on battery many laptops still go to sleep: plug it in. The data is in `%LOCALAPPDATA%\Lanhalla`. Forgot the password? Close Lanhalla and double-click `Forgot password.cmd`. In the version from the Store, [both are different](docs/store.md).
 
-To stop, use *Stop Lanhalla* in the settings or close the black window; closing the browser does not stop it. To update, stop Lanhalla and unzip the new version. Your data stays.
+To stop, use *Stop Lanhalla* in the settings or close the black window; closing the browser does not stop it. To update, stop Lanhalla and unzip the new version. Your data stays. An older version cannot open it any more after that, so make a backup first.
 
 ## Use it on Linux
 
@@ -97,7 +97,7 @@ GOOS=windows GOARCH=amd64 go build -trimpath -o lanhalla.exe .
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o spelbeeld/spelbeeld.exe ./cmd/spelbeeld
 ```
 
-`linux/build.sh 1.2.0 dist/lanhalla-linux.tar.gz` makes the whole download for Linux. With `pi` behind it, it is the one for a Raspberry Pi.
+`linux/build.sh 1.3.0 dist/lanhalla-linux.tar.gz` makes the whole download for Linux. With `pi` behind it, it is the one for a Raspberry Pi.
 
 For the game view, put `mediamtx.exe` of MediaMTX v1.23.0 in the folder `spelbeeld` too; [test.yml](.github/workflows/test.yml) has the address and the checksum. With `LANHALLA_MEDIAMTX` set to its path, the tests start it for real.
 

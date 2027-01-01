@@ -13,9 +13,9 @@ Five buttons at the bottom. What you need most comes first, the rest is behind M
 ### The first four buttons
 
 <table><tr>
-<td width="25%" valign="top"><img src="img/p-now.webp" width="200" alt="Screen: Now"><br><b>Now</b><br>Your match of the moment, or the next one. Start it, say who won, and the other player confirms. Also announcements, streams from YouTube and Twitch, open orders, and who is asleep or eating.</td>
+<td width="25%" valign="top"><img src="img/p-now.webp" width="200" alt="Screen: Now"><br><b>Now</b><br>Your match of the moment, or the next one. Start it, say who won, and the other player confirms. Below it, For you lists what still waits for you, such as an order or a vote. Also announcements, streams from YouTube and Twitch, and who is asleep or eating.</td>
 <td width="25%" valign="top"><img src="img/p-ladder.webp" width="200" alt="Screen: Ladder"><br><b>Ladder</b><br>The ranking for all games together or per game. Three points per match won.</td>
-<td width="25%" valign="top"><img src="img/p-tour.webp" width="200" alt="Screen: Schedule"><br><b>Schedule</b><br>All matches per day, and the bracket of every tournament with groups and a knock-out.</td>
+<td width="25%" valign="top"><img src="img/p-tour.webp" width="200" alt="Screen: Schedule"><br><b>Schedule</b><br>All matches per day, and the bracket of every tournament with groups and a knock-out. The address of the LAN party is at the top.</td>
 <td width="25%" valign="top"><img src="img/p-chat.webp" width="200" alt="Screen: Chat"><br><b>Chat</b><br>One on one or in a group, with photos, gifs, smileys, reactions and voice messages. Your buddies are at the top. You can also block and report.</td>
 </tr></table>
 
@@ -39,6 +39,17 @@ Five buttons at the bottom. What you need most comes first, the rest is behind M
 <td width="25%" valign="top"><img src="img/p-fame.webp" width="200" alt="Screen: Hall of Fame"><br><b>Hall of Fame</b><br>Champions, scores and photos of all editions together.</td>
 <td width="25%" valign="top"><img src="img/p-profile.webp" width="200" alt="Screen: Profile"><br><b>Profile</b><br>Photo, clan tag, status, your points and editions, language, style and notifications.</td>
 <td width="25%" valign="top"><img src="img/p-quiz.webp" width="200" alt="Screen: Quiz"><br><b>Quiz</b><br>Questions on the big screen, answers here. Quick and right gives the most points.</td>
+<td width="25%" valign="top"><img src="img/p-nextgame.webp" width="200" alt="Screen: Next game"><br><b>Next game</b><br>Vote on what you play next. The result appears on the big screen when the vote stops.</td>
+</tr></table>
+
+<table><tr>
+<td width="25%" valign="top"><img src="img/p-guesses.webp" width="200" alt="Screen: Predictions"><br><b>Predictions</b><br>Say who wins a match, until it starts. Only for fun, in a ranking of its own.</td>
+<td width="25%" valign="top"><img src="img/p-trials.webp" width="200" alt="Screen: Time trials"><br><b>Time trials</b><br>Everyone plays the same course and the fastest time counts. An organiser checks each time.</td>
+<td width="25%" valign="top"><img src="img/p-music.webp" width="200" alt="Screen: Music"><br><b>Music</b><br>Ask for a song and vote. With a Spotify Jam, your songs go straight into the queue.</td>
+<td width="25%" valign="top"><img src="img/p-recap.webp" width="200" alt="Screen: Recap"><br><b>Recap</b><br>A look back on the weekend. You can keep yourself out of it.</td>
+</tr></table>
+
+<table><tr>
 <td width="25%" valign="top"><b>Hidden</b><br>There are secret achievements too. You find those out yourself.</td>
 </tr></table>
 
@@ -67,7 +78,7 @@ You set up a new LAN party in four steps. After that you manage everything from 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, a vote on the next game, food and drinks, costs, game servers, time trials, LAN Bingo, Predictions, quiz, Awards, Wall of Shame and the recap, each with its own tab.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Screen: Extras"><br><b>Extras</b><br>Random Wheel, a vote on the next game, food and drinks, costs, game servers, time trials, LAN Bingo, Predictions, quiz, Awards, Wall of Shame and the recap, in four groups.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Screen: Game servers"><br><b>Game servers</b><br>Fill in where you play, for a whole game or for one tournament. Players see it with their match. It is never on the big screen, in OBS or in Discord.</td>
 </tr></table>
 
@@ -244,9 +255,9 @@ The organisation chooses the logo and colours. After that every player can chang
 <td width="33%" valign="top"><img src="img/st-arena.webp" width="200" alt="The ladder in the Arena style, in red and black"><br><b>Arena, night</b></td>
 </tr></table>
 
-## As of 29 December 2026
+## As of 1 January 2027
 
-New in version 1.2.0: game servers, a temporary address to join from home, starting all over, and Lanhalla on Linux and a Raspberry Pi.
+New in version 1.3.0: a quiz, predictions, a vote on the next game, time trials, asking for music, a recap, the list For you, full screen on Android, and a PC that stays awake.
 
 The screens come from the real app, with made-up players and data. The games are drawings.
 

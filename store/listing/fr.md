@@ -28,13 +28,15 @@ TES DONNÉES restent sur ton propre PC. Pas de compte, pas de publicité, pas de
 
 Bon à savoir : supprimer l'application efface aussi ses données, fais donc d'abord une sauvegarde. L'application est prévue pour les réseaux privés. Lanhalla est gratuit pour un usage non commercial.
 
-## What's new in this version (1.2.0)
+## What's new in this version (1.3.0)
 
-- Serveurs de jeu : montre à tous où l'on joue, par jeu ou par tournoi.
-- Participer depuis la maison sans domaine : un bouton crée une adresse web temporaire.
-- Tout recommencer : efface tout et repars comme la première fois.
-- Lanhalla reconnaît mieux le réseau : les joueurs ne voient plus les adresses des machines virtuelles.
-- La visite guidée et les guides montrent toutes les nouveautés.
+- Quiz : les questions sur le grand écran, les réponses sur le téléphone.
+- Prédictions, contre-la-montre et un vote pour le prochain jeu.
+- Demander de la musique et voter, aussi avec un Jam Spotify.
+- Rétrospective : un retour sur le week-end, à montrer ou à enregistrer dans un fichier.
+- Pour toi : une seule liste de ce qui t’attend encore.
+- Plein écran sur Android, et un PC qui reste éveillé tant que Lanhalla tourne.
+- Un seul Lanhalla par réseau : un deuxième indique où tourne le premier.
 
 ## Product features
 

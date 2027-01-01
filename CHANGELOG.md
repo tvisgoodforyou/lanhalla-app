@@ -1,6 +1,8 @@
 # Changes
 
-## Next version
+## 1.3.0
+
+**Before you update:** make a backup in Settings and download it. Version 1.2.0 cannot open the data any more once 1.3.0 has started with it.
 
 - **One Lanhalla per network**: when another Lanhalla already runs on the network, a second one says where and does not start, before it touches any data. It finds older versions too. It is a help against a mistake, so the organiser can still start anyway. It looks only when Lanhalla starts.
 - **For you**: the page *Now* has one short list of what still waits for you: a vote, an order for food, a match to predict or money to pay. Results of the Random Wheel are there too, until you had a look. Nothing to do means no list. The number on the tab *Now* shows on every page how much there is.

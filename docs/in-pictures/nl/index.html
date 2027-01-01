@@ -102,15 +102,15 @@ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(-
 <section id="stijl"><div class="styles"><div><h2>Stijl en taal</h2><p>De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eigen toestel.</p><ul><li>Drie stijlen: Zacht, Strak en Arena</li><li>Licht, nacht of automatisch</li><li>Tien kant-en-klare kleurcombinaties</li><li>Nederlands, Engels, Frans, Duits en Spaans</li><li>Een rondleiding, voor spelers en voor de organisator</li></ul></div>
 <div class="three"><figure><img src="img/st-soft.webp" width="460" height="932" alt="De ladder in de stijl Zacht"><figcaption>Zacht</figcaption></figure><figure><img src="img/st-clean.webp" width="460" height="932" alt="De ladder in de stijl Strak"><figcaption>Strak</figcaption></figure><figure><img src="img/st-arena.webp" width="460" height="932" alt="De ladder in de stijl Arena, in het rood en zwart"><figcaption>Arena, nacht</figcaption></figure></div></div></section>
 
-<footer><div><h3>Stand van 29 december 2026</h3><p>Nieuw in versie 1.2.0: gameservers, een tijdelijk adres om van thuis uit mee te doen, helemaal opnieuw beginnen, en Lanhalla op Linux en een Raspberry Pi.</p><p>De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.</p><p>Nog in het echt te testen: iPhone, de kaart, OBS, Lanhalla op Linux en een Raspberry Pi, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.</p><p>Gratis voor niet-commercieel gebruik, onder de licentie PolyForm Noncommercial 1.0.0.</p><p><a href="../index.html" lang="en">English</a></p></div></footer>
+<footer><div><h3>Stand van 1 januari 2027</h3><p>Nieuw in versie 1.3.0: een quiz, voorspellingen, stemmen op het volgende spel, tijdritten, muziek aanvragen, een terugblik, de lijst Voor jou, volledig scherm op Android, en een pc die wakker blijft.</p><p>De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.</p><p>Nog in het echt te testen: iPhone, de kaart, OBS, Lanhalla op Linux en een Raspberry Pi, van thuis uit, inloggen met Google of Discord, meldingen, Discord-berichten, lampen, echte livestreams en het spelbeeld met echte spellen. Inloggen met Apple zit er niet in.</p><p>Gratis voor niet-commercieel gebruik, onder de licentie PolyForm Noncommercial 1.0.0.</p><p><a href="../index.html" lang="en">English</a></p></div></footer>
 <script>{
 const $=i=>document.getElementById(i);
 const card=(w,h)=>([img,t,x])=>`<article><img src="img/${img}.webp" width="${w}" height="${h}" loading="lazy" alt="Scherm: ${t}"><div><h3>${t}</h3><p>${x}</p></div></article>`;
 const P=card(560,791),A=card(1200,750),S=card(1200,675),G=card(760,621);
 $('c1').innerHTML=[
-['p-now','Nu','Je match van dit moment of de volgende. Starten, zeggen wie won, en de ander bevestigt. Ook mededelingen, streams van YouTube en Twitch, open bestellingen, en wie er slaapt of eet.'],
+['p-now','Nu','Je match van dit moment of de volgende. Starten, zeggen wie won, en de ander bevestigt. Daaronder toont Voor jou wat nog op je wacht, zoals een bestelling of een stemming. Ook mededelingen, streams van YouTube en Twitch, en wie er slaapt of eet.'],
 ['p-ladder','Ladder','De stand over alle games samen of per game. Drie punten per gewonnen match.'],
-['p-tour','Programma','Alle matchen per dag, en het schema van elk toernooi met groepen en knock-out.'],
+['p-tour','Programma','Alle matchen per dag, en het schema van elk toernooi met groepen en knock-out. Het adres van de lanparty staat bovenaan.'],
 ['p-chat','Chat','Eén op één of in groep, met foto’s, gifs, smileys, reacties en spraakberichten. Je buddies staan bovenaan. Blokkeren en melden kan ook.']].map(P).join('');
 $('c2').innerHTML=[
 ['p-album','Album','Foto’s en korte video’s, met een aparte muur voor memes. Reageren en alles downloaden kan.'],
@@ -124,6 +124,11 @@ $('c2').innerHTML=[
 ['p-fame','Hall of Fame','Kampioenen, scores en foto’s van alle edities samen.'],
 ['p-profile','Profiel','Foto, clan tag, status, je punten en edities, taal, stijl en meldingen.'],
 ['p-quiz','Quiz','Vragen op het groot scherm, antwoorden hier. Snel en juist geeft de meeste punten.'],
+['p-nextgame','Volgend spel','Stem op wat jullie straks spelen. De uitslag komt op het grote scherm als de stemming stopt.'],
+['p-guesses','Voorspellingen','Zeg wie een match wint, tot die start. Enkel voor de fun, met een eigen stand.'],
+['p-trials','Tijdritten','Iedereen speelt hetzelfde parcours en de snelste tijd telt. Een organisator kijkt elke tijd na.'],
+['p-music','Muziek','Vraag een nummer aan en stem. Met een Spotify Jam komen je nummers meteen in de wachtrij.'],
+['p-recap','Terugblik','Een terugblik op het weekend. Je kan jezelf erbuiten houden.'],
 ].map(P).join('')+'<article><div><h3>Verborgen</h3><p>Er zitten ook geheime achievements in. Die ontdek je zelf.</p></div></article>';
 $('c3').innerHTML=[
 ['a-matches','Matchen','Matchen plannen, starten, scores ingeven en uitslagen bevestigen. Hier stuur je ook een mededeling naar iedereen.'],
@@ -132,7 +137,7 @@ $('c3').innerHTML=[
 ['a-signup','Vooraf inschrijven','Deel een link of QR-code, of laad een lijst in uit bijvoorbeeld Google Forms. Jij keurt goed. Is het vol, dan komt er een wachtlijst.'],
 ['a-signup-page','De inschrijfpagina','Invullen, wachten op goedkeuring, en dan zelf de eigen code ophalen. Na de lanparty wordt alles gewist.'],
 ['a-album','Album','Alles bekijken, downloaden, weghalen wat er niet hoort, en kiezen hoeveel plaats het mag innemen.'],
-['a-extras','Extra’s','Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, tijdritten, LAN Bingo, Voorspellingen, quiz, Awards, Wall of Shame en de terugblik, elk met een eigen tabblad.'],
+['a-extras','Extra’s','Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, tijdritten, LAN Bingo, Voorspellingen, quiz, Awards, Wall of Shame en de terugblik, in vier groepen.'],
 ['a-servers','Gameservers','Vul in waar jullie spelen, voor een hele game of voor één toernooi. Spelers zien het bij hun match. Het komt nooit op het groot scherm, in OBS of in Discord.'],
 ['a-show','Stream en scherm','Streams van YouTube en Twitch toevoegen en kiezen wat op het groot scherm komt. Ook de links voor OBS en het groot scherm.'],
 ['a-cast','Spelbeeld van spelers','Toon het spel van één speler, of van twee naast elkaar. Lanhalla wisselt vanzelf, of je zet iemand vast. Je uitzending gaat naar Twitch en YouTube tegelijk.'],

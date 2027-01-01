@@ -28,13 +28,15 @@ JE GEGEVENS blijven op je eigen pc. Er is geen account, geen reclame en geen tra
 
 Goed om te weten: de app verwijderen wist ook haar gegevens, dus maak eerst een back-up. De app is voor privénetwerken. Lanhalla is gratis voor niet-commercieel gebruik.
 
-## What's new in this version (1.2.0)
+## What's new in this version (1.3.0)
 
-- Gameservers: toon iedereen waar er gespeeld wordt, per game of per toernooi.
-- Van thuis uit meedoen zonder eigen domein: één knop maakt een tijdelijk webadres.
-- Helemaal opnieuw beginnen: wis alles en start weer zoals de eerste keer.
-- Lanhalla herkent het netwerk beter: spelers zien geen adressen van virtuele machines meer.
-- De rondleiding en de handleidingen tonen alles wat nieuw is.
+- Quiz: vragen op het grote scherm, antwoorden op de gsm.
+- Voorspellingen, tijdritten en stemmen op het volgende spel.
+- Muziek aanvragen en stemmen, ook met een Spotify Jam.
+- Terugblik: kijk terug op het weekend, om te tonen of als bestand te bewaren.
+- Voor jou: één lijst met wat nog op elke speler wacht.
+- Volledig scherm op Android, en een pc die wakker blijft zolang Lanhalla draait.
+- Eén Lanhalla per netwerk: een tweede zegt waar de eerste draait.
 
 ## Product features
 

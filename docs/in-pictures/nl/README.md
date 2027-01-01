@@ -13,9 +13,9 @@ Vijf knoppen onderaan. Wat je het vaakst nodig hebt staat vooraan, de rest zit a
 ### De eerste vier knoppen
 
 <table><tr>
-<td width="25%" valign="top"><img src="img/p-now.webp" width="200" alt="Scherm: Nu"><br><b>Nu</b><br>Je match van dit moment of de volgende. Starten, zeggen wie won, en de ander bevestigt. Ook mededelingen, streams van YouTube en Twitch, open bestellingen, en wie er slaapt of eet.</td>
+<td width="25%" valign="top"><img src="img/p-now.webp" width="200" alt="Scherm: Nu"><br><b>Nu</b><br>Je match van dit moment of de volgende. Starten, zeggen wie won, en de ander bevestigt. Daaronder toont Voor jou wat nog op je wacht, zoals een bestelling of een stemming. Ook mededelingen, streams van YouTube en Twitch, en wie er slaapt of eet.</td>
 <td width="25%" valign="top"><img src="img/p-ladder.webp" width="200" alt="Scherm: Ladder"><br><b>Ladder</b><br>De stand over alle games samen of per game. Drie punten per gewonnen match.</td>
-<td width="25%" valign="top"><img src="img/p-tour.webp" width="200" alt="Scherm: Programma"><br><b>Programma</b><br>Alle matchen per dag, en het schema van elk toernooi met groepen en knock-out.</td>
+<td width="25%" valign="top"><img src="img/p-tour.webp" width="200" alt="Scherm: Programma"><br><b>Programma</b><br>Alle matchen per dag, en het schema van elk toernooi met groepen en knock-out. Het adres van de lanparty staat bovenaan.</td>
 <td width="25%" valign="top"><img src="img/p-chat.webp" width="200" alt="Scherm: Chat"><br><b>Chat</b><br>Eén op één of in groep, met foto’s, gifs, smileys, reacties en spraakberichten. Je buddies staan bovenaan. Blokkeren en melden kan ook.</td>
 </tr></table>
 
@@ -39,6 +39,17 @@ Vijf knoppen onderaan. Wat je het vaakst nodig hebt staat vooraan, de rest zit a
 <td width="25%" valign="top"><img src="img/p-fame.webp" width="200" alt="Scherm: Hall of Fame"><br><b>Hall of Fame</b><br>Kampioenen, scores en foto’s van alle edities samen.</td>
 <td width="25%" valign="top"><img src="img/p-profile.webp" width="200" alt="Scherm: Profiel"><br><b>Profiel</b><br>Foto, clan tag, status, je punten en edities, taal, stijl en meldingen.</td>
 <td width="25%" valign="top"><img src="img/p-quiz.webp" width="200" alt="Scherm: Quiz"><br><b>Quiz</b><br>Vragen op het groot scherm, antwoorden hier. Snel en juist geeft de meeste punten.</td>
+<td width="25%" valign="top"><img src="img/p-nextgame.webp" width="200" alt="Scherm: Volgend spel"><br><b>Volgend spel</b><br>Stem op wat jullie straks spelen. De uitslag komt op het grote scherm als de stemming stopt.</td>
+</tr></table>
+
+<table><tr>
+<td width="25%" valign="top"><img src="img/p-guesses.webp" width="200" alt="Scherm: Voorspellingen"><br><b>Voorspellingen</b><br>Zeg wie een match wint, tot die start. Enkel voor de fun, met een eigen stand.</td>
+<td width="25%" valign="top"><img src="img/p-trials.webp" width="200" alt="Scherm: Tijdritten"><br><b>Tijdritten</b><br>Iedereen speelt hetzelfde parcours en de snelste tijd telt. Een organisator kijkt elke tijd na.</td>
+<td width="25%" valign="top"><img src="img/p-music.webp" width="200" alt="Scherm: Muziek"><br><b>Muziek</b><br>Vraag een nummer aan en stem. Met een Spotify Jam komen je nummers meteen in de wachtrij.</td>
+<td width="25%" valign="top"><img src="img/p-recap.webp" width="200" alt="Scherm: Terugblik"><br><b>Terugblik</b><br>Een terugblik op het weekend. Je kan jezelf erbuiten houden.</td>
+</tr></table>
+
+<table><tr>
 <td width="25%" valign="top"><b>Verborgen</b><br>Er zitten ook geheime achievements in. Die ontdek je zelf.</td>
 </tr></table>
 
@@ -67,7 +78,7 @@ Een nieuwe lanparty zet je klaar in vier stappen. Daarna beheer je alles vanuit 
 </tr></table>
 
 <table><tr>
-<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, tijdritten, LAN Bingo, Voorspellingen, quiz, Awards, Wall of Shame en de terugblik, elk met een eigen tabblad.</td>
+<td width="50%" valign="top"><img src="img/a-extras.webp" width="420" alt="Scherm: Extra’s"><br><b>Extra’s</b><br>Random Wheel, stemmen op het volgende spel, eten en drinken, kosten, gameservers, tijdritten, LAN Bingo, Voorspellingen, quiz, Awards, Wall of Shame en de terugblik, in vier groepen.</td>
 <td width="50%" valign="top"><img src="img/a-servers.webp" width="420" alt="Scherm: Gameservers"><br><b>Gameservers</b><br>Vul in waar jullie spelen, voor een hele game of voor één toernooi. Spelers zien het bij hun match. Het komt nooit op het groot scherm, in OBS of in Discord.</td>
 </tr></table>
 
@@ -244,9 +255,9 @@ De organisatie kiest logo en kleuren. Daarna past elke speler het aan op het eig
 <td width="33%" valign="top"><img src="img/st-arena.webp" width="200" alt="De ladder in de stijl Arena, in het rood en zwart"><br><b>Arena, nacht</b></td>
 </tr></table>
 
-## Stand van 29 december 2026
+## Stand van 1 januari 2027
 
-Nieuw in versie 1.2.0: gameservers, een tijdelijk adres om van thuis uit mee te doen, helemaal opnieuw beginnen, en Lanhalla op Linux en een Raspberry Pi.
+Nieuw in versie 1.3.0: een quiz, voorspellingen, stemmen op het volgende spel, tijdritten, muziek aanvragen, een terugblik, de lijst Voor jou, volledig scherm op Android, en een pc die wakker blijft.
 
 De schermen komen uit de echte app, met verzonnen spelers en gegevens. De spelbeelden zijn getekend.
 
